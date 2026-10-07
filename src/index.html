@@ -134,6 +134,21 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .dash-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .dash-h h2{font-size:22px;letter-spacing:.08em;text-transform:uppercase}
 .port .dash-h h2{font-size:16px}
+.home-prof{background:var(--panel2);border:1px solid var(--line);min-width:0}
+.home-prof.in{border-color:var(--ok)}
+.home-out,.home-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;width:100%;min-width:0}
+.home-in{background:transparent;border:0;color:inherit;cursor:pointer;text-align:left;font:inherit}
+.home-in:hover,.home-in:focus-visible{background:rgba(123,224,138,.08)}
+.home-copy{min-width:0}
+.home-prof .who{display:block;font-family:var(--f-display);font-weight:700;font-size:28px;letter-spacing:.03em;line-height:1.05}
+.home-prof .sub{display:block;margin-top:4px;font-size:14px;color:var(--dim);line-height:1.35}
+.home-prof .eyebrow{display:block;margin-bottom:4px}
+.home-acts{display:flex;gap:8px;flex:none}
+.home-prof .k{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:var(--ok);white-space:nowrap}
+.port .home-prof .who{font-size:22px}
+.port .home-prof .sub{font-size:12px}
+.port .home-out,.port .home-in{align-items:stretch;flex-direction:column;gap:10px;padding:12px}
+.port .home-acts .btn{flex:1}
 .tiles{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
 .tile{background:var(--panel2);border:1px solid var(--line);padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:8px;color:var(--fg);min-height:150px;min-width:0;position:relative;transition:transform .12s,border-color .12s}
 .tile:hover,.tile:focus-visible{border-color:var(--sodium);transform:translateY(-4px)}
@@ -544,7 +559,6 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <nav class="mmenu" aria-label="Menú principal">
       <div class="friend" id="friend" hidden></div>
       <button class="mbtn play" id="b-new"><span class="ml">Jugar</span><span class="mk">ENTER ▸</span></button>
-      <button class="mbtn" id="b-auth" data-acct hidden><span><span class="ml">Entrar</span><span class="ms">Registrarse con usuario o correo</span></span><span class="mk">▸</span></button>
       <div id="daily"></div>
       <button class="mbtn" id="b-tut"></button>
       <div class="mrow"><input class="seedin" id="v-seed" placeholder="Semilla de un amigo (opcional)" maxlength="12" aria-label="Semilla para jugar la misma partida que un amigo"><button class="mbtn sm" id="b-fs">⛶ Pantalla completa</button></div>
@@ -552,7 +566,28 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <div class="casa-foot">SÁTIRA Y FICCIÓN · NINGÚN PERSONAJE ES REAL · <a href="/privacidad">PRIVACIDAD</a></div>
   </div>
   <div class="casa-dash">
-    <div class="dash-h"><h2>Tu expediente</h2><span class="row" style="gap:14px"><button class="acct-chip" id="b-acct" data-acct hidden>Entrar</button><label class="hint row" style="gap:6px"><input type="checkbox" id="v-sound" checked> Sonido</label><label class="hint row" style="gap:6px"><input type="checkbox" id="v-music" checked> Música</label></span></div>
+    <div class="dash-h"><h2>Tu expediente</h2><span class="row" style="gap:14px"><label class="hint row" style="gap:6px"><input type="checkbox" id="v-sound" checked> Sonido</label><label class="hint row" style="gap:6px"><input type="checkbox" id="v-music" checked> Música</label></span></div>
+    <div class="home-prof" id="home-prof" hidden>
+      <div class="home-out" id="home-out">
+        <div class="home-copy">
+          <div class="eyebrow">Tu perfil</div>
+          <div class="who">Entra o regístrate</div>
+          <div class="sub">Con cuenta apareces en el ranking y el progreso se guarda en la nube.</div>
+        </div>
+        <div class="home-acts">
+          <button class="btn primary" data-acct data-auth="login">Entrar</button>
+          <button class="btn" data-acct data-auth="register">Registrarse</button>
+        </div>
+      </div>
+      <button class="home-in" id="home-in" data-acct type="button" hidden>
+        <span class="home-copy">
+          <span class="eyebrow">Tu perfil</span>
+          <span class="who" id="home-name">Mi cuenta</span>
+          <span class="sub" id="home-sub">Ranking y progreso en la nube</span>
+        </span>
+        <span class="k">VER ▸</span>
+      </button>
+    </div>
     <div class="lvlbox" id="casa-lvl"></div>
     <div class="stats" id="meta-stats"></div>
     <div class="tiles">
@@ -2470,7 +2505,7 @@ function friendSeed(){
     $('#v-seed').value=sd;const f=$('#friend');f.innerHTML=`Te han retado a la partida <b>${esc(sd)}</b>: mismos candidatos, mismo jefe, misma ciudad. Pulsa JUGAR.`;f.hidden=false;
     history.replaceState(null,'',location.pathname)}catch(e){}
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-acct]')&&window.NET){e.preventDefault();NET.openAccount()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acct]');if(b&&window.NET){e.preventDefault();NET.openAccount(b.dataset.auth)}});
 function start(data){
   fit();renderCasa();friendSeed();try{document.fonts&&document.fonts.ready.then(()=>{if(curScreen==='casa')fitLogo()})}catch(e){}
   if(data&&data.G&&data.G.cand&&data.G.phase!=='end'&&data.G.phase!=='elec'){G=data.G;BUSY=false;show('run');if(G.phase==='reward'){renderRun();openReward()}else renderRun();return}

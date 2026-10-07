@@ -170,21 +170,20 @@
 
   /* ---------- interfaz de cuenta ---------- */
   function chip() {
+    const box = $('#home-prof'), out = $('#home-out'), inn = $('#home-in');
+    if (!box || !out || !inn) return;
     const show = on();
+    box.hidden = !show;
+    if (!show) return;
     const alias = (profile && profile.alias) || '';
-    const c = $('#b-acct');
-    if (c) {
-      c.hidden = !show;
-      c.classList.toggle('in', !!user);
-      c.textContent = user ? (alias || 'Mi cuenta') : 'Entrar';
-    }
-    const m = $('#b-auth');
-    if (!m) return;
-    m.hidden = !show;
-    const title = m.querySelector('.ml');
-    const sub = m.querySelector('.ms');
-    if (title) title.textContent = user ? (alias || 'Mi cuenta') : 'Entrar';
-    if (sub) sub.textContent = user ? 'Tu cuenta' : 'Registrarse con usuario o correo';
+    box.classList.toggle('in', !!user);
+    out.hidden = !!user;
+    inn.hidden = !user;
+    if (!user) return;
+    const name = $('#home-name'), sub = $('#home-sub');
+    const mail = contactEmail();
+    if (name) name.textContent = alias || 'Mi cuenta';
+    if (sub) sub.textContent = mail ? (mail + ' · en el ranking y en la nube') : 'En el ranking y en la nube';
   }
   function toast(t) {
     let el = $('#net-toast');
@@ -249,7 +248,16 @@
     const f = (focusId && $('#' + focusId)) || box.querySelector('input');
     if (f) try { f.focus(); } catch (e) {}
   }
-  function openAccount() { const ov = $('#acct'); if (!ov) return; ui.confirmDelete = false; if (!user) { ui.msg = ''; } ov.hidden = false; paint(); }
+  function openAccount(step) {
+    const ov = $('#acct'); if (!ov) return;
+    ui.confirmDelete = false;
+    if (!user) {
+      ui.msg = '';
+      ui.step = step === 'register' ? 'register' : 'login';
+    }
+    ov.hidden = false;
+    paint();
+  }
   function closeAccount() { const ov = $('#acct'); if (ov) ov.hidden = true; ui.msg = ''; ui.confirmDelete = false; }
 
   function errText(error, fallback) {
