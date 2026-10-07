@@ -71,7 +71,10 @@
   function mergeS(a, b) {
     a = a || {}; b = b || {};
     const o = Object.assign({}, b, a);
-    ['runs', 'wins', 'best', 'clean', 'xp'].forEach(k => { o[k] = Math.max(num(a[k]), num(b[k])); });
+    ['runs', 'wins', 'best', 'clean'].forEach(k => { o[k] = Math.max(num(a[k]), num(b[k])); });
+    const xpOf = s => s.xpVer ? num(s.xp) : Math.round(num(s.xp) / 700);
+    o.xp = Math.max(xpOf(a), xpOf(b));
+    o.xpVer = 1;
     ['seen', 'beaten', 'evos', 'secrets'].forEach(k => { o[k] = Object.assign({}, b[k] || {}, a[k] || {}); });
     ['mp', 'interest'].forEach(k => { const m = Object.assign({}, b[k] || {}); Object.entries(a[k] || {}).forEach(([x, v]) => { m[x] = Math.max(num(m[x]), num(v)); }); o[k] = m; });
     const fa = a.fam || [], fb = b.fam || []; o.fam = [0, 1, 2, 3, 4, 5].map(i => Math.max(num(fa[i]), num(fb[i])));

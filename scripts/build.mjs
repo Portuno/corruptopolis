@@ -14,22 +14,39 @@ if (/service_role/.test(supabaseAnonKey) || /^sb_secret_/.test(supabaseAnonKey))
   process.exit(1);
 }
 
-// Vercel pasa en el build la ruta del script de Analytics (única por proyecto).
-// Sin esa variable, cae en la ruta clásica, que también sirve el despliegue.
-function analyticsSrc() {
-  const fallback = '/_vercel/insights/script.js';
-  const raw = env.VERCEL_OBSERVABILITY_CLIENT_CONFIG;
-  if (!raw) return fallback;
-  try {
-    const src = JSON.parse(raw)?.analytics?.scriptSrc;
-    if (typeof src !== 'string' || !src.trim()) return fallback;
-    return /^(https?:\/\/|\/)/.test(src) ? src : '/' + src;
-  } catch {
-    return fallback;
-  }
+// Vercel pasa en el build las rutas de Analytics (únicas por proyecto).
+// El script, si no se le dice el destino, manda las visitas a /_vercel/insights/view,
+// y esa ruta la cortan los bloqueadores. Por eso la etiqueta lleva los destinos.
+function absUrl(url) {
+  if (typeof url !== 'string') return '';
+  const s = url.trim();
+  if (!s || /["'<>\s]/.test(s)) return '';
+  return /^(https?:\/\/|\/)/.test(s) ? s : '/' + s;
 }
 
-const analytics = analyticsSrc();
+function analyticsSnippet() {
+  let cfg = {};
+  if (env.VERCEL_OBSERVABILITY_CLIENT_CONFIG) {
+    try { cfg = JSON.parse(env.VERCEL_OBSERVABILITY_CLIENT_CONFIG)?.analytics || {}; } catch { cfg = {}; }
+  }
+  const scriptSrc = absUrl(cfg.scriptSrc) || '/_vercel/insights/script.js';
+  const base = scriptSrc.replace(/\/script\.js(?:\?.*)?$/, '');
+  const view = absUrl(cfg.viewEndpoint) || base + '/view';
+  const event = absUrl(cfg.eventEndpoint) || base + '/event';
+  const session = absUrl(cfg.sessionEndpoint);
+  const attrs = [
+    `defer src="${scriptSrc}"`,
+    'data-sdkn="@vercel/analytics"',
+    'data-sdkv="2.0.1"',
+    `data-view-endpoint="${view}"`,
+    `data-event-endpoint="${event}"`,
+  ];
+  if (session) attrs.push(`data-session-endpoint="${session}"`);
+  const html = `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>\n<script ${attrs.join(' ')}></script>`;
+  return { html, scriptSrc, view };
+}
+
+const analytics = analyticsSnippet();
 
 rmSync('dist', { recursive: true, force: true });
 cpSync('src', 'dist', { recursive: true });
@@ -40,7 +57,7 @@ for (const f of ['index.html', 'privacidad.html']) {
   const html = readFileSync(p, 'utf8')
     .replaceAll('%SITE_URL%', site)
     .replaceAll('%CONTACT_EMAIL%', contact)
-    .replaceAll('%ANALYTICS_SRC%', analytics);
+    .replaceAll('%VERCEL_ANALYTICS%', analytics.html);
   writeFileSync(p, html);
 }
 
@@ -52,4 +69,4 @@ console.log('  sitio:    ', site || '(sin SITE_URL: la imagen de vista previa us
 console.log('  contacto: ', contact);
 console.log('  supabase: ', supabaseUrl ? supabaseUrl : '✖ falta SUPABASE_URL: el juego funcionará sin cuentas ni ranking');
 console.log('  clave:    ', supabaseAnonKey ? 'pública configurada' : '✖ falta SUPABASE_ANON_KEY');
-console.log('  analytics:', analytics);
+console.log('  analytics:', analytics.scriptSrc, '→', analytics.view);

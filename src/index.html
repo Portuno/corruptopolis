@@ -1047,6 +1047,9 @@ const SAVE='corruptopolis.esp.v1';
 function blank(){return {runs:0,wins:0,best:0,seen:{},beaten:{},evos:{},clean:0}}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&typeof s.runs==='number')return Object.assign(blank(),s)}catch(e){}return blank()})();
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}if(window.NET)NET.queueSave(S)}
+// La XP antigua era el habla acumulado (decenas de miles por partida). Se comprime una vez.
+function migrateXp(s){if(!s||s.xpVer)return false;s.xp=Math.round((s.xp||0)/700);s.xpVer=1;return true}
+if(migrateXp(S))save();
 
 /* =========================================================
    AUDIO
@@ -1601,8 +1604,12 @@ function famOrder(l){return POOL.filter(r=>r[2]===l&&!STARTERS.has(r[0])).map(r=
 function famPts(l){return Math.floor((S.fam||[0,0,0,0,0,0])[l]||0)}
 function memeReq(id){const r=POOL.find(x=>x[0]===id);if(!r||STARTERS.has(id))return 0;return FAM_T[Math.min(FAM_T.length-1,famOrder(r[2]).indexOf(id))]}
 function memeUnlocked(id){const r=POOL.find(x=>x[0]===id);if(!r)return true;return STARTERS.has(id)||famPts(r[2])>=memeReq(id)}
-function lvlFromXp(x){let n=0;while(x>=1500*(n+1)*(n+2))n++;return n}
-function lvlBase(n){return 1500*n*(n+1)}
+const MAX_LVL=12;
+// XP para estar en ese nivel. Una partida completa sin ganar ronda 90–110;
+// una victoria buena, ~160; una limpia, ~200. Ninguna partida pasa de 240.
+const LVL_XP=[0,80,190,450,700,1100,1600,2200,2900,3700,4500,5300,6200];
+function lvlFromXp(x){let n=0;while(n<MAX_LVL&&x>=LVL_XP[n+1])n++;return n}
+function lvlBase(n){return n<=0?0:LVL_XP[Math.min(MAX_LVL,n)]}
 function gLevel(){return lvlFromXp(S.xp||0)}
 function advReq(id){const i=ADV.findIndex(a=>a.id===id);return Math.max(0,i-ADV_START+1)}
 function advUnlocked(id){return gLevel()>=advReq(id)}
@@ -2052,14 +2059,15 @@ function endRun(kind,f){
   if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=` Te faltaron ${(q-last.T).toLocaleString('es-ES')} de habla.`}
   const win=kind==='win',clean=win&&maxO<=6,meses=(win||kind==='purpura'||G.elec)?12:G.month-1;
   const puntos=G.total+(win?3000:0)+(clean?2000:0)+meses*100;G.puntos=puntos;
+  const xpGain=campaignXp(win||kind==='purpura',clean);
   if(G.daily){S.daily=S.daily||{};S.daily[G.daily]={verdict,total:G.total,grid:emojiGrid(),win}}
   if(!G.tut){
     const topMemes=Object.entries(G.used).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
     const row={puntos,total:G.total,win,clean,verdict,meses,jefe:G.boss.t,cand:G.cand.name,partido:G.cand.party,memes:topMemes,asesores:G.adv.map(id=>(ADV.find(a=>a.id===id)||{}).n||id),seed:G.seed,daily:!!G.daily,dia:G.daily||dayNum(),purpura:!!G.purpura,ts:Date.now()};
     S.log=S.log||[];S.log.unshift(row);S.log=S.log.slice(0,60);
-    const lv0=gLevel();S.xp=(S.xp||0)+puntos;S.fam=S.fam||[0,0,0,0,0,0];(G.famRun||[]).forEach((v,i)=>S.fam[i]+=v);
+    const lv0=gLevel();S.xp=(S.xp||0)+xpGain;S.fam=S.fam||[0,0,0,0,0,0];(G.famRun||[]).forEach((v,i)=>S.fam[i]+=v);
     const s1=unlockSnapshot(),s0=G.snap0||s1;
-    G.newUnl={m:s1.m.filter(x=>!s0.m.includes(x)),a:s1.a.filter(x=>!s0.a.includes(x)),lv:s1.lv>lv0?s1.lv:0,xp:puntos};
+    G.newUnl={m:s1.m.filter(x=>!s0.m.includes(x)),a:s1.a.filter(x=>!s0.a.includes(x)),lv:s1.lv>lv0?s1.lv:0,xp:xpGain};
     G.netRow=row;
   }
   save();
@@ -2288,9 +2296,23 @@ function drawHist(){
    COLECCIÓN
    ========================================================= */
 const COL={tab:'memes',fam:-1,modo:-1,est:'all',q:'',page:0,sel:null};
+function campaignXp(win,clean){
+  const played=Math.max(0,Math.min(12,(G.hist&&G.hist.length)||0));
+  const reach=Math.round(90*Math.pow(played/12,1.25));
+  let skill=0;
+  if(played){
+    const qsum=G.hist.reduce((s,h)=>s+(h.q||0),0);
+    if(qsum>0)skill=Math.round(Math.max(0,Math.min(55,(G.total/qsum-0.85)*45)));
+  }
+  const prize=(win?40:0)+(clean?25:0);
+  return Math.max(played?8:0,Math.min(240,reach+skill+prize));
+}
 function lvlBoxHTML(){
-  const lv=gLevel(),x=S.xp||0,a=lvlBase(lv),b=lvlBase(lv+1);
-  return `<div><span class="eyebrow">Nivel</span><b style="font-family:var(--f-display);font-size:26px;display:block">${lv}</b></div><div><div class="xp"><i style="width:${Math.min(100,(x-a)/(b-a)*100)}%"></i></div><div class="hint mono">${x.toLocaleString('es-ES')} / ${b.toLocaleString('es-ES')} XP · próxima reliquia en nivel ${lv+1}</div></div>
+  const lv=gLevel(),x=S.xp||0,a=lvlBase(lv),maxed=lv>=MAX_LVL,b=maxed?a:lvlBase(lv+1);
+  const pct=maxed?100:Math.min(100,Math.max(0,(x-a)/(b-a)*100));
+  const nextRelic=ADV.reduce((m,r)=>{const n=advReq(r.id);return n>lv&&n<m?n:m},99);
+  const hint=maxed?`${x.toLocaleString('es-ES')} XP · nivel máximo`:`${x.toLocaleString('es-ES')} / ${b.toLocaleString('es-ES')} XP${nextRelic<99?` · próxima reliquia en nivel ${nextRelic}`:''}`;
+  return `<div><span class="eyebrow">Nivel</span><b style="font-family:var(--f-display);font-size:26px;display:block">${lv}</b></div><div><div class="xp"><i style="width:${pct}%"></i></div><div class="hint mono">${hint}</div></div>
    <div class="famrow" style="flex:1;min-width:300px">${LIN.map((l,i)=>{const p=famPts(i),nx=famOrder(i).map(memeReq).find(t=>t>p);return `<div><span style="color:${LC[i]}">${l}</span> ${p}${nx?`/${nx}`:' ✓'}<div class="b"><i style="width:${nx?Math.min(100,p/nx*100):100}%;background:${LC[i]}"></i></div></div>`}).join('')}</div>`;
 }
 function colItems(){
@@ -2512,7 +2534,6 @@ function start(data){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
-<script defer src="%ANALYTICS_SRC%"></script>
+%VERCEL_ANALYTICS%
 </body>
 </html>
