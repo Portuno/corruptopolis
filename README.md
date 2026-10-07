@@ -13,10 +13,7 @@ src/
   privacidad.html   política de privacidad
   favicon.svg, og.png
 scripts/build.mjs   copia src/ a dist/ y escribe config.js con las variables de entorno
-supabase/
-  001_schema.sql    tablas, seguridad (RLS) y rankings
-  002_web.sql       columnas extra de los rankings y «borrar mi cuenta»
-  003_password_auth.sql  entrar con usuario o correo, y registro sin confirmar el correo
+supabase/         SQL local (no se publica; está en .gitignore)
 vercel.json         build, carpeta de salida y cabeceras
 ```
 
@@ -24,7 +21,7 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
 
 ## 1. Supabase
 
-1. **SQL Editor → New query**: pega `supabase/001_schema.sql` y pulsa **Run**. Después, lo mismo con `supabase/002_web.sql` y con `supabase/003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final.
+1. **SQL Editor → New query**: pega los SQL locales de `supabase/` (no están en el repositorio): primero `001_schema.sql`, luego `002_web.sql` y al final `003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final.
 2. **Authentication → Sign In / Providers → Email**: activado, y **desactiva «Confirm email»**. El registro pide usuario, contraseña y un correo opcional, y la cuenta queda creada al momento, sin enlace ni código. El correo solo sirve para poder entrar también con él; no se envía ningún mensaje.
 3. **Authentication → URL Configuration**
    - **Site URL**: la dirección final (`https://corruptopolis.es`), o de momento la de Vercel (`https://corruptopolis.vercel.app`).
