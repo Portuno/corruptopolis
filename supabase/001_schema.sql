@@ -102,3 +102,7 @@ create trigger on_auth_user_created after insert on auth.users
 -- La función del trigger no debe poder llamarse desde la API (/rest/v1/rpc/on_new_user).
 -- El trigger sigue funcionando: Postgres no comprueba este permiso al disparar triggers.
 revoke execute on function public.on_new_user() from public, anon, authenticated;
+
+-- Auth con usuario y contraseña (y correo opcional, sin confirmación) está en 003_password_auth.sql.
+-- Si vuelves a ejecutar este archivo después de la 003, ejecuta la 003 otra vez al final:
+-- este archivo deja el trigger de alta en la versión sin usuario.

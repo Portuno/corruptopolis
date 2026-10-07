@@ -16,6 +16,7 @@ scripts/build.mjs   copia src/ a dist/ y escribe config.js con las variables de 
 supabase/
   001_schema.sql    tablas, seguridad (RLS) y rankings
   002_web.sql       columnas extra de los rankings y «borrar mi cuenta»
+  003_password_auth.sql  entrar con usuario o correo, y registro sin confirmar el correo
 vercel.json         build, carpeta de salida y cabeceras
 ```
 
@@ -23,8 +24,8 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
 
 ## 1. Supabase
 
-1. **SQL Editor → New query**: pega `supabase/001_schema.sql` y pulsa **Run**. Después, lo mismo con `supabase/002_web.sql`. Los dos se pueden repetir sin romper nada.
-2. **Authentication → Sign In / Providers → Email**: activado. Deja «Confirm email» activado.
+1. **SQL Editor → New query**: pega `supabase/001_schema.sql` y pulsa **Run**. Después, lo mismo con `supabase/002_web.sql` y con `supabase/003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final.
+2. **Authentication → Sign In / Providers → Email**: activado, y **desactiva «Confirm email»**. El registro pide usuario, contraseña y un correo opcional, y la cuenta queda creada al momento, sin enlace ni código. El correo solo sirve para poder entrar también con él; no se envía ningún mensaje.
 3. **Authentication → URL Configuration**
    - **Site URL**: la dirección final (`https://corruptopolis.es`), o de momento la de Vercel (`https://corruptopolis.vercel.app`).
    - **Redirect URLs**: añade
@@ -32,16 +33,7 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
      - `https://*-portunos-projects.vercel.app/**` (vistas previas; cambia el nombre por tu equipo de Vercel)
      - `http://localhost:3000/**`
      - `https://corruptopolis.es/**` cuando tengas el dominio
-4. **Authentication → Emails → Templates**: en **Confirm signup** y en **Magic Link**, añade el código para que se pueda entrar escribiéndolo (hace falta en el navegador de Instagram y TikTok):
-   ```html
-   <h2>Tu código para Corruptópolis</h2>
-   <p style="font-size:28px;letter-spacing:6px"><b>{{ .Token }}</b></p>
-   <p>O pulsa aquí si lo abres en el mismo navegador: <a href="{{ .ConfirmationURL }}">entrar</a></p>
-   ```
-5. **Correo (SMTP)**: el correo de Supabase de serie solo manda 2 correos por hora. Para lanzar, configura Resend:
-   - En [resend.com](https://resend.com) verifica tu dominio y crea una API key.
-   - **Authentication → Emails → SMTP Settings**: host `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña = la API key, remitente `hola@tudominio`.
-6. **Google (opcional)**: en Google Cloud → APIs & Services → Credentials crea un «OAuth client ID» (Web) con la URI de redirección `https://TU-PROYECTO.supabase.co/auth/v1/callback`. Pega el Client ID y el Secret en **Authentication → Providers → Google**.
+4. **Google (opcional)**: en Google Cloud → APIs & Services → Credentials crea un «OAuth client ID» (Web) con la URI de redirección `https://TU-PROYECTO.supabase.co/auth/v1/callback`. Pega el Client ID y el Secret en **Authentication → Providers → Google**.
 
 ## 2. Vercel
 

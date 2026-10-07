@@ -501,6 +501,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .acct-box .x{position:absolute;top:10px;right:10px;background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer;padding:6px 10px}
 .acct-box .x:hover{color:var(--fg)}
 .acct-box label{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.acct-box label .opt{text-transform:none;letter-spacing:0;font-family:var(--f-body);font-size:13px}
 .acct-box input{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--fg);font-family:var(--f-body);font-size:17px;padding:12px 14px}
 .acct-box input:focus{outline:2px solid var(--sodium);outline-offset:1px}
 .acct-box input.code{font-family:var(--f-mono);font-size:26px;letter-spacing:.4em;text-align:center}
@@ -550,7 +551,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <div class="casa-foot">SÁTIRA Y FICCIÓN · NINGÚN PERSONAJE ES REAL · <a href="/privacidad">PRIVACIDAD</a></div>
   </div>
   <div class="casa-dash">
-    <div class="dash-h"><h2>Tu expediente</h2><span class="row" style="gap:14px"><button class="acct-chip" id="b-acct" data-acct hidden>Entrar</button><label class="hint row" style="gap:6px"><input type="checkbox" id="v-sound" checked> Sonido</label><label class="hint row" style="gap:6px"><input type="checkbox" id="v-music" checked> Música</label></span></div>
+    <div class="dash-h"><h2>Tu expediente</h2><span class="row" style="gap:14px"><button class="acct-chip" id="b-acct" data-acct hidden>Auth</button><label class="hint row" style="gap:6px"><input type="checkbox" id="v-sound" checked> Sonido</label><label class="hint row" style="gap:6px"><input type="checkbox" id="v-music" checked> Música</label></span></div>
     <div class="lvlbox" id="casa-lvl"></div>
     <div class="stats" id="meta-stats"></div>
     <div class="tiles">
@@ -646,7 +647,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
   <div class="el-foot"><span class="eyebrow">Mesas escrutadas</span><div class="el-prog"><i id="el-pbar"></i></div><b id="el-pct">0,00%</b><div id="el-tick"></div></div>
   <div class="el-verdict" id="el-verdict" hidden></div>
 </div>
-<div class="acct-ov" id="acct" hidden role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="acct-box" id="acct-box"></div></div>
+<div class="acct-ov" id="acct" hidden role="dialog" aria-modal="true" aria-label="Auth"><div class="acct-box" id="acct-box"></div></div>
 <div class="share" id="share" hidden><div class="box">
   <div class="row" style="justify-content:space-between"><div><div class="eyebrow">X · Instagram · Reddit</div><h2 style="font-size:24px">Comparte la partida</h2></div><div class="row"><div class="tabs2"><button class="btn on" id="fmt-post">Post</button><button class="btn" id="fmt-story">Historia IG</button></div><button class="btn" id="b-share-close">Cerrar</button></div></div>
   <img id="share-img" alt="Tarjeta con el resultado de la partida">
