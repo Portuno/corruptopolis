@@ -170,10 +170,21 @@
 
   /* ---------- interfaz de cuenta ---------- */
   function chip() {
-    const c = $('#b-acct'); if (!c) return;
-    c.hidden = !on();
-    c.classList.toggle('in', !!user);
-    c.textContent = user ? ((profile && profile.alias) || 'Mi cuenta') : 'Auth';
+    const show = on();
+    const alias = (profile && profile.alias) || '';
+    const c = $('#b-acct');
+    if (c) {
+      c.hidden = !show;
+      c.classList.toggle('in', !!user);
+      c.textContent = user ? (alias || 'Mi cuenta') : 'Entrar';
+    }
+    const m = $('#b-auth');
+    if (!m) return;
+    m.hidden = !show;
+    const title = m.querySelector('.ml');
+    const sub = m.querySelector('.ms');
+    if (title) title.textContent = user ? (alias || 'Mi cuenta') : 'Entrar';
+    if (sub) sub.textContent = user ? 'Tu cuenta' : 'Registrarse con usuario o correo';
   }
   function toast(t) {
     let el = $('#net-toast');
