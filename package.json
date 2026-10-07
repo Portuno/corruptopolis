@@ -1,0 +1,12 @@
+{
+  "name": "corruptopolis",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Roguelike de memes. Gana las elecciones a golpe de meme.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && python3 -m http.server 3000 --directory dist"
+  },
+  "engines": { "node": ">=18" }
+}
