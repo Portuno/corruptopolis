@@ -17,6 +17,9 @@ revoke all on public.account_emails from public, anon, authenticated;
 -- El mismo usuario no puede existir en otro mayúsculas/minúsculas.
 create unique index if not exists profiles_alias_lower_idx on public.profiles (lower(alias));
 
+-- El usuario se elige al registrarse y no se cambia desde el juego.
+drop policy if exists "perfil propio: editar" on public.profiles;
+
 -- 2. Las cuentas creadas por el juego usan un correo interno @cuenta.invalid.
 --    Esas quedan confirmadas aunque el panel pida confirmar el correo.
 --    Un correo real (Google, o alguien llamando a la API) sigue las reglas del panel.

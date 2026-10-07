@@ -33,7 +33,6 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
      - `https://*-portunos-projects.vercel.app/**` (vistas previas; cambia el nombre por tu equipo de Vercel)
      - `http://localhost:3000/**`
      - `https://corruptopolis.es/**` cuando tengas el dominio
-4. **Google (opcional)**: en Google Cloud → APIs & Services → Credentials crea un «OAuth client ID» (Web) con la URI de redirección `https://TU-PROYECTO.supabase.co/auth/v1/callback`. Pega el Client ID y el Secret en **Authentication → Providers → Google**.
 
 ## 2. Vercel
 
