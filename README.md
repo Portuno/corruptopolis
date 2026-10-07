@@ -47,7 +47,7 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
    | `SITE_URL` | opcional: `https://corruptopolis.es` cuando tengas el dominio |
 
    Nunca pongas la `service_role` ni la `sb_secret_…`: el build se para si lo detecta.
-3. **Deploy**. Cada `git push` a `main` vuelve a publicar.
+3. **Deploy**. Cada `git push` a `main` vuelve a publicar. El email del commit tiene que ser el de la cuenta de GitHub (`67520107+Portuno@users.noreply.github.com`); si no, Vercel bloquea el despliegue.
 4. Opcional: **Analytics → Enable** (Web Analytics, sin cookies).
 5. Dominio: **Settings → Domains → Add** y copia en tu registrador los registros DNS que te indique Vercel. Luego actualiza Site URL y Redirect URLs en Supabase.
 
