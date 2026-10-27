@@ -34,7 +34,8 @@
   ],
   "functions": {
     "api/nan/*.js": {
-      "maxDuration": 20
+      "maxDuration": 20,
+      "includeFiles": "src/{formacion.js,galturn.js,packs/es-ES/datos.js}"
     }
   }
 }

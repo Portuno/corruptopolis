@@ -1,19 +1,24 @@
 // GET /api/nan/voz?t=<frase> → MP3 con la voz de Joaquín K. Galturn (kokoro en NaN)
 // La misma frase se sirve desde la caché de Vercel: cada frase se genera una sola vez.
-import { cfg, ready, limited, upstream, clean, sendJson } from '../_lib/nan.js';
+import { cfg, ready, limited, upstream, clean, sendJson, firmaOk, delJuego } from '../_lib/nan.js';
 
 const MAX = 420;
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'método' });
   if (!ready()) return sendJson(res, 503, { error: 'sin voz' });
+  if (req.headers['sec-fetch-site'] === 'cross-site') return sendJson(res, 403, { error: 'origen' });
   const url = new URL(req.url, 'http://x');
-  const text = clean(url.searchParams.get('t'), MAX + 1);
-  if (!text || text.length > MAX) return sendJson(res, 400, { error: 'texto' });
+  // una sola forma de pedir cada frase: sin parámetros extra y con el texto ya limpio (una entrada de caché por frase)
+  if ([...url.searchParams.keys()].some(k => k !== 't' && k !== 'f')) return sendJson(res, 400, { error: 'parámetros' });
+  const raw = url.searchParams.get('t') || '';
+  const text = clean(raw, MAX + 1);
+  if (!text || text.length > MAX || raw !== text) return sendJson(res, 400, { error: 'texto' });
+  if (!firmaOk(text, url.searchParams.get('f')) && !delJuego(text)) return sendJson(res, 403, { error: 'frase' });
   if (limited(req, 'voz', 40)) return sendJson(res, 429, { error: 'espera un poco' });
 
   const c = cfg();
-  const speak = voice => upstream('/audio/speech', { model: 'kokoro', input: text, voice, speed: 0.92, response_format: 'mp3' });
+  const speak = voice => upstream('/audio/speech', { model: 'kokoro', input: text, voice, speed: 0.92, response_format: 'mp3' }, { timeoutMs: 8000 });
   try {
     let r = await speak(c.voice);
     if (!r.ok && r.status >= 400 && r.status < 500 && c.voiceFallback && c.voiceFallback !== c.voice) r = await speak(c.voiceFallback);

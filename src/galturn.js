@@ -183,7 +183,7 @@ function galRunEnd(kind) {
     meses: G.hist.length, puntos: G.puntos || 0, odioMax: maxO, gano: kind === 'win', purpura: !!G.purpura,
     memes: Object.entries(G.used || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]),
   };
-  const show = t => { if (G === g && curScreen === 'end') galSay(t || fallback, 'end'); };
+  const show = t => { if (G === g && curScreen === 'end') galSay(t ? esc(t) : fallback, 'end'); };
   if (window.NAN) NAN.texto('final', ctx, 4500).then(show, () => show(null)); else setTimeout(() => show(null), 900);
 }
 // Portada entre meses: titular generado (si llega antes de que se muestre)

@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 if (existsSync('.env')) {
@@ -20,19 +20,21 @@ const ROUTES = { '/api/nan/estado': 'api/nan/estado.js', '/api/nan/voz': 'api/na
 const port = +process.env.PORT || 3000;
 
 createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let path;
+  try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.statusCode = 400; return res.end(); }
   if (ROUTES[path]) {
     try { const mod = await import(pathToFileURL(ROUTES[path]).href); return await mod.default(req, res); }
     catch (e) { console.error(e); res.statusCode = 500; return res.end('error'); }
   }
-  let f = normalize(join('dist', path));
-  if (!f.startsWith('dist')) { res.statusCode = 403; return res.end(); }
+  const root = resolve('dist');
+  let f = resolve(root, '.' + path.replace(/\\/g, '/'));
+  if (f !== root && !f.startsWith(root + sep)) { res.statusCode = 403; return res.end(); }
   if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
   if (!existsSync(f) && existsSync(f + '.html')) f += '.html';
   if (!existsSync(f)) { res.statusCode = 404; return res.end('no encontrado'); }
   res.setHeader('Content-Type', TYPES[extname(f)] || 'application/octet-stream');
   res.end(readFileSync(f));
-}).listen(port, () => {
+}).listen(port, '127.0.0.1', () => { // solo este ordenador: nadie de tu red usa tu clave
   console.log(`\n▶ Corruptópolis en http://localhost:${port}`);
   console.log(`  NaN: ${process.env.NAN_API_KEY ? 'NAN_API_KEY cargada (no sale del servidor)' : 'sin NAN_API_KEY (el juego funciona sin voz ni textos generados)'}`);
 });

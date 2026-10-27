@@ -5,8 +5,14 @@
  */
 (function () {
   'use strict';
-  let estado = null, audio = null, pide = null;
-  const cacheTxt = new Map();
+  let estado = null, pide = null, sonando = false;
+  const cacheTxt = new Map(), firmas = new Map();
+  // Un solo reproductor, desbloqueado con el primer toque: iOS no deja sonar audio creado fuera de un toque.
+  const audio = new Audio(); audio.preload = 'auto';
+  const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const desbloquear = () => { try { audio.src = SILENCIO; const p = audio.play(); if (p && p.then) p.then(() => audio.pause(), () => {}); } catch (e) {} };
+  document.addEventListener('pointerdown', desbloquear, { once: true, capture: true });
+  document.addEventListener('keydown', desbloquear, { once: true, capture: true });
   const vozOn = () => { try { const s = window.GAME && GAME.getS(); return s ? s.voz !== false : true; } catch (e) { return true; } };
   const plain = h => String(h || '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -21,19 +27,20 @@
     return pide;
   }
 
-  // Lee en voz alta. Devuelve el <audio> o null. Corta lo que estuviera sonando.
+  // Lee en voz alta (corta lo que estuviera sonando). Los textos generados por NaN llevan la firma del servidor.
   function hablar(html) {
     callar();
     const t = plain(html).slice(0, 420);
-    if (!t || !vozOn() || !estado || !estado.voz) return null;
-    const a = new Audio('/api/nan/voz?t=' + encodeURIComponent(t));
-    a.volume = 0.95;
-    audio = a;
-    const p = a.play(); if (p && p.catch) p.catch(() => {});
-    a.addEventListener('error', () => { if (audio === a) audio = null; });
-    return a;
+    if (!t || !vozOn() || !estado || !estado.voz) return false;
+    const f = firmas.get(t);
+    try {
+      audio.src = '/api/nan/voz?t=' + encodeURIComponent(t) + (f ? '&f=' + encodeURIComponent(f) : '');
+      audio.volume = 0.95; sonando = true;
+      const p = audio.play(); if (p && p.catch) p.catch(() => { sonando = false; });
+    } catch (e) { sonando = false; }
+    return true;
   }
-  function callar() { if (audio) { try { audio.pause(); } catch (e) {} audio = null; } }
+  function callar() { if (sonando) { try { audio.pause(); } catch (e) {} sonando = false; } }
 
   // Pide un texto al servidor. Si tarda más de `ms` o falla, devuelve null (el juego usa su texto propio).
   async function texto(tipo, ctx, ms) {
@@ -47,7 +54,7 @@
       if (!r.ok) return null;
       const j = await r.json();
       const t = j && typeof j.texto === 'string' ? j.texto.slice(0, 300) : null;
-      if (t) cacheTxt.set(key, t);
+      if (t) { cacheTxt.set(key, t); if (j.firma) firmas.set(plain(t), String(j.firma)); }
       return t;
     } catch (e) { return null; } finally { clearTimeout(tm); }
   }

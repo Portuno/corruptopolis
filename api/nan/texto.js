@@ -1,7 +1,7 @@
 // POST /api/nan/texto  { tipo, ctx } → { texto }
 // El navegador solo manda datos de la partida; las instrucciones al modelo están aquí,
 // cerradas, para que nadie pueda usar el juego como chat gratis con la clave.
-import { cfg, ready, limited, upstream, clean, num, sendJson, readBody } from '../_lib/nan.js';
+import { cfg, ready, limited, upstream, clean, num, sendJson, readBody, firma } from '../_lib/nan.js';
 
 const PERSONA = [
   'Eres Joaquín K. Galturn, una figura misteriosa que guía desde las sombras al MCC (el que lleva los memes) de una campaña en Corruptópolis, una ciudad ficticia y satírica gobernada por El Régimen.',
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
   if (!ready()) return sendJson(res, 503, { error: 'sin texto' });
   if (limited(req, 'texto', 12)) return sendJson(res, 429, { error: 'espera un poco' });
   const body = await readBody(req);
-  const tipo = TIPOS[body && body.tipo];
+  const tipo = body && typeof body.tipo === 'string' && Object.hasOwn(TIPOS, body.tipo) ? TIPOS[body.tipo] : null;
   if (!tipo) return sendJson(res, 400, { error: 'tipo' });
   const p = tipo((body && typeof body.ctx === 'object' && body.ctx) || {});
   try {
@@ -57,7 +57,7 @@ export default async function handler(req, res) {
     t = t.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/(^|\s)\*\*([^*]+)\*\*(?=[\s.,;:!?]|$)/g, '$1$2').replace(/[#`]/g, '').trim();
     t = clean(t.replace(/^["«“']+|["»”']+$/g, ''), p.max);
     if (!t) return sendJson(res, 502, { error: 'texto vacío' });
-    sendJson(res, 200, { texto: t });
+    sendJson(res, 200, { texto: t, firma: firma(t) }); // la firma deja que la voz lo lea
   } catch (e) {
     sendJson(res, 504, { error: 'texto no disponible' });
   }
