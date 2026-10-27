@@ -1,0 +1,29 @@
+// GET /api/nan/voz?t=<frase> → MP3 con la voz de Joaquín K. Galturn (kokoro en NaN)
+// La misma frase se sirve desde la caché de Vercel: cada frase se genera una sola vez.
+import { cfg, ready, limited, upstream, clean, sendJson } from '../_lib/nan.js';
+
+const MAX = 420;
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') return sendJson(res, 405, { error: 'método' });
+  if (!ready()) return sendJson(res, 503, { error: 'sin voz' });
+  const url = new URL(req.url, 'http://x');
+  const text = clean(url.searchParams.get('t'), MAX + 1);
+  if (!text || text.length > MAX) return sendJson(res, 400, { error: 'texto' });
+  if (limited(req, 'voz', 40)) return sendJson(res, 429, { error: 'espera un poco' });
+
+  const c = cfg();
+  const speak = voice => upstream('/audio/speech', { model: 'kokoro', input: text, voice, speed: 0.92, response_format: 'mp3' });
+  try {
+    let r = await speak(c.voice);
+    if (!r.ok && r.status >= 400 && r.status < 500 && c.voiceFallback && c.voiceFallback !== c.voice) r = await speak(c.voiceFallback);
+    if (!r.ok) return sendJson(res, r.status === 429 ? 429 : 502, { error: 'voz no disponible' });
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.statusCode = 200;
+    res.setHeader('Content-Type', r.headers.get('content-type') || 'audio/mpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
+    res.end(buf);
+  } catch (e) {
+    sendJson(res, 504, { error: 'voz no disponible' });
+  }
+}

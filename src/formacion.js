@@ -38,7 +38,6 @@ const LV = {
   2: { months: 4, open: [1, 4, 0], opens: [5, 2, 3], boss: 'profeta', evMonths: [3] },
   3: { months: 12, boss: 'desaforado' }
 };
-const CHARO = { skin: 0, hair: 5, hairC: '#3b2416', beard: 0, brow: 1, mouth: 2, glasses: 1, shirt: '#b8323f', tie: null, extra: '' };
 
 function startLevel(n) {
   const L = LV[n]; if (!L) return;
@@ -249,6 +248,7 @@ function lvTrack(done) {
 function lvEnd(kind) {
   const n = G.lv, E = LV_END[n];
   const first = (S.camp | 0) < n;
+  if (n === 3 && (S.camp | 0) < 3) S.galNext4 = 1; // la primera partida libre la recibe Galturn
   S.camp = Math.max(S.camp | 0, n); save();
   $('#e-eye').textContent = `Nivel ${n} · Formación del MCC · no cuenta para el ranking`;
   $('#e-sub').textContent += ' ' + E.sub(kind);
@@ -262,6 +262,7 @@ function lvEnd(kind) {
   if ($('#e-enter')) $('#e-enter').textContent = n < 3 ? `Enter = nivel ${n + 1}` : 'Enter = campaña libre';
   ['#b-share', '#b-same', '#b-rank2'].forEach(s => { const b = $(s); if (b) b.hidden = true; });
 }
+function lvEndSay(n) { const g = G; setTimeout(() => { if (G === g && curScreen === 'end') galSay(GAL.nivel[n], 'end'); }, 900); }
 function lvEndRestore() {
   $('#b-again').textContent = 'Una más ▸';
   if ($('#e-enter')) $('#e-enter').textContent = 'Enter = una más';
@@ -285,7 +286,7 @@ function lvScript(n, m) {
   const A = 'casta', B = 'troll';
   if (n === 1) {
     if (m === 1) return [
-      { k: 'next', t: c => `Soy <b>Charo</b>, tu jefa de campaña. La resistencia ha elegido a <b>${esc(G.cand.name)}</b> y tú eres su MCC: quien lleva los memes. Tres meses para aprender el oficio.` },
+      { k: 'next', t: c => `Me llamo <b>Joaquín K. Galturn</b>. No preguntes por la K. La resistencia ha elegido a <b>${esc(G.cand.name)}</b> y tú vas a ser su MCC: quien mueve los memes. Te doy tres meses para aprender el oficio.` },
       { k: 'next', at: 'quota', t: c => `Esta es la <b>cuota de habla</b> del mes: ${quota(1)}. Si no llegas, se acaba la campaña. Cada mes sube.` },
       { k: 'next', at: 'map', t: c => 'De momento solo te conocen en dos distritos: el <b>Cabildo</b> y la <b>Universidad</b>. El resto de la ciudad está cerrado.' },
       { k: 'sel', id: A, at: 'card:' + A, t: c => 'Abajo tienes tu mano: cinco memes, siempre los mismos. Toca <b>«La Casta»</b>.', h: 'Toca la carta marcada, abajo: «La Casta».' },
@@ -332,7 +333,10 @@ function lvScript(n, m) {
   if (ruleOn() && m < 12) s.push({ k: 'next', at: 'rival', t: c => `Mes de regla. ${esc(G.boss.t)}: ${esc(G.boss.rule)}` });
   if (m === 11) s.push({ k: 'next', at: 'quota', t: c => 'El mes que viene son las <b>elecciones</b>. No verás la cuota: solo una encuesta con margen de error.' });
   if (m === 12) s.push({ k: 'next', at: 'quota', t: c => 'Elecciones. Arriba ves la <b>encuesta</b>: estima tu voto con lo que pongas en el mapa. Juega lo mejor que tengas.' });
-  if (G.qq && !G.gd.seenQQ) { G.gd.seenQQ = true; s.push({ k: 'next', at: 'qq', t: c => 'Dos <b>???</b> en el mapa: atiende uno antes de lanzar si te interesa. El otro se pierde.' }); }
+  if (G.qq && !G.gdSeenQQ) {
+    G.gdSeenQQ = true;
+    s.push({ k: 'event', at: 'qq', t: c => 'Dos <b>???</b> en el mapa: son <b>eventos</b>. Atiendes uno y el otro se pierde. Lo que respondas cambia el odio, el viral o tu mazo, y hay respuestas que se cobran más tarde. Toca uno.', h: 'Toca uno de los dos ??? del mapa.' });
+  } else if (G.qq) s.push({ k: 'next', at: 'qq', t: c => 'Otro par de <b>???</b>. Ya sabes cómo va: atiende uno antes de lanzar, o ignóralos.' });
   s.push({ k: 'free', t: c => '' });
   return s;
 }
@@ -376,7 +380,12 @@ function tutHit(kind, arg) {
   }
   if (kind === 'sel') G.gd.note = '';
   if (kind === 'unplace') G.gd.note = '';
-  if (kind === 'event') G.gd.note = 'Hecho. Lo que respondes en un evento cambia el odio, el viral o tu mazo, y algunas consecuencias tardan en verse.';
+  if (kind === 'event') {
+    const ev = G.ev, d = G.evD, opt = ev ? (arg ? ev.si : ev.no) : null;
+    G.gd.note = opt ? `Elegiste <b>«${esc(opt[0])}»</b> en ${D[d].n}: ${esc(evText(opt[1], d))}.` : 'Hecho.';
+    if (arg && ev && APOLOGY[ev.id]) G.gd.note += ' Has pedido perdón. En esta ciudad eso se apunta en algún sitio.';
+    else if (opt && !/nada cambia/i.test(opt[1])) G.gd.note += ' Míralo en el mapa antes de jugar.';
+  }
   if (st && (st.k === kind || (kind === 'launch' && st.k === 'free')) && (kind !== 'sel' || arg === st.id)) { lvAdvance(); return; }
   if (kind === 'place' || kind === 'sel') { G.gd.warn = ''; G.gd.key = ''; renderCoach(); }
 }
@@ -406,7 +415,7 @@ function lvTarget(at) {
   if (at.startsWith('dist:')) return $(`#city [data-d="${at.slice(5)}"] .shape`);
   return null;
 }
-function lvHide() { const c = $('#coach'), s = $('#spot'); if (c) c.hidden = true; if (s) s.hidden = true; }
+function lvHide() { const c = $('#coach'), s = $('#spot'); if (c && !c.hidden) { c.hidden = true; c._galLast = null; if (window.NAN) NAN.callar(); } if (s) s.hidden = true; }
 function renderCoach() {
   const el = $('#coach'); if (!el) return;
   if (!G || !G.lv || curScreen !== 'run') { lvHide(); return; }
@@ -434,12 +443,12 @@ function renderCoach() {
   gd.key = key;
   const btn = st.k === 'next' ? '<button class="go" data-tn>Seguir ▸</button>' : '';
   const note = gd.note && st.k !== 'free' || gd.note && st.k === 'free' ? `<div class="note">${gd.note}</div>` : '';
-  el.className = 'coach' + (warn ? ' ' + (gd.warnKind || 'warn') : '');
-  el.innerHTML = `<div class="who">${faceSVG(CHARO, 44)}<span><b>Charo</b><span class="st">Jefa de campaña · Nivel ${G.lv} · Mes ${G.month}</span></span></div>
-    ${note}${warn ? `<div class="wtxt">${warn}</div>` : ''}${txt ? `<div class="txt">${txt}</div>` : ''}
-    <div class="cb">${btn}<button data-tend="casa">${gd.quit ? '¿Salir? Toca otra vez' : 'Salir'}</button></div>`;
+  el.className = 'coach gal' + (warn ? ' ' + (gd.warnKind || 'warn') : '');
+  el.innerHTML = galDialog(`nivel ${G.lv} · mes ${G.month}`, { note: gd.note || '', warn, txt },
+    `${btn}<button data-tend="casa">${gd.quit ? '¿Salir? Toca otra vez' : 'Salir'}</button>`);
   el.hidden = false;
   placeCoach(el, tgt);
+  galType(el);
   clearTimeout(gd.timer);
   if (gd.idle < 2 && (st.k !== 'next')) gd.timer = setTimeout(() => { if (G && G.gd === gd && lvStep() === st && !BUSY) { gd.idle++; gd.key = ''; renderCoach(); } }, gd.idle ? 9000 : 8000);
 }
@@ -506,15 +515,17 @@ function showPortada() {
   const last = G.hist[G.hist.length - 1];
   const hot = G.odio.map((o, i) => ({ o, i })).filter(x => !G.open || G.open.includes(x.i)).sort((a, b) => b.o - a.o)[0];
   const mast = DIARIOS[(G.month + G.seed.length) % DIARIOS.length];
-  let head = last ? (last.T >= last.q * 2 ? `${G.cand.name.split(' ')[0]} arrasa: ${last.T.toLocaleString('es-ES')} de habla` : `La resistencia aguanta: ${last.T.toLocaleString('es-ES')} de habla`) : '';
+  const gen = G.titular && G.titular.m === G.month - 1 ? G.titular : null;
+  let head = gen && gen.head ? gen.head : last ? (last.T >= last.q * 2 ? `${G.cand.name.split(' ')[0]} arrasa: ${last.T.toLocaleString('es-ES')} de habla` : `La resistencia aguanta: ${last.T.toLocaleString('es-ES')} de habla`) : '';
   let sub = hot && hot.o >= 8 ? `${D[hot.i].n}, a punto de estallar: su facción ya va por ${hot.o} de odio` : `${D[G.leak.d].n}: ${G.leak.t}`;
+  if (gen && gen.sub) sub = gen.sub;
   if (G.justOpened != null) sub = `Se abre ${D[G.justOpened].n}: la campaña llega a un distrito nuevo`;
   const q = isElection() ? 'Este mes: elecciones' : `Este mes: cuota de ${quota(G.month).toLocaleString('es-ES')}`;
   el.innerHTML = `<div class="pp"><div class="mast">${esc(mast)}</div><div class="date">${MONTHS[G.month - 1]} · edición de madrugada</div><h2>${esc(head)}</h2><p>${esc(sub)}</p><div class="foot"><span>${q}</span>${ruleOn() ? `<span class="c-odio">${esc(G.boss.t)} activa su regla</span>` : ''}</div></div>`;
   el.hidden = false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
-  clearTimeout(showPortada.t); showPortada.t = setTimeout(hidePortada, 1700);
+  clearTimeout(showPortada.t); showPortada.t = setTimeout(hidePortada, gen ? 2800 : 1700);
 }
-function hidePortada() { const el = $('#portada'); if (el && !el.hidden) { el.hidden = true; renderCoach(); } }
+function hidePortada() { const el = $('#portada'); if (el && !el.hidden) { el.hidden = true; renderCoach(); setTimeout(galFlush, 60); } }
 
 /* ---------- respuesta visual al lanzar ---------- */
 function flyCard(e) {

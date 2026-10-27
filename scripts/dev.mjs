@@ -1,0 +1,38 @@
+// Servidor local: compila dist/ y lo sirve en http://localhost:3000 con las mismas rutas /api que Vercel.
+// Lee las variables de .env (que no se sube al repositorio). Uso: npm run dev
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { extname, join, normalize } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+if (existsSync('.env')) {
+  for (const line of readFileSync('.env', 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+const b = spawnSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit', env: process.env });
+if (b.status) process.exit(b.status);
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg' };
+const ROUTES = { '/api/nan/estado': 'api/nan/estado.js', '/api/nan/voz': 'api/nan/voz.js', '/api/nan/texto': 'api/nan/texto.js' };
+const port = +process.env.PORT || 3000;
+
+createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (ROUTES[path]) {
+    try { const mod = await import(pathToFileURL(ROUTES[path]).href); return await mod.default(req, res); }
+    catch (e) { console.error(e); res.statusCode = 500; return res.end('error'); }
+  }
+  let f = normalize(join('dist', path));
+  if (!f.startsWith('dist')) { res.statusCode = 403; return res.end(); }
+  if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
+  if (!existsSync(f) && existsSync(f + '.html')) f += '.html';
+  if (!existsSync(f)) { res.statusCode = 404; return res.end('no encontrado'); }
+  res.setHeader('Content-Type', TYPES[extname(f)] || 'application/octet-stream');
+  res.end(readFileSync(f));
+}).listen(port, () => {
+  console.log(`\n▶ Corruptópolis en http://localhost:${port}`);
+  console.log(`  NaN: ${process.env.NAN_API_KEY ? 'NAN_API_KEY cargada (no sale del servidor)' : 'sin NAN_API_KEY (el juego funciona sin voz ni textos generados)'}`);
+});

@@ -604,6 +604,40 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .lvtrack span b{line-height:1}
 .lvtrack span b em{font-style:normal;display:block;transform:rotate(-45deg)}
 #lvpick .mbtn{font-size:22px}
+
+/* ---------- Joaquín K. Galturn: retrato + cuadro que se escribe ---------- */
+.coach.gal{width:600px;background:none;border:0;box-shadow:none;padding:0;display:flex;flex-direction:row;align-items:flex-end;gap:0;color:var(--fg);animation:none}
+#gal{position:absolute;z-index:30}
+.gal-pic{flex:none;width:150px;margin-right:-22px;margin-bottom:-2px;position:relative;z-index:2;line-height:0;filter:drop-shadow(0 12px 22px rgba(0,0,0,.65));animation:galIn .38s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes galIn{from{transform:translateX(-26px);opacity:0}to{transform:none;opacity:1}}
+.gal-svg .gal-body{animation:galBreath 4.5s ease-in-out infinite;transform-origin:80px 220px}
+@keyframes galBreath{50%{transform:translateY(-1.6px) scale(1.006)}}
+.gal-svg .gal-glint{animation:galGlint 5s ease-in-out infinite}
+@keyframes galGlint{0%,70%,100%{opacity:.15}78%{opacity:1}}
+.gal-svg .gal-wave rect{fill:#ffb547;opacity:0;transform-box:fill-box;transform-origin:center bottom}
+.coach.gal.talking .gal-wave rect{opacity:.9;animation:galWave .5s ease-in-out infinite}
+.coach.gal.talking .gal-wave rect:nth-child(2){animation-delay:.12s}.coach.gal.talking .gal-wave rect:nth-child(3){animation-delay:.24s}
+@keyframes galWave{50%{transform:scaleY(.3)}}
+.coach.gal.talking .gal-collar.r{animation:galTalk .32s ease-in-out infinite;transform-origin:82px 150px}
+@keyframes galTalk{50%{transform:translateY(-1px) rotate(-1deg)}}
+.gal-box{flex:1;min-width:0;background:linear-gradient(180deg,#171d33,#0d1122);border:1px solid rgba(255,181,71,.55);box-shadow:6px 6px 0 rgba(255,181,71,.22),0 24px 54px rgba(0,0,0,.62);padding:11px 14px 10px 28px;display:flex;flex-direction:column;gap:8px;animation:galBox .3s ease-out}
+@keyframes galBox{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.gal-name{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;color:var(--sodium);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gal-name span{color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.gbody{font-size:15.5px;line-height:1.45;cursor:pointer;min-height:44px;display:flex;flex-direction:column;gap:6px}
+.coach.gal .gbody b,.coach.gal .gbody .txt b,.coach.gal .gbody .wtxt b{color:#fff}
+.gbody .note{background:rgba(95,212,224,.08);border-left:3px solid var(--habla);padding:6px 9px;font-size:14px;color:#d7dcea}
+.gbody .note .c-habla{color:var(--habla)}.gbody .note .c-viral{color:var(--viral)}.gbody .note .c-odio{color:var(--odio)}
+.gbody .wtxt{background:rgba(255,79,106,.13);border-left:3px solid var(--odio);padding:6px 9px;font-weight:600}
+.coach.gal.hint .gbody .wtxt{background:rgba(255,181,71,.12);border-left-color:var(--sodium)}
+.coach.gal:not(.typed) .gbody>:last-child::after{content:'▍';color:var(--sodium);margin-left:2px;animation:galCaret .7s steps(1) infinite}
+@keyframes galCaret{50%{opacity:0}}
+.coach.gal .cb{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.coach.gal button{background:none;border:1px solid var(--line);color:var(--fg);font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.coach.gal button:hover{border-color:var(--sodium)}
+.coach.gal button.go{background:var(--sodium);border-color:var(--sodium);color:var(--ink);font-size:13px;padding:8px 14px;font-weight:600}
+.coach.gal.free .gal-box{border-color:rgba(255,111,176,.55);box-shadow:6px 6px 0 rgba(255,111,176,.2),0 24px 54px rgba(0,0,0,.62)}
+.port .coach.gal{width:584px}.port .gal-pic{width:92px;margin-right:-12px}.port .gal-pic svg{width:92px;height:127px}.port .gbody{font-size:16px}
 </style>
 
 </head>
@@ -629,7 +663,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <div class="casa-foot">SÁTIRA Y FICCIÓN · NINGÚN PERSONAJE ES REAL · <a href="/privacidad">PRIVACIDAD</a></div>
   </div>
   <div class="casa-dash">
-    <div class="dash-h"><h2>Tu expediente</h2><span class="row" style="gap:14px"><label class="hint row" style="gap:6px"><input type="checkbox" id="v-sound" checked> Sonido</label><label class="hint row" style="gap:6px"><input type="checkbox" id="v-music" checked> Música</label></span></div>
+    <div class="dash-h"><h2>Tu expediente</h2><span class="row" style="gap:14px"><label class="hint row" style="gap:6px"><input type="checkbox" id="v-sound" checked> Sonido</label><label class="hint row" style="gap:6px"><input type="checkbox" id="v-music" checked> Música</label><label class="hint row" style="gap:6px" id="l-voz" hidden title="Voz de Galturn (NaN)"><input type="checkbox" id="v-voz" checked> Voz</label></span></div>
     <div class="home-prof" id="home-prof" hidden>
       <div class="home-out" id="home-out">
         <div class="home-copy">
@@ -798,6 +832,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
   </div></div>
 </section>
 
+<div class="coach gal" id="gal" hidden></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -807,6 +842,8 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <script src="/packs/es-ES/datos.js"></script>
 <script src="/packs/es-ES/arte.js"></script>
 <script src="/formacion.js"></script>
+<script src="/nan.js"></script>
+<script src="/galturn.js"></script>
 <script>
 /* =========================================================
    DATOS
@@ -870,7 +907,7 @@ const sfx={
 /* =========================================================
    PANTALLA / ESCALA
    ========================================================= */
-function show(n){curScreen=n;if(n!=='run'){const sp=document.getElementById('splash');if(sp)sp.hidden=true;const el=document.getElementById('elec');if(el)el.hidden=true}['casa','cand','run','end','help','rank','col'].forEach(x=>$('#s-'+x).hidden=x!==n);hideTip()}
+function show(n){curScreen=n;if(window.galHide)galHide();if(n!=='run'){const sp=document.getElementById('splash');if(sp)sp.hidden=true;const el=document.getElementById('elec');if(el)el.hidden=true}['casa','cand','run','end','help','rank','col'].forEach(x=>$('#s-'+x).hidden=x!==n);hideTip()}
 function fit(){const st=$('#stage'),fr=$('#frame');const w=st.clientWidth,h=st.clientHeight;const port=h>w*1.15;fr.classList.toggle('port',port);const fw=port?600:1600,fh=port?Math.round(Math.max(1150,Math.min(1340,600*h/w))):900;fr.style.height=port?fh+'px':'';const k=Math.min(w/fw,h/fh);fr.style.transform=`translate(${(w-fw*k)/2}px,${(h-fh*k)/2}px) scale(${k})`;fr.dataset.k=k}
 window.addEventListener('resize',()=>{const was=$('#frame').classList.contains('port');fit();if(was!==$('#frame').classList.contains('port')){const bg=$('#casa-bg');if(bg)bg.innerHTML=''}if(curScreen==='casa'){buildCasaBg();fitLogo()}});
 function fullscreen(){const el=document.documentElement;try{const p=(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -998,7 +1035,7 @@ function answerEvent(yes){
   if(G.phase!=='event')return;
   applyEvent(G.ev,yes,G.evD);news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
   G.qq=null;G.phase='play';$('#event').hidden=true;sfx.buy();
-  tutHit('event');renderRun();
+  tutHit('event',yes);renderRun();
 }
 
 /* =========================================================
@@ -1107,7 +1144,7 @@ function startRun(ci){
   if(G.lv)lvSetup();
   S.seen[G.boss.id]=1;save();
   news(`<b>${pick(DIARIOS)}</b> · ${esc(c.name)} lanza su candidatura: «${esc(c.slogan)}»`);
-  startMonth();show('run');renderRun();
+  galRunStart();startMonth();show('run');renderRun();
   music.start();
   if(!G.tut&&G.lv!==1)bossSplash('intro');
 }
@@ -1151,6 +1188,7 @@ function startMonth(){
   else if(G.month>1)news(`<b>${esc(G.boss.n)}</b> · «${esc(G.boss.taunts[(G.month+G.seed.length)%G.boss.taunts.length])}»`);
   if(G.month>1&&ruleOn()&&!G.tut)setTimeout(()=>bossSplash(G.month===12?'final':'mid'),60);
   if(typeof music!=='undefined')music.setTension(ruleOn()?2:G.month>=9?1:0);
+  galMonth();
 }
 function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}const d=shuffle(G.deck.slice());G.hand=d.slice(0,Math.min(7,d.length));G.placed=[];G.sel=-1}
 function news(html){G.ticker.unshift(html);if(G.ticker.length>14)G.ticker.pop()}
@@ -1351,6 +1389,7 @@ function renderHand(){
   $('#b-swap').textContent=`Cambiar mano (${G.swaps})`;
   $('#b-swap').disabled=BUSY||G.swaps<=0||G.placed.length>0;
   $('#b-launch').disabled=BUSY||!G.placed.length;
+  galFlush();
 }
 
 function renderPeek(c){
@@ -1383,7 +1422,7 @@ function banner(t,col){const m=$('#map');m.querySelectorAll('.banner').forEach(b
 async function launch(){
   if(BUSY||G.phase!=='play'||!G.placed.length||!$('#splash').hidden)return;
   if(G.lv&&!lvCanLaunch())return;
-  BUSY=true;G.sel=-1;renderRun();lvHide();
+  BUSY=true;G.sel=-1;renderRun();lvHide();galHide();
   const R=turnScore(G.placed);const q=quota(G.month);const odio0=G.odio.slice();
   let h=0,v=0,step=0;setScore(0,0);$('#sc-t').textContent='…';$('#sc-t').style.color='var(--fg)';
   const pace=G.month<=1?560:400;
@@ -1402,7 +1441,7 @@ async function launch(){
   for(const c of R.combos){v+=c[1];setScore(h,v);sfx.combo();banner(`${c[0]} +${c[1]}`,'var(--viral)');await sleep(pace)}
   if(has('pauta')&&G.pauta){v+=G.pauta;setScore(h,v);pulse($('#adv-pauta'));sfx.step(step++);await sleep(pace*.6)}
   for(const x of R.x){pulse($('#adv-'+x[1]));banner(`${x[0]} ×${x[2]}`,'var(--warn)');sfx.combo();await sleep(pace)}
-  const T=R.T;
+  const T=R.T;galAskTitular(T,q);
   const t0=performance.now(),dur=750;
   await new Promise(res=>{const f=now=>{const k=Math.min(1,(now-t0)/dur);const val=Math.round(T*k*k);$('#sc-t').textContent=val.toLocaleString('es-ES');if(!isElection())$('#t-qbar').style.width=Math.min(100,val/q*100)+'%';if(k<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
   $('#sc-t').style.color=isElection()?'var(--fg)':T>=q?'var(--ok)':'var(--odio)';pulseCls($('#sc-t'),'big');
@@ -1523,6 +1562,7 @@ function endRun(kind,f){
   $('#e-file').innerHTML=`<div class="eyebrow">Expediente del régimen</div><div class="mono c-sod" style="font-size:15px">«${esc(kind==='win'?'Esto no queda así. Tengo los servidores… tenía.':b.taunts[(S.runs)%b.taunts.length])}»</div><div class="row" style="flex-wrap:nowrap;gap:14px">${faceSVG(b.face,100)}<div><h3 style="font-size:22px">${b.n}</h3><div class="hint">${b.t}</div></div></div><p style="margin:0;font-size:14px">${esc(b.lore)}</p>${kind==='win'?`<p class="c-ok" style="margin:0;font-size:14px">${esc(b.beat)}</p>`:`<p class="hint" style="margin:0">Gánale las elecciones para cerrar su expediente.</p>`}`;
   if(G.lv)lvEnd(kind);else lvEndRestore();
   show('end');
+  if(G.lv)lvEndSay(G.lv);else galRunEnd(kind);
 }
 
 /* =========================================================
@@ -1624,7 +1664,7 @@ function closeElection(){if(!ELEC_DONE)return;const k=ELEC_DONE;ELEC_DONE=null;$
 
 /* ---------- escenas del jefe ---------- */
 function bossSplash(kind){
-  const b=G.boss;const sp=$('#splash');
+  const b=G.boss;const sp=$('#splash');G.galHold=true;galHide();
   const what={intro:'El régimen tiene cara',mid:`Contraofensiva · mes ${G.month}`,final:'La elección'}[kind];
   const quote={intro:b.intro,mid:b.mid,final:b.final}[kind];
   let extra=kind==='intro'?esc(b.lore):esc(b.rule);
@@ -1634,7 +1674,7 @@ function bossSplash(kind){
   sp.innerHTML=`${faceSVG(b.face,300)}<div><div class="what">${what}</div><div class="who">${b.n}</div><div class="eyebrow" style="margin-top:6px">${b.t}</div><div class="quote">«${esc(quote)}»</div><div class="rule">${extra}</div><div class="hint mono" style="margin-top:18px">Toca o pulsa Enter para seguir</div></div>`;
   sp.hidden=false;sfx.boss();
 }
-function closeSplash(){$('#splash').hidden=true}
+function closeSplash(){$('#splash').hidden=true;if(G)G.galHold=false;setTimeout(galFlush,60)}
 
 /* ---------- música generativa ---------- */
 const music=(()=>{
@@ -1890,6 +1930,8 @@ $('#b-share-close').onclick=()=>{$('#share').hidden=true};
 $('#b-copy').onclick=copyShare;
 $('#b-mus').onclick=()=>{$('#v-music').checked=!$('#v-music').checked;music.toggle()};
 $('#v-music').onchange=()=>music.toggle();
+$('#v-voz').checked=S.voz!==false;$('#v-voz').onchange=()=>{S.voz=$('#v-voz').checked;save();if(!S.voz&&window.NAN)NAN.callar()};
+if(window.NAN)NAN.check().then(e=>{$('#l-voz').hidden=!(e&&e.voz)});
 $('#splash').onclick=closeSplash;$('#el-verdict').onclick=closeElection;
 $('#b-home').onclick=()=>{music.stop();renderCasa();show('casa')};
 $('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;G=null;music.stop();renderCasa();show('casa')};

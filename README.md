@@ -9,7 +9,9 @@ Es una web estática (HTML + JS sin framework) con cuentas opcionales en Supabas
 ```
 src/
   index.html        el motor del juego (reglas, pantallas, mapa)
-  formacion.js      niveles 1–3 guiados (la Formación del MCC) y la guía de Charo
+  formacion.js      niveles 1–3 guiados (la Formación del MCC)
+  galturn.js        Joaquín K. Galturn: retrato, diálogo que se escribe y sus apariciones
+  nan.js            voz y textos generados (habla con /api/nan, nunca con NaN directamente)
   packs/            contenido por país + idioma
     index.js        detecta país e idioma y elige paquete (hoy solo hay es-ES)
     es-ES/datos.js  ciudad, distritos, memes, jefes, eventos, titulares…
@@ -17,7 +19,9 @@ src/
   online.js         cuentas, ranking y guardado en la nube (Supabase)
   privacidad.html   política de privacidad
   favicon.svg, og.png
+api/nan/          funciones de Vercel que hablan con NaN (la clave solo vive aquí)
 scripts/build.mjs   copia src/ a dist/ y escribe config.js con las variables de entorno
+scripts/dev.mjs     servidor local con las mismas rutas /api (lee .env)
 supabase/         SQL local (no se publica; está en .gitignore)
 vercel.json         build, carpeta de salida y cabeceras
 ```
@@ -47,6 +51,10 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
    | `SUPABASE_ANON_KEY` | la clave **pública**: `anon` (`eyJ…`) o `publishable` (`sb_publishable_…`) |
    | `CONTACT_EMAIL` | el correo que sale en la política de privacidad |
    | `SITE_URL` | opcional: `https://corruptopolis.es` cuando tengas el dominio |
+   | `NAN_API_KEY` | la clave de NaN, marcada como **Sensitive**. Solo la leen las funciones de `api/` |
+   | `NAN_BASE_URL` | `https://api.nan.builders/v1` |
+   | `NAN_VOICE` | opcional: voz de kokoro (por defecto `em_alex`; si NaN no la tiene, usa `ef_dora`) |
+   | `NAN_TEXT_MODEL` | opcional: modelo de texto (por defecto `deepseek-v4-flash`) |
 
    Nunca pongas la `service_role` ni la `sb_secret_…`: el build se para si lo detecta.
 3. **Deploy**. Cada `git push` a `main` vuelve a publicar. El email del commit tiene que ser el de la cuenta de GitHub (`67520107+Portuno@users.noreply.github.com`); si no, Vercel bloquea el despliegue.
@@ -56,9 +64,8 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
 ## Probar en local
 
 ```bash
-cp .env.example .env    # rellena las variables
-set -a; . ./.env; set +a
-npm run dev             # http://localhost:3000
+cp .env.example .env    # rellena las variables (NAN_API_KEY incluida; .env no se sube)
+npm run dev             # http://localhost:3000, con /api/nan como en Vercel
 ```
 
 ## Niveles de formación
@@ -72,6 +79,17 @@ Antes de la campaña libre (nivel 4) hay tres partidas guiadas. Su avance va en 
 | 3 | Campaña completa hasta las elecciones | El Régimen gana el recuento: la cuota secreta de las urnas queda por encima de lo que hagas |
 
 Si cambias memes, cuotas o reglas, vuelve a comprobar el nivel 1: pega `scripts/comprobar-nivel1.js` en la consola del navegador con el juego abierto; tiene que dar `bad: []` y `noReach: []`.
+
+## Joaquín K. Galturn y NaN
+
+Galturn guía los niveles 1–3 (retrato 2D, texto que se escribe solo y voz) y aparece en las partidas libres: al empezar, en el primer ??? de la partida, en los meses de jefe, en las elecciones y al final.
+
+Con `NAN_API_KEY` configurada:
+- **Voz:** cada frase de Galturn se pide a `/api/nan/voz` (kokoro). La misma frase queda en la caché de Vercel, así que se genera una sola vez. Los jugadores pueden apagarla con la casilla «Voz» de la portada.
+- **Textos:** el comentario final de cada partida libre y el titular de la portada entre meses se piden a `/api/nan/texto`. Las instrucciones al modelo están cerradas en el servidor; el navegador solo manda datos de la partida.
+- **Límites:** por visitante, unas 40 frases de voz y 12 textos por minuto.
+
+Sin clave, o si NaN no responde a tiempo, el juego sigue igual: sin voz y con los textos escritos a mano.
 
 ## Notas
 
