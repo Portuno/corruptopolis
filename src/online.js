@@ -81,7 +81,9 @@
     const d = Object.assign({}, b.daily || {}); Object.entries(a.daily || {}).forEach(([k, v]) => { if (!d[k] || (v && v.verdict) || !d[k].verdict) d[k] = Object.assign({}, d[k], v); }); o.daily = d;
     const seenTs = new Set(); o.log = [].concat(a.log || [], b.log || []).filter(r => r && !seenTs.has(r.ts) && seenTs.add(r.ts)).sort((x, y) => num(y.ts) - num(x.ts)).slice(0, 60);
     o.tutDone = !!(a.tutDone || b.tutDone);
-    o.camp = Math.max(num(a.camp), num(b.camp));
+    // cada lado se normaliza antes de mezclar: un guardado antiguo con partidas cuenta como formación hecha
+    const campOf = s => s.campV ? num(s.camp) : ((num(s.runs) > 0 || s.tutDone || num(s.xp) > 0) ? 3 : num(s.camp));
+    o.camp = Math.max(campOf(a), campOf(b)); o.campV = 1;
     return o;
   }
   async function pushProgress(data) {

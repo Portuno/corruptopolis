@@ -17,8 +17,9 @@ const LV_FREE = 4; // nivel en el que empieza el juego libre
 function normCamp(s) {
   if (!s) return s;
   s.camp = Math.max(0, Math.min(3, s.camp | 0));
-  // quien ya jugó (o hizo el tutorial antiguo) entra directo al nivel 4
-  if (s.runs > 0 || s.tutDone || (s.xp || 0) > 0) s.camp = 3;
+  // Una sola vez: quien ya jugaba antes de la formación entra directo al nivel 4.
+  // Después, jugar el reto del día o una semilla durante la formación no la salta.
+  if (!s.campV) { if (s.runs > 0 || s.tutDone || (s.xp || 0) > 0) s.camp = 3; s.campV = 1; }
   return s;
 }
 function campDone() { return (S.camp | 0) >= 3; }
@@ -126,10 +127,11 @@ function lvPlays(hand, open, maxN) {
 }
 function lvEval(placed) {
   const R = turnScore(placed);
+  const touched = new Set(R.ev.map(e => e.d));
   const odio = G.odio.slice();
   R.ev.forEach(e => { odio[e.d] += e.o; });
-  const touched = new Set(R.ev.map(e => e.d));
-  const veto = [...touched].some(d => odio[d] >= VETO);
+  for (let i = 0; i < odio.length; i++) if (!touched.has(i)) odio[i] = Math.max(0, odio[i] - 1);
+  const veto = odio.some(o => o >= VETO);
   return { T: R.T, veto, odio, placed };
 }
 // byT: entre las jugadas sin veto, la de más habla (para las elecciones); si no, la que menos odio quema
@@ -167,7 +169,7 @@ function lvCanLaunch() {
     mercy = true; // no hay jugada que llegue sin veto: el Régimen deja pasar el mes
   }
   if (r.veto) {
-    const d = r.odio.findIndex((o, i) => o >= VETO && r.placed.some(x => x.d === i));
+    const d = r.odio.findIndex(o => o >= VETO);
     if (G.lv === 1 && G.month === 3) {
       if (gd.vetoOk) return true;
       gd.vetoOk = true; gd.tries++;
@@ -192,7 +194,7 @@ function lvOutcome(T, q, vetoF) {
     G.odio = G.odio.map(o => Math.min(VETO - 1, o));
     if (isElection()) return () => runElection(T, lvElectionQ(T, q)); // a las urnas igual
     G.gd.note = 'Este mes no había jugada buena posible. El Régimen te deja pasar: <b>quiere verte en las urnas</b>.';
-    return () => { G.phase = 'between'; sfx.win(); banner('TE DEJAN PASAR', 'var(--warn)'); setTimeout(() => { if (G.lv === 1) nextMonth(); else openReward(); renderCoach(); }, 700); };
+    return () => { const g = G; G.phase = 'between'; sfx.win(); banner('TE DEJAN PASAR', 'var(--warn)'); setTimeout(() => { if (G !== g) return; tutHit('launch'); if (G.lv === 1) nextMonth(); else openReward(); renderCoach(); }, 700); };
   }
   G.mercy = false;
   // Nivel 1: si alguien aguanta el mes 3 sin veto (las pruebas dicen que no se puede), el nivel termina igual.
@@ -202,7 +204,7 @@ function lvOutcome(T, q, vetoF) {
 // Tras cumplir el mes. El nivel 1 no tiene premios entre meses.
 function lvAfterMonth(T, q, before) {
   G.gd.note = lvMonthNote(T, q, before);
-  if (G.lv === 1) { setTimeout(() => nextMonth(), 200); return true; }
+  if (G.lv === 1) { const g = G; setTimeout(() => { if (G === g) nextMonth(); }, 200); return true; }
   return false;
 }
 function lvMonthNote(T, q, before) {
@@ -334,6 +336,7 @@ function lvScript(n, m) {
   s.push({ k: 'free', t: c => '' });
   return s;
 }
+function lvAllowEvent() { const st = lvStep(); if (!st || st.k === 'event' || st.k === 'free') return true; lvSay(st.k === 'next' ? 'Primero lee y pulsa «Seguir».' : 'Sigue el paso marcado.', 'hint'); return false; }
 function lvStep() { const gd = G && G.lv && G.gd; if (!gd || !gd.steps) return null; return gd.steps[gd.i] || null; }
 function lvAdvance() { const gd = G.gd; gd.i++; gd.key = ''; gd.warn = ''; gd.miss = 0; renderCoach(); }
 function lvSay(t, kind, at) { if (!G || !G.lv) return; G.gd.warn = t; G.gd.warnKind = kind || 'warn'; G.gd.warnAt = at || null; G.gd.key = ''; renderCoach(); }
