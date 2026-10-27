@@ -196,7 +196,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 
 /* ---------- CORRIDA ---------- */
 #s-run{grid-template-columns:1fr 440px;grid-template-rows:84px 1fr 236px;grid-template-areas:"top top" "map side" "hand side"}
-.port #s-run{grid-template-columns:1fr;grid-template-rows:118px 420px 112px 1fr;grid-template-areas:"top" "map" "side" "hand"}
+.port #s-run{grid-template-columns:1fr;grid-template-rows:118px minmax(420px,1fr) 112px 420px;grid-template-areas:"top" "map" "side" "hand"}
 .topbar{grid-area:top;display:flex;align-items:stretch;gap:12px}
 .port .topbar{flex-wrap:wrap;gap:6px}
 .tb{background:var(--panel);border:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -260,17 +260,11 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .ticker b{color:var(--sodium);font-weight:500}
 .port .tickpanel{display:none}
 .port .ev .opt .k{display:none}
-#frame:not(.port) .odiopanel{flex:1}#frame:not(.port) .odiorow{flex:1}#frame:not(.port) .odiorow>div{display:flex;flex-direction:column}#frame:not(.port) .odiorow .b{flex:1;height:auto}
+#frame:not(.port) .odiopanel{flex:1;justify-content:flex-start}#frame:not(.port) .odiorow{flex:1;justify-content:space-evenly}
 .port .side .panel{padding:8px}
 .cand-mini{display:flex;gap:10px;align-items:center}
 .cand-mini svg{width:52px;height:52px;flex:none}
 .port .candpanel{display:none}
-.odiorow{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.odiorow div{font-family:var(--f-mono);font-size:10px;text-align:center;color:var(--dim)}
-.odiorow .b{height:30px;background:var(--ink);display:flex;align-items:flex-end;margin-bottom:2px}
-.odiorow .b i{display:block;width:100%;background:var(--odio)}
-.port .odiopanel{flex:1}
-.port .odiorow .b{height:30px}
 
 .hand{grid-area:hand;display:grid;grid-template-columns:1fr 190px;gap:12px;min-height:0}
 .port .hand{grid-template-columns:1fr;grid-template-rows:1fr auto}
@@ -342,7 +336,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 #peek{position:absolute;left:14px;bottom:14px;width:250px;background:var(--panel2);border:1px solid var(--sodium);padding:8px;display:flex;flex-direction:column;gap:4px;pointer-events:none;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:pop .15s ease-out}
 #peek .meme{line-height:0;border:1px solid #000}#peek .meme svg{width:100%;height:auto}
 #peek b{font-family:var(--f-display);font-size:18px}
-.port #peek{width:200px;left:8px;bottom:8px}.port #peek .hint{display:none}
+.port #peek{display:none!important;width:200px;left:8px;bottom:8px}.port #peek .hint{display:none}
 /* arrastre */
 .ghost{position:absolute;z-index:30;width:150px;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg);box-shadow:0 18px 40px rgba(0,0,0,.6);border:2px solid var(--sodium);background:var(--panel2);line-height:0}
 .ghost svg{width:100%;height:auto}
@@ -494,12 +488,6 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .tabs2 .btn.on{border-color:var(--sodium);color:var(--sodium)}
 .agg div{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-bottom:1px dashed var(--line);padding:4px 0}
 /* tutorial */
-.coach{position:absolute;z-index:13;background:var(--sodium);color:var(--ink);padding:12px 14px;font-size:15px;font-weight:600;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pop .2s ease-out;display:flex;gap:12px;align-items:flex-start}
-.coach{flex-direction:column;gap:10px}.coach .cb{display:flex;gap:8px;flex-wrap:wrap}
-.coach button{background:none;border:1px solid var(--ink);font-family:var(--f-mono);font-size:11px;padding:5px 9px;cursor:pointer;white-space:nowrap;color:var(--ink)}
-.coach button.go{background:var(--ink);color:var(--sodium)}
-.coach .st{font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;opacity:.7}
-.port .coach{font-size:13px;max-width:330px}
 /* reto diario */
 .daily{border:1px solid var(--sodium);background:rgba(255,181,71,.06);padding:12px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .daily b{font-family:var(--f-display);font-size:20px}
@@ -540,6 +528,82 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .net-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:99;background:#141a2c;border:1px solid #7be08a;color:#ece8da;font:500 15px "IBM Plex Sans",system-ui,sans-serif;padding:12px 18px;max-width:calc(100% - 32px);transition:opacity .25s,transform .25s}
 .net-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- odio legible: rayitas por distrito y en el panel ---------- */
+.sg.e{fill:#ffffff1c}.sg.f{fill:var(--odio)}.sg.p{fill:#ff4f6a;fill-opacity:.5;stroke:var(--odio);stroke-width:1}.sg.n{fill:var(--warn)}
+.gauge.hot .sg.f{animation:hotseg 1s ease-in-out infinite}
+.gauge.veto .sg.n,.gauge.veto .sg.p{fill:var(--odio);fill-opacity:1;animation:hotseg .5s ease-in-out infinite}
+@keyframes hotseg{50%{fill-opacity:.45}}
+.shape.hit{animation:hit .55s ease-out}
+@keyframes hit{0%{fill:#ffb547;fill-opacity:.55;stroke:#ffcf7a;stroke-width:5}100%{}}
+.dist.closed{cursor:not-allowed}
+.odiorow{display:flex;flex-direction:column;gap:9px}
+.orow{display:grid;grid-template-columns:112px 1fr 64px;align-items:center;gap:10px;font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.orow .on{font-family:var(--f-display);font-size:15px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .seg{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;height:18px}
+.orow .seg i{background:#ffffff12;border-radius:2px}
+.orow .seg i.f{background:var(--odio)}
+.orow .seg i.p{background:repeating-linear-gradient(45deg,var(--odio) 0 3px,rgba(255,79,106,.25) 3px 6px)}
+.orow b{text-align:right;color:var(--fg);font-weight:500}
+.orow.hot .on,.orow.hot b{color:var(--odio)}
+.orow.hot .seg i.f{animation:hotbar 1s ease-in-out infinite}
+@keyframes hotbar{50%{opacity:.5}}
+.orow.closed{opacity:.35}.orow.closed b{font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.port .candpanel,.port .odiopanel{display:none}
+.port .side .rival{flex:1.4}.port .side .tickpanel{flex:1}
+
+/* ---------- guía: Charo + foco ---------- */
+#spot{position:absolute;z-index:12;pointer-events:none;border:3px solid var(--sodium);border-radius:10px;box-shadow:0 0 0 4px rgba(255,181,71,.22),0 0 34px rgba(255,181,71,.4);transition:left .25s,top .25s,width .25s,height .25s}
+#spot.dim{box-shadow:0 0 0 4px rgba(255,181,71,.22),0 0 0 4000px rgba(6,8,16,.52)}
+#spot.nudge{animation:spotPulse 1s ease-in-out infinite}
+@keyframes spotPulse{50%{border-color:#fff;transform:scale(1.02)}}
+.coach{position:absolute;z-index:13;width:410px;background:#fbf4e2;color:#141414;border:2px solid #141414;box-shadow:7px 7px 0 var(--sodium),0 22px 50px rgba(0,0,0,.55);padding:12px 14px 12px;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.42;animation:pop .2s ease-out}
+.coach .who{display:flex;gap:10px;align-items:center;font-family:var(--f-display);font-size:17px}
+.coach .who svg{border-radius:50%;background:#e9dcb4;border:2px solid #141414;flex:none}
+.coach .who .st{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:400}
+.coach .note{background:#141414;color:#ece8da;padding:8px 10px;font-size:14px;line-height:1.4}
+.coach .note .c-habla{color:#5fd4e0}.coach .note .c-viral{color:#ff6fb0}.coach .note .c-odio{color:#ff6f86}
+.coach .wtxt{background:rgba(255,79,106,.14);border-left:4px solid var(--odio);padding:7px 10px;font-weight:600}
+.coach.hint .wtxt{background:rgba(255,181,71,.2);border-left-color:#d98a12}
+.coach .txt b,.coach .wtxt b{color:#000}
+.coach .cb{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.coach button{background:none;border:1px solid #141414;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;cursor:pointer;white-space:nowrap;color:#141414}
+.coach button.go{background:#141414;color:var(--sodium);font-size:13px;padding:8px 14px}
+.coach button.go:hover{background:#000}
+.port .coach{width:584px;font-size:16px;padding:10px 12px;gap:7px}.port .coach .who svg{width:34px;height:34px}.port .coach .who{font-size:15px}.port .coach .note{font-size:14px}
+
+/* ---------- carta que vuela al distrito ---------- */
+.flycard{position:absolute;z-index:20;pointer-events:none;border:3px solid var(--lc);background:var(--panel2);line-height:0;transition:transform .3s cubic-bezier(.3,.7,.2,1);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.flycard svg{width:100%;height:auto;display:block}
+.flycard.stamp{animation:stampout .22s ease-in forwards}
+@keyframes stampout{to{opacity:0;filter:brightness(1.8)}}
+
+/* ---------- portada de diario entre meses ---------- */
+.portada{position:absolute;inset:0;z-index:24;display:grid;place-items:center;background:rgba(6,8,16,.5);cursor:pointer}
+.portada .pp{width:780px;max-width:92%;background:#f2eee3;color:#141414;padding:24px 34px 18px;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:rotate(-1.2deg);border-top:10px solid #141414}
+.portada.in .pp{animation:press .42s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes press{from{transform:rotate(-12deg) scale(.45);opacity:0}to{transform:rotate(-1.2deg) scale(1);opacity:1}}
+.portada .mast{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:56px;text-align:center;border-bottom:3px double #141414;line-height:1.05;padding-bottom:6px}
+.portada .date{font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-align:center;padding:6px 0;border-bottom:1px solid #141414}
+.portada h2{font-family:var(--f-display);font-size:42px;line-height:1.04;margin:16px 0 8px;color:#141414;text-transform:uppercase;text-wrap:balance}
+.portada p{margin:0;font-family:Georgia,serif;font-size:19px;line-height:1.35}
+.portada .foot{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;border-top:1px solid #141414;padding-top:8px}
+.port .portada .pp{padding:18px 20px 14px}.port .portada .mast{font-size:34px}.port .portada h2{font-size:27px}.port .portada p{font-size:15px}.port .portada .foot{font-size:11px;flex-direction:column;gap:4px}
+
+/* ---------- final de nivel y avance de la formación ---------- */
+.lvlearn{display:flex;flex-direction:column;gap:7px;font-family:var(--f-body);font-size:15px;color:var(--fg);line-height:1.4}
+.lvlearn .eyebrow{margin-top:2px}
+.lvopens{display:flex;flex-direction:column;gap:7px;font-size:16px}
+.lvtrack{display:flex;align-items:flex-start;gap:6px;margin:10px 0 6px}
+.lvtrack span{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.lvtrack span b{width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--line);font-family:var(--f-display);font-size:18px;color:var(--dim);transform:rotate(45deg)}
+.lvtrack span.ok b{background:var(--ok);border-color:var(--ok);color:var(--ink)}
+.lvtrack span.now b{border-color:var(--sodium);color:var(--sodium);box-shadow:0 0 14px rgba(255,181,71,.5)}
+.lvtrack span.now{color:var(--sodium)}
+.lvtrack i{flex:1;height:2px;background:var(--line);min-width:12px;margin-top:17px}
+.lvtrack span b{line-height:1}
+.lvtrack span b em{font-style:normal;display:block;transform:rotate(-45deg)}
+#lvpick .mbtn{font-size:22px}
 </style>
 
 </head>
@@ -649,6 +713,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
   </div>
 
   <div class="ev" id="event" hidden></div>
+  <div id="spot" hidden></div>
   <div class="coach" id="coach" hidden></div>
   <div class="overlay" id="reward" hidden><div class="modal">
     <div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="rw-eye"></div><h2 style="font-size:28px" id="rw-title"></h2></div><button class="btn" id="b-skip">Saltar</button></div>
@@ -671,11 +736,13 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <button class="btn" id="b-same">Repetir semilla</button>
     <button class="btn" id="b-rank2">Ranking</button>
     <button class="btn" id="b-home">Portada</button>
-    <span class="hint mono">Enter = una más</span>
+    <span class="hint mono" id="e-enter">Enter = una más</span>
   </div>
 </section>
 
 <div class="splash" id="splash" hidden></div>
+<div class="portada" id="portada" hidden></div>
+<div class="overlay" id="lvpick" hidden><div class="modal" style="width:620px;max-width:100%"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Formación del MCC</div><h2 style="font-size:28px">Repetir un nivel</h2></div><button class="btn" data-lvclose>Cerrar</button></div><div class="mmenu" id="lvpick-list" style="width:100%"></div></div></div>
 <div class="elec" id="elec" hidden role="dialog" aria-label="Escrutinio de la elección">
   <div class="el-head"><div><div class="el-live">EN DIRECTO · ESCRUTINIO PROVISIONAL</div><h2>Elecciones generales · Corruptópolis 2032</h2></div><div id="el-boca"></div></div>
   <div class="el-body"><div class="el-cands" id="el-cands"></div><svg id="el-map" viewBox="0 0 1000 600" role="img" aria-label="Resultados por distrito"></svg></div>
@@ -736,35 +803,18 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/config.js"></script>
 <script src="/online.js"></script>
+<script src="/packs/index.js"></script>
+<script src="/packs/es-ES/datos.js"></script>
+<script src="/packs/es-ES/arte.js"></script>
+<script src="/formacion.js"></script>
 <script>
 /* =========================================================
    DATOS
    ========================================================= */
-const D=[
- {n:'Puerto',r:'económico',lm:'Muelle del Levante · Torres del ÍBICE',key:'q'},
- {n:'Cabildo',r:'político',lm:'Congreso de los Leones Dormidos · Palacio de la Monclúa',key:'w'},
- {n:'Iglesia',r:'religioso',lm:'Catedral de la Almudeña · La Obra Eterna',key:'e'},
- {n:'Polideportivo',r:'cultural',lm:'Estadio del Paseo de la Castañeda · Fondo Sur',key:'a'},
- {n:'Universidad',r:'científico',lm:'Ciudad Universitaria del Río Aprendiz',key:'s'},
- {n:'Marina',r:'militar',lm:'Palacio de Malavista · Cuartel del Recreo',key:'d'}
-];
-const ADJ=[[1,5,3],[0,2,3,4,5],[1,3,4],[1,0,2],[1,2,5],[1,4,0]];
-const POLY=[
- [[628,205],[850,225],[856,440],[632,422]],
- [[336,214],[592,200],[612,392],[322,408]],
- [[40,190],[232,160],[318,210],[302,420],[62,432]],
- [[310,432],[620,436],[652,582],[280,586]],
- [[250,30],[562,20],[582,172],[330,198],[240,150]],
- [[592,20],[842,30],[852,210],[604,190]]
-];
-const LIN=['Rostros','Anfibios','Fósiles','Armazones','Verbo','Señal'];
 const LC=['var(--l0)','var(--l1)','var(--l2)','var(--l3)','var(--l4)','var(--l5)'];
 const M=[[0,1,-2,2,-1,0],[0,-1,-2,2,-1,2],[1,0,2,1,-2,-2],[1,1,-2,-2,2,0],[-1,2,2,-1,-2,0],[0,-1,-2,2,0,1]];
-const PUEBLO=['troll','clon','fudders','jannies','memeros','bots'];
 const PC=['#ff8a5c','#9aa4c4','#c99bff','#6fd3a0','#ffd25e','#5fd4e0'];
 const MODO=['strike','echo','astroturf','deepfake'];
-const MODO_ES=['Golpe','Eco','Ejército','Bulo'];
-const MODO_D=['Un golpe solo y fuerte. Les pega bien a los trolls.','Repetir hasta saturar. Rinde con clones, memeros y bots; +1 viral si ya jugaste en ese distrito este mes.','Un ejército de cuentas falsas que simula apoyo. A los bots les encanta. Quema +1 de odio.','Bulo: montaje o deepfake. Prende con fudders y trolls. +1 viral, quema +2 de odio.'];
 function modoIcon(m,col){col=col||'currentColor';const st=`stroke="${col}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   const g=[`<path d="M13 2 L5 13 L11 13 L9 22 L19 9 L13 9Z" fill="${col}"/>`,
    `<circle cx="6" cy="12" r="2.5" fill="${col}"/><path d="M10 7 Q14 12 10 17 M14 4 Q20 12 14 20" ${st}/>`,
@@ -774,262 +824,7 @@ function modoIcon(m,col){col=col||'currentColor';const st=`stroke="${col}" strok
 const P=[[2,0,-1,1],[-1,2,1,0],[1,-1,0,2],[0,1,-1,-1],[1,1,-1,1],[-1,1,2,0]];
 const MODO_Q=[0,0,1,2];
 // id, nombre, linaje, R, N, Q, territorio, modo, blurb
-const POOL=[
- ['npc','Cara Gris NPC',0,4,4,2,'global',1,'La masa que repite lo que dijo la tele.'],
- ['torero','¡TORERO!',0,5,4,3,'castizo',1,'Aplaude todo lo que hace su ídolo. Todo es faena.'],
- ['mandibula','Mandíbula de Piedra',0,4,4,2,'global',0,'Asiente. Cierra el debate.'],
- ['senalador','Llorón Señalador',0,4,3,3,'global',0,'«¡Mira lo que dijo en 2014!»'],
- ['doomer','Doomer de Balcón',0,3,4,1,'global',1,'La ciudad se cae y él fuma.'],
- ['bota','Caricatura de Bota',0,6,3,5,'global',0,'Orden, ya. Mano dura para los otros.'],
- ['cunao','El Cuñao',0,4,5,2,'castizo',1,'Sabe de todo. Te lo explica en Nochebuena.'],
- ['aplauso','Aplausos de las Ocho',0,4,5,1,'castizo',1,'Todo el barrio en el balcón. Nadie sabe para quién.'],
- ['portero','Portero con Cafelito',0,5,4,2,'castizo',0,'El rival no tira a puerta. Tú, café.'],
- ['jubilado','Jubilado Mirando Obras',0,4,5,1,'castizo',1,'Supervisa la ciudad desde la valla.'],
- ['perrochill','Perro Chill de C*****s',0,4,5,1,'castizo',1,'Sonríe mientras arde el Cabildo. Paz absoluta.'],
- ['rana-engreida','Rana Engreída',1,5,4,3,'global',1,'Victoria silenciosa.'],
- ['rana-payaso','Rana Payaso',1,5,3,4,'global',3,'Te reíste, ahora gobierna.'],
- ['rana-copium','Rana Copium',1,4,4,2,'global',1,'Derrota más negación.'],
- ['rana-rey','Rana Coronada',1,5,4,4,'global',2,'Coronación memética.'],
- ['rana-triste','Rana Triste',1,3,4,1,'global',1,'El leak que duele.'],
- ['rana-arma','Rana Armada',1,6,2,5,'global',0,'La Marina sonríe. Cuidado.'],
- ['rana-vermu','Rana con Vermú',1,4,5,1,'castizo',1,'Sin prisa. Domingo, aceitunas y debate.'],
- ['troll','Cara de Troll',2,4,3,3,'global',0,'¿Problem?'],
- ['desafio','Desafío Aceptado',2,3,3,1,'global',0,'Aceptar el dilema.'],
- ['yuno','Y U NO, Cabildo',2,4,3,2,'global',0,'Exigencia en mayúsculas.'],
- ['scumbag','Concejal Scumbag',2,5,4,3,'global',2,'Promete un hospital, inaugura una rotonda.'],
- ['mesa','Mesa Volcada',2,3,2,2,'global',0,'Furia institucional.'],
- ['ecce','El Ecce Mono',2,5,5,2,'castizo',1,'La restauración que se hizo más famosa que el original.'],
- ['votante','Votante Solitario',2,3,4,1,'global',0,'Fue a votar. Nadie más.'],
- ['cuantocabron','Viñeta de Qué Cabreo',2,4,4,2,'castizo',0,'Rage comic de 2010 que todavía se reenvía.'],
- ['relaxing','Relaxing Cup of Cortado',2,5,4,2,'castizo',1,'Inglés de academia vendiendo la plaza mayor.'],
- ['cuadrante','Cuadrante 2×2',3,5,5,2,'global',1,'Todo cabe en cuatro casillas.'],
- ['midwit','Campana Midwit',3,5,4,3,'global',0,'Los extremos coinciden.'],
- ['iceberg','Iceberg de las Puertas Giratorias',3,4,5,2,'castizo',1,'Cuanto más abajo, más consejos de administración.'],
- ['cerebro','Cerebro en Expansión',3,4,4,1,'global',1,'Escalada de opiniones.'],
- ['dospaneles','Dos Paneles: No / Sí',3,4,4,1,'global',0,'A contra B.'],
- ['cambiame','Cámbiame la Opinión',3,5,4,3,'global',0,'Tesis en cartel.'],
- ['alineamiento','Tabla de Alineamientos',3,5,5,2,'castizo',1,'Nueve casillas, nueve traidores.'],
- ['taifas','Mapa de Taifas',3,5,4,3,'castizo',0,'Diecisiete reinos discutiendo la misma tarta.'],
- ['cis','Encuesta Cocinada',3,4,4,2,'castizo',2,'Siempre gana el que paga la cocina.'],
- ['tortilla','Tortilla: Con o Sin Cebolla',3,5,5,1,'castizo',1,'La única grieta que une al país.'],
- ['zulo','Zulo con Encanto',3,5,4,3,'castizo',1,'18 m², luminoso, 1.100 € al mes. Ideal parejas.'],
- ['portada','Portada del Corazón',3,5,4,3,'castizo',0,'«Al límite: no puedo más». Sirve para cualquier ministro.'],
- ['casta','La Casta',4,6,5,4,'castizo',0,'Epíteto total. Nació en una plaza y no se fue nunca.'],
- ['sobre','El Sobre',4,4,3,2,'castizo',2,'Sobresueldo en efectivo. Sin recibo.'],
- ['enchufado','El Enchufado',4,4,4,2,'castizo',1,'Entró por la puerta de atrás. Todos lo conocen.'],
- ['dosespanas','Las Dos Orillas',4,5,5,4,'castizo',1,'Siempre nosotros contra ellos. Desde hace un siglo.'],
- ['norepresentan','No Nos Representan',4,6,5,4,'castizo',0,'La plaza llena de 2011 todavía resuena.'],
- ['fruta','Me Encanta la Fruta',4,5,4,4,'castizo',0,'Insulto en clave. Ya se vende en camisetas.'],
- ['frankenstein','Gobierno Frankenstein',4,5,4,3,'castizo',1,'Piezas cosidas que siguen andando.'],
- ['okupa','¡Alarma Okupa!',4,5,3,4,'castizo',2,'Tu casa, en el telediario de las tres.'],
- ['vecino','Muy Vecinos y Mucho Vecinos',4,4,5,1,'castizo',1,'Redundancia de Estado. Fin de la cita.'],
- ['cincocomido','Son las Seis y No He Merendado',4,4,3,2,'castizo',1,'Excusa universal para no contestar en rueda de prensa.'],
- ['paratrato','Corrupción Para Rato',4,5,3,3,'castizo',0,'El lapsus que dijo la verdad en el Senado.'],
- ['seisadjetivos','Los Seis Adjetivos',4,6,3,5,'castizo',0,'Inútil, mentiroso, incapaz… Leídos de corrido en comisión.'],
- ['audio','Audio Filtrado',5,6,3,6,'global',3,'Siete minutos. Nadie sabe quién habla.'],
- ['debatefake','Deepfake del Debate a Cinco',5,7,2,6,'global',3,'El rival dijo lo que no dijo.'],
- ['phonk','Edit con Phonk',5,5,3,2,'global',1,'Cámara lenta, bajo saturado.'],
- ['poster','Póster IA Barroco',5,4,4,2,'global',2,'Propaganda que brilla.'],
- ['vineboom','Golpe Sonoro',5,3,2,1,'global',0,'Remate instantáneo.'],
- ['stream','Directo del Concejal',5,5,3,2,'global',1,'Lo vieron cuatro. Una es su madre.'],
- ['andorra','Me Piro a Andorrilla',5,5,3,3,'castizo',1,'Vídeo de despedida con lágrimas fiscales.'],
- ['velada','Velada de Streamers',5,6,3,2,'castizo',0,'Boxeo entre influencers. Audiencia de final de Mundial.'],
- ['crucero','El Crucero del Pajarito',5,5,4,3,'castizo',0,'Antidisturbios alojados en un barco con dibujos.'],
- ['mapache','Mapache Bailongo',5,5,4,2,'castizo',1,'«Paco, Paco, Paco». Gira y gira. Nadie sabe por qué.'],
- ['pitillo','El Pitillo del Exministro',5,6,3,5,'castizo',2,'Una calada en plena rueda de prensa. Sumario abierto.'],
- ['yate','Influencer en Yate',5,4,4,4,'castizo',2,'Lujo en alta mar mientras el Muelle no llega a fin de mes.'],
- ['shurmano','El Shurmano del Foro',0,4,4,2,'castizo',1,'Firma con el coche que no tiene. Sitio.'],
- ['linkedin','Emprendedor de LinkedIn',0,4,4,2,'castizo',2,'Siempre en modo crecimiento. Foto en el gimnasio.'],
- ['opositor','Opositor Eterno',0,3,6,1,'castizo',1,'Cuarta convocatoria. Subrayador fosforito.'],
- ['taxista','Taxista Opinólogo',0,5,4,3,'castizo',0,'«Esto con mano dura se arreglaba en dos días».'],
- ['cayetano','El Cayetano de Barbour',0,5,4,3,'castizo',0,'Mocasines, finca en el campo y bandera en el perfil.'],
- ['mileurista','El Mileurista de 35',0,4,5,1,'castizo',1,'Vive en su cuarto de la infancia. Con póster.'],
- ['ninot','El Ninot Indultado',0,5,5,2,'castizo',1,'Cartón piedra con tu cara. Arde el día 19.'],
- ['rana-oposita','Rana Opositora',1,4,6,1,'castizo',1,'Tema 47 de 90. Quedan 43.'],
- ['rana-uvas','Rana Atragantada',1,4,4,2,'castizo',1,'Iba por la sexta uva y empezó el año.'],
- ['pole','Pole en el Hilo Mítico',2,4,3,2,'castizo',0,'Primero en contestar. No aporta nada. Sitio.'],
- ['cadenacorreo','Cadena de Correo',2,4,5,2,'castizo',1,'«Reenvía a diez personas o te visita un muerto».'],
- ['nick','Nick con Corazones de 2006',2,3,5,1,'castizo',1,'xX_eL_kAbIlDo_Xx ♥ estado: ausente.'],
- ['var','El VAR Eterno',3,5,4,3,'castizo',0,'Revisión de seis minutos para no decidir nada.'],
- ['sixtina','El Relevo Sixtino',3,5,5,1,'global',1,'Un dedo viejo y uno joven. Pasa el testigo.'],
- ['pasillo','Habitación en Pasillo, 400 €',3,5,4,3,'castizo',1,'Sin ventana, con encanto, gastos aparte.'],
- ['aceite','Oro Líquido',3,4,4,2,'castizo',1,'Antes compraba aceite. Ahora invierto en él.'],
- ['citaprevia','Cita Previa en Tres Meses',3,4,5,2,'castizo',0,'Para pedir la cita, pide antes una cita.'],
- ['liadoparda','La He Liado Parda',4,5,4,2,'castizo',0,'Confesión universal antes de la catástrofe.'],
- ['sabencomo','¿Pa Qué Me Invitan?',4,5,4,3,'castizo',0,'«Si saben cómo me pongo…». La verdad del que bebe.'],
- ['pocodeporfavor','Un Poquito de Por Favor',4,4,5,1,'castizo',1,'Pedir calma desde el rellano mientras arde el edificio.'],
- ['milibro','He Venido a Hablar de Mi Libro',4,5,4,2,'castizo',0,'Evasión de manual. Sirve para cualquier pregunta.'],
- ['hastaaqui','Y Hasta Aquí Puedo Leer',4,4,4,1,'castizo',1,'Fin del turno de preguntas. Gracias.'],
- ['asindeclaro','Asín de Claro',4,4,4,2,'castizo',0,'Cierre de debate por contundencia, no por razón.'],
- ['dato','Le Voy a Dar un Dato',4,5,3,3,'castizo',0,'Preparación del zasca. El dato es lo de menos.'],
- ['fijodisc','Fijo Discontinuo',4,4,4,2,'castizo',2,'Trabaja tres meses, para nueve, cuenta como fijo.'],
- ['aura','+1000 de Aura',4,4,3,2,'global',1,'Sube el aura. Baja el sentido.'],
- ['risitas','El de la Risa Floja',5,5,4,2,'global',1,'Cuenta cómo lo timaron y no puede parar de reír.'],
- ['hastaluego','Hasta Luego, Mari Carmen',5,5,4,3,'castizo',0,'Portazo en plató. Despedida de Estado.'],
- ['campanadas','El Vestido de las Campanadas',5,5,3,2,'castizo',1,'La nación entera opinando de un vestido a las 23:59.'],
- ['batamanta','Solución de Teletienda',5,4,4,2,'castizo',2,'¿Frío? ¿Paro? ¿Corrupción? Llame ahora.'],
- ['filtros','Misa con Filtros',5,5,4,3,'global',1,'El cura no sabía que llevaba orejas de gato.'],
- ['popceleste','Hermanas del Pop Celestial',5,4,5,1,'castizo',1,'Teclado, coro y fe. Diez millones de visitas.'],
- ['pimpam','¡Pim, Pam, Toma!',5,5,3,3,'castizo',0,'Burla al control de alcoholemia. Clásico de 2006.'],
- ['abuelatoper','La Abuela del Táper',0,5,6,1,'castizo',1,'«¿Has comido?». Lentejas para toda la semana.'],
- ['funcionario','Ventanilla a las 13:58',0,4,5,2,'castizo',0,'Abierto de 9 a 14. Son las 13:58. Ya no.'],
- ['guiri','Guiri en Chanclas con Calcetines',0,5,4,2,'castizo',1,'Sangría a las once de la mañana y gamba en la espalda.'],
- ['portera','La Portera del Edificio',0,4,5,2,'castizo',1,'Sabe quién entra, quién sale y con quién.'],
- ['siesta','Siesta en el Debate',0,4,5,1,'castizo',1,'Debate a cinco en directo. Él, en el sofá, con la manta.'],
- ['rana-toalla','Rana con la Toalla Puesta',1,4,5,2,'castizo',1,'Siete de la mañana. Sitio en primera línea cogido.'],
- ['rana-sanfermin','Rana con Pañuelo Rojo',1,5,3,2,'castizo',0,'Corre por la calle sin saber muy bien por qué.'],
- ['spaindifferent','Spain Is Different',2,5,5,1,'castizo',1,'Cartel turístico de los sesenta. Sigue siendo verdad.'],
- ['teletexto','Página 888 del Teletexto',2,3,6,1,'castizo',1,'Resultados electorales en letras de colores. Página 101.'],
- ['politono','Politono en el Autobús',2,4,3,2,'castizo',0,'Todo el autobús escuchando la misma canción. Sin auriculares.'],
- ['notavecinos','Nota en el Ascensor',3,5,5,2,'castizo',0,'«Al del 3ºB». Con celo, mayúsculas y rencor.'],
- ['comunidad','Grupo de la Comunidad',3,5,5,3,'castizo',1,'Junta extraordinaria por una bici en el portal.'],
- ['menu','Menú del Día',3,5,5,1,'castizo',1,'Primero, segundo, postre o café. Pan y bebida incluidos.'],
- ['cartelfiestas','Cartel de Fiestas Patronales',3,5,4,1,'castizo',1,'Orquesta, paella popular y mitin. Por ese orden.'],
- ['mapatiempo','Mapa del Tiempo en Agosto',3,5,4,2,'castizo',0,'Todo el país en rojo. Cuarenta y siete a la sombra.'],
- ['facturaluz','La Factura de la Luz',3,4,4,3,'castizo',2,'Término de potencia, peajes y un total que duele.'],
- ['cerradoagosto','Cerrado por Vacaciones',3,4,5,1,'castizo',1,'La persiana bajada hasta septiembre. La ciudad, vacía.'],
- ['vuelvamanana','Vuelva Usted Mañana',4,5,6,2,'castizo',1,'Escrito en 1833. Sigue vigente.'],
- ['esloquehay','Es lo Que Hay',4,4,5,1,'castizo',1,'Resignación nacional. Encoge los hombros y sigue.'],
- ['lobo','¡Que Viene el Lobo!',4,5,4,3,'castizo',2,'Campaña del miedo. Cada cuatro años, el mismo lobo.'],
- ['ojocuidao','Ojo Cuidao',4,4,4,2,'castizo',0,'Aviso universal. Vale para todo y no explica nada.'],
- ['culpagobierno','¿Llueve? Culpa del Gobierno',4,5,5,3,'castizo',1,'Funciona con cualquier gobierno y cualquier lluvia.'],
- ['bombogordo','El Bombo del Gordo',5,5,4,1,'castizo',1,'Bolas, cánticos y «salud, que es lo que importa».'],
- ['cabalgata','Caramelos de Cabalgata',5,4,4,2,'castizo',0,'Caramelos lanzados a noventa kilómetros por hora.'],
- ['tertulia','Tertulia a Cuatro Pantallas',5,5,3,4,'castizo',3,'Cuatro gritando a la vez. Rótulo: «¿Es esto una dictadura?».'],
- ['castells','El Castell',0,5,5,2,'castizo',1,'Nueve pisos de gente para que uno levante la mano.'],
- ['chirigota','La Chirigota',0,6,4,3,'castizo',0,'Disfrazados de concejales, cantándole las cuarenta al Cabildo.'],
- ['sidra','Escanciando Sidra',0,4,5,1,'castizo',1,'El brazo arriba, el vaso abajo, ni una gota fuera.'],
- ['piedra','Levantamiento de Piedra',0,5,4,2,'castizo',0,'Doscientos kilos al hombro. Como levantar el país.'],
- ['guagua','Esperando la Guagua',0,4,5,1,'castizo',1,'«Ahorita viene». Lleva viniendo desde 2029.'],
- ['cola','La Cola de la Oficina de Empleo',0,4,6,2,'castizo',1,'Número 347. Van por el 12.'],
- ['patinete','Patinete por la Acera',0,4,4,3,'castizo',0,'Veinticinco por hora entre las señoras del mercado.'],
- ['rana-terraza','Rana en la Terraza',1,4,5,1,'castizo',1,'Unas cañas y unas bravas. La revolución, mañana.'],
- ['rana-flamenca','Rana en la Feria',1,5,4,2,'castizo',1,'Volantes, farolillos y una caseta que no es la suya.'],
- ['elefante','El Elefante del Senado',1,4,6,2,'castizo',1,'Cementerio de elefantes. Escaño vitalicio y siesta.'],
- ['cabra','La Cabra del Desfile',1,5,4,3,'castizo',0,'Mascota oficial del regimiento. Desfila mejor que nadie.'],
- ['fotolog','Fotoblog con Purpurina',2,3,5,1,'castizo',1,'Foto desde arriba, brillos y «firmad, porfa».'],
- ['sms','SMS a 15 Céntimos',2,3,4,1,'castizo',0,'«Q T QIERO. LLAMAM». Ciento sesenta caracteres de política.'],
- ['feria','Caseta Privada',3,5,4,3,'castizo',1,'Farolillos, rebujito y un portero que pide el carné de socio.'],
- ['queimada','La Queimada',3,4,5,1,'castizo',1,'Conjuro contra meigas, trasgos y concejales.'],
- ['paellachorizo','Paella con Chorizo',3,5,4,4,'castizo',0,'Crimen culinario. Indignación en todo el Levante.'],
- ['chiringuito','El Chiringuito',3,5,4,2,'castizo',1,'Espetos, hamacas y un mojito a doce euros.'],
- ['bar','El Bar con la Tele Puesta',3,5,5,2,'castizo',1,'Servilletas en el suelo, aceitunas gratis y el fútbol a todo volumen.'],
- ['cordon','Cordón Sanitario',3,5,4,3,'castizo',2,'Precinto alrededor de un partido. Dura hasta el siguiente pacto.'],
- ['depende','¿Sube o Baja? Depende',4,5,5,1,'castizo',1,'Respuesta en la escalera. Ni sí ni no, sino todo lo contrario.'],
- ['sorpasso','El Sorpasso',4,5,3,2,'castizo',0,'Adelantar por la derecha (o por la izquierda) en las encuestas.'],
- ['lawfare','Lawfare',4,5,3,4,'castizo',2,'Palabra en inglés para decir «un juez me ha imputado».'],
- ['mocion','Moción de Censura',4,5,3,3,'castizo',0,'La quinta de la legislatura. Esta vez sí, dicen.'],
- ['tomatina','La Tomatina',5,6,3,2,'castizo',0,'Veinte mil personas y ciento veinte toneladas de tomate.'],
- ['mercadillo','El Mercadillo del Domingo',5,5,4,2,'castizo',1,'«¡A euro, a euro! ¡Que me lo quitan de las manos!».'],
- ['plasma','La Comparecencia en Plasma',5,5,3,4,'castizo',2,'Rueda de prensa en una pantalla. Sin preguntas.']
-];
-const EVO=[
- {a:'npc',b:'vineboom',c:['granja','Granja de NPC',0,8,6,1,'global',2,'Mil caras grises repitiendo tu golpe.']},
- {a:'cuadrante',b:'midwit',c:['plancha','La Plancha 9×9',3,9,6,2,'global',1,'Ochenta y un arquetipos. Todos te votan.']},
- {a:'torero',b:'casta',c:['torerocasta','¡TORERO! a la Casta',4,10,5,3,'castizo',0,'El aplauso se dio la vuelta.']},
- {a:'aplauso',b:'casta',c:['torerocasta','¡TORERO! a la Casta',4,10,5,3,'castizo',0,'El aplauso se dio la vuelta.']},
- {a:'rana-payaso',b:'audio',c:['mundopayaso','Mundo Payaso',5,11,4,4,'global',3,'Te reíste. Ahora gobernamos.']},
- {a:'doomer',b:'rana-triste',c:['bloomer','El Bloomer',0,7,8,0,'global',1,'Amaneció. La ciudad tiene arreglo.']},
- {a:'scumbag',b:'iceberg',c:['expediente','El Sumario',2,9,5,2,'castizo',0,'Cuanto más abajo, más nombres. Secreto de sumario.']},
- {a:'cunao',b:'senalador',c:['cadena','Cadena de Audios del Cuñao',0,9,6,3,'castizo',2,'Llegó a todos los grupos antes del vermú.']},
- {a:'tortilla',b:'dosespanas',c:['tercera','La Tercera Orilla',3,11,6,2,'castizo',1,'Ni con cebolla ni sin: con lo que haya.']},
- {a:'sobre',b:'enchufado',c:['cajab','Contabilidad en B',4,10,5,4,'castizo',2,'Una libreta que lo explicaba todo.']},
- {a:'pitillo',b:'portada',c:['exclusiva','La Exclusiva del Pitillo',3,11,5,4,'castizo',2,'Portada, sumario y calada. Ocho días en el quiosco.']},
- {a:'mapache',b:'perrochill',c:['zoologico','El Zoológico Electoral',5,10,6,1,'castizo',1,'Un mapache y un perro bailando sobre las ruinas. Lo más visto del año.']},
- {a:'pole',b:'shurmano',c:['hilomitico','El Hilo Mítico',2,10,6,2,'castizo',1,'Cuarenta páginas, capturas y un tochaco. Se archiva para siempre.']},
- {a:'opositor',b:'fijodisc',c:['plaza','La Plaza en Propiedad',0,11,8,1,'castizo',1,'Aprobó. Nadie se lo cree. Él tampoco.']},
- {a:'hastaluego',b:'portada',c:['telebasura','Telebasura Total',5,11,4,4,'castizo',3,'Plató, portazo y portada. El país no habla de otra cosa.']},
- {a:'cunao',b:'linkedin',c:['cunaocoach','El Cuñao Coach',0,10,5,3,'castizo',2,'Ahora cobra por los consejos que antes daba gratis.']},
- {a:'menu',b:'vuelvamanana',c:['programa','El Programa Electoral',3,11,6,2,'castizo',1,'Primero, promesas. Segundo, más promesas. El postre no entra.']},
- {a:'guiri',b:'zulo',c:['pisoturistico','Piso Turístico Exprés',3,10,5,4,'castizo',2,'Ayer era tu casa. Hoy tiene candado de llaves en la puerta.']},
- {a:'abuelatoper',b:'cunao',c:['domingo','Comida Familiar de Domingo',0,10,7,2,'castizo',1,'Paella, cuatro horas de sobremesa y la política en el café.']},
- {a:'plasma',b:'milibro',c:['ruedaperfecta','La Rueda de Prensa Perfecta',5,11,5,4,'castizo',2,'En plasma, sin preguntas y hablando de su libro.']},
- {a:'mocion',b:'sorpasso',c:['vuelco','El Vuelco',4,11,5,3,'castizo',0,'Moción, sorpasso y repetición electoral en el mismo mes.']}
-];
-const ADV=[
- {id:'trolls',n:'Granja de Trolls',ab:'GT',d:'+2 viral por meme jugado en un distrito con 20% o más de trolls.'},
- {id:'pauta',n:'Dueño de la Publicidad Institucional',ab:'PI',d:'+1 viral permanente por cada mes que lo tengas.'},
- {id:'cm',n:'Community Manager Quemado',ab:'CM',d:'Viral ×1,5. Cada meme quema +1 de odio.'},
- {id:'encuesta',n:'Cocinero de Encuestas',ab:'CE',d:'Las cuotas bajan un 15%.'},
- {id:'noqui',n:'Enchufado Infiltrado',ab:'EI',d:'Puedes jugar 4 memes al mes en vez de 3.'},
- {id:'abogado',n:'Abogado de Medios',ab:'AM',d:'Cada meme quema 1 de odio menos.'},
- {id:'primo',n:'El Primo en la Universidad',ab:'PU',d:'Armazones +3 viral.'},
- {id:'barra',n:'Ultras del Fondo Sur',ab:'US',d:'Los memes en el Polideportivo hacen el doble de habla.'},
- {id:'cura',n:'Cura Influencer',ab:'CI',d:'En la Iglesia ningún linaje encaja mal: el encaje negativo cuenta como 0.'},
- {id:'bot',n:'Bot de Madrugada',ab:'BM',d:'Los memes pegados en la ciudad suman el doble de habla.'},
- {id:'data',n:'Científico de Datos',ab:'CD',d:'Viral ×2 si juegas 3 memes en 3 distritos distintos.'},
- {id:'editor',n:'Editor de Bulos',ab:'EB',d:'Los memes bulo suman +4 viral.'},
- {id:'puntero',n:'Cacique de Pueblo',ab:'CP',d:'+40 habla a cada meme jugado en el distrito del leak.'},
- {id:'vocero',n:'Tertuliano Todoterreno',ab:'TT',d:'Memes eco: +1 viral por cada meme ya pegado en ese distrito.'},
- {id:'tiktoker',n:'Streamer Exiliado en Andorrilla',ab:'SA',d:'Los memes con Resonancia 3 o menos suman +30 habla.'},
- {id:'periodista',n:'Periodista de las Cloacas',ab:'PC',d:'El leak da +6 viral en vez de +3.'},
- {id:'abuela',n:'Abuela del Grupo de Guasap',ab:'AW',d:'Los memes eco se quedan pegados un mes más.'}
-];
-const TRAITS=[
- {id:'carisma',t:'Carismático',d:'+1 viral por meme'},
- {id:'calle',t:'De barrio',d:'+20 habla en memes castizos'},
- {id:'nativo',t:'Habla en potaxie',d:'Señal +2 viral'},
- {id:'orador',t:'Orador de mitin',d:'Verbo +2 viral'},
- {id:'academico',t:'Doctor (con tesis de verdad)',d:'Armazones +2 viral'},
- {id:'millonario',t:'Hijo de notario',d:'Empieza con un asesor'},
- {id:'militante',t:'Militante incansable',d:'Cambia la mano 2 veces al mes'},
- {id:'meme',t:'Meme viviente',d:'Rostros +2 viral'}
-];
-const FLAWS=[
- {id:'pasado',t:'Pasado oscuro',d:'Empieza con 4 de odio en una facción'},
- {id:'aburrido',t:'Soso',d:'−10 habla por meme'},
- {id:'bocon',t:'Bocazas',d:'+1 odio por meme en el Cabildo'},
- {id:'sincalle',t:'Nunca pisó un campo',d:'Polideportivo −1 viral'},
- {id:'alergico',t:'Alérgico a los bulos',d:'Los bulos queman +2 de odio'},
- {id:'lento',t:'Lento de reflejos',d:'Los memes duran un mes menos pegados'}
-];
-const FIRST=['Paco','Mari Carmen','Jorge','Begoña','Íñigo','Lucía','Manolo','Rocío','Álvaro','Nuria','Xavi','Inma','Borja','Amparo','Rubén','Ainhoa','Pepe','Montse','Iker','Vicenta','Toñi','Kevin','Yaiza','Fermín'];
-const LAST=['García Lozano','Martín Ballesteros','Gómez Arrieta','López de Haro','Navarro Soler','Ortega Villa','Romero Puig','Vidal Ferrer','Herrero Lago','Sanz Blasco','Muñoz Roca','Iturbe','Peña Galindo','Castaño Rius','Ferrándiz','Quintanilla','del Pozo Seco'];
-const PARTY=['Frente Insumiso','Plataforma de Afectados por Todo','Mareas Unidas del Ensanche','Partido del Balcón','Sindicato de Inquilinos Cabreados','Unión Vecinal Insomne','Bloque del Cercanías','La Comarca Existe','Movimiento Potaxie'];
-const BIO_A=['Fue rider durante la crisis del 29.','Fue interina en un instituto de FP del sur de la ciudad.','Hacía directos de política desde un piso compartido en el Muelle.','Trabajó doce años en una ventanilla del Cabildo.','Fue portero suplente de un club que bajó tres veces de categoría.','Estudió Sociología y la dejó por un teleoperador.','Fue tertuliano de radio a las cuatro de la madrugada.','Opositó siete años a notarías y lo dejó a dos temas.','Durmió tres semanas en la acampada por la vivienda.','Fue concursante de un reality y la echaron la primera semana.','Fue fijo discontinuo en una fábrica de turrones.','Lleva cuatro convocatorias de oposición y dice que esta es la buena.'];
-const BIO_B=['Se hizo conocido por un vídeo que nadie le pidió.','Tiene un hilo fijado que todavía genera peleas.','Nunca ganó nada, pero en su barrio todo el mundo lo saluda.','Dice que entró en política por un apagón.','Su mejor meme lo hizo su sobrino.','Lo echaron de un partido grande por contestar un audio.','Su abuela sale en todas sus fotos de campaña.','Una vez salió en una portada del corazón por error.','Hay un hilo mítico en un foro con su nombre.','Salió en un concurso de cocina de la tele y quemó la paella.'];
-const BIO_C=['Su encuesta interna dice que puede ganar.','No tiene dinero. Te tiene a ti.','El Régimen todavía no se lo toma en serio.','Lo odian en un distrito y lo adoran en otro.','Promete abrir los cajones del Cabildo.','Vive de alquiler. Es su principal argumento.'];
-const SLOGAN=['Ahora sí.','La ciudad es nuestra.','Sin miedo y sin casta.','Corruptópolis tiene arreglo.','Del barrio al Cabildo.','Que hablen. Que voten.','Ni un desahucio más.','No es crisis, es estafa.','Lo inteligente es votar.','Es por ti. Y por tu casero no.'];
-const BOSSES=[
- {id:'desaforado',n:'Bernardo Trueno',t:'El Desaforado',
-  lore:'Ex tertuliano de televisión que gritó tanto que acabaron votándolo. Gobierna desde el balcón del Cabildo, insulta a todo el mundo por la mañana y por la tarde se abraza con los mismos. Su lema de campaña es «Es el momento», y lo usa desde hace doce años. Jura que el ÍBICE le habla en sueños.',
-  rule:'Bronca: agita el pueblo de un distrito y todo el odio que generes se duplica.',
-  counter:'−2 viral a cada meme que juegues en el distrito marcado.',
-  beat:'Expediente cerrado: el día de las elecciones se quedó afónico. Nadie notó la diferencia.',
-  face:{skin:1,hair:4,hairC:'#6b4a2e',beard:1,brow:2,mouth:3,glasses:0,shirt:'#2a2a2a',tie:'#d23b3b',extra:''},
-  intro:'¡Fuera todos! Menos yo. Yo me quedo.',
-  taunts:['¿Memes? Yo soy un meme y gané.','El que critica es casta. El que aplaude también, pero de la buena.','Hoy no he insultado a nadie. Ah, no, espera, ahí va.','Mi economista es mi intuición. Mi intuición tiene un máster.','Lo vi en un sueño: mayoría absoluta.','Si me votáis, prometo dejar de gritar. Mentira.','¡A ese distrito lo pongo firme yo personalmente!','¡Sois todos unos g*****s! Bueno, casi todos.','Al que me critique lo mando a la m*****.','Las encuestas mienten. Las mías no: las mías las cocino yo.','Es el momento. Lo era también hace cuatro años.','Esta ciudad es muy ciudad y mucho ciudad. Fin de la cita.','Asín de claro.','He venido aquí a hablar de mi programa. No lo tengo.'],
-  mid:'¡Contraofensiva! Que me traigan el megáfono.',final:'Esta ciudad la grito yo.'},
- {id:'tecnocrata',n:'Íñigo Valdemar',t:'El Tecnócrata',
-  lore:'Fundó la consultora que gestiona los datos de la ciudad y luego la ciudad lo fichó para gestionarla mejor. Puerta giratoria de ida y vuelta. No hace campaña: compra el censo. Vive en un ático a precio de mercado de 1998. Dice que la democracia es un bug con buena prensa.',
-  rule:'El Algoritmo: esconde los números de tus memes y castiga la Señal y los bots (−3 viral).',
-  counter:'−30 habla a cada meme que juegues en el distrito marcado.',
-  beat:'Expediente cerrado: sus servidores votaron por ti. Nadie sabe quién los configuró.',
-  face:{skin:0,hair:1,hairC:'#c9c3b6',beard:0,brow:0,mouth:1,glasses:1,shirt:'#1e2a36',tie:null,extra:'turtle'},
-  intro:'Ya sé a quién vas a votar. Lo sé desde 2027.',
-  taunts:['Tu candidato tiene un 34% de probabilidad de llorar en directo.','No hago campaña. Hago actualizaciones.','La libertad es un parámetro.','El censo es un dataset con nostalgia.','Optimicé la ciudad. Sobraron personas.','Vuestros memes ya están en mi set de entrenamiento.','Cada clic vuestro me hace un poco más rico.','No odio a nadie. Odiar es ineficiente.','El proyecto es ilusionante. El vuestro no.','Son las seis y no he merendado. Siguiente pregunta.','Le voy a dar un dato. Me lo he inventado, pero es un dato.','Y hasta aquí puedo leer.'],
-  mid:'Iniciando parche de seguridad democrática.',final:'Las elecciones son un trámite con interfaz.'},
- {id:'profeta',n:'Fray Celestino Prado',t:'El Profeta de la Plataforma',
-  lore:'Dueño de la red social donde vive media ciudad. La convirtió en parroquia: los likes son diezmo y la moderación, absolución o pecado. Lleva siempre la misma camiseta gris y retransmite la misa del domingo desde un yate.',
-  rule:'Moderación Divina: prohíbe un linaje entero. Esos memes no hacen habla.',
-  counter:'+1 odio por cada meme que juegues en el distrito marcado.',
-  beat:'Expediente cerrado: lo moderó su propio algoritmo. Recurrió. Sigue esperando respuesta.',
-  face:{skin:1,hair:2,hairC:'#3a2a1e',beard:0,brow:1,mouth:2,glasses:0,shirt:'#8a8f99',tie:null,extra:'halo'},
-  intro:'Bienvenidos a la comunidad. Por favor, aceptad los términos.',
-  taunts:['Cada like es una oración. Cada share, un milagro.','No censuro. Bendigo el alcance.','Hoy moderamos con amor.','La camiseta gris es humildad. Tengo cuatrocientas.','Vuestros datos están a salvo. En mi nube. En el cielo.','El algoritmo da y el algoritmo quita.','Rezad por vuestro engagement.','Que Dios os b******… digo, os bendiga.','Lo que no sale en mi feed no existe.','Los influencers no cobran del dinero público. Cobran del mío.','Un poquito de por favor en los comentarios.','Reenvía este mensaje a diez fieles o pierdes el alcance.'],
-  mid:'Momento de oración: ciertos memes dejan de existir.',final:'Hágase mi feed.'}
-];
-const DIARIOS=['El Paíz','El Mundillo','ABZ','La Razón Pura','elDiario.ex','El Confidencialísimo','Telecirco 24h','La Vanguardia del Muelle','Diez Minutos y Medio','Radio Tertulia'];
-const REACT=[
- ['menudo zasca','esto es oro','se ha liado parda','me c**o en todo','lo has roto','la has liado parda','me meo'],
- ['ESTO.','+1','pole','x2','sitio','first page'],
- ['¿y quién lo paga?','sigue el dinero','fuente: mi cuñao','cortina de humo','eso es un bulo','red flag'],
- ['[moderado]','denunciado','ojo con las normas','hilo cerrado'],
- ['¡TORERO!','basado','lo remezclo','potaxie','fife total','+1000 aura','to flama','y la queso'],
- ['Excelente propuesta 👍','Totalmente de acuerdo','#Corruptópolis2032','Es el momento 🇪🇸','Un poquito de por favor 🙏']
-];
 const A09=['El presupuesto de convivencia se fue en publicidad institucional.','Pisos de 25 m² a precio de chalet: los jóvenes ya no alquilan, heredan o se van.','Ofrecen empleo fijo discontinuo garantizado a cambio de fichaje biométrico.','Medicamentos a precio libre: la farmacia del Muelle cobra por pastilla.','Se filtra que el censo se vende por portal y escalera.','Un comité de moderación aprueba cada publicación antes de salir.','Un juzgado retransmite en directo y es lo más visto de la semana.','Apagón programado en los barrios que no votaron bien.','Proponen que el Meme de la Semana lo elija el Gobierno.','Desahucio exprés en el Muelle: la policía llegó antes que la orden.','Huelga de Cercanías: el Régimen fija servicios mínimos del 90%.','Vacunación obligatoria con multa y QR en la puerta.','Requisa digital: piden desbloquear el móvil en cada control.','Trending oculto: las métricas desaparecen de la red oficial.','Cita previa obligatoria para todo, con espera de seis meses.','Un centro de datos gasta más agua que tres barrios juntos.','Un deepfake del candidato opositor circula por los grupos de la familia.','Cuota de minutos por facción en la televisión pública.','Ordenanza de silencio: prohibidos campanas y tambores de Semana Santa.','Escolta armada para la procesión de la Virgen del Muelle.','Toque de queda en la Marina «por maniobras».','La Universidad pierde su presupuesto por un tuit.','El Polideportivo se vende a un fondo de inversión con sede en Andorrilla.','Se filtran los chats del Cabildo con los ultras del Fondo Sur.','Un portal entero de pisos turísticos: candados de llaves y ni un vecino.','El Cabildo inaugura por tercera vez la misma rotonda.','Las comisiones de unas mascarillas aparecen en una cuenta de Andorrilla.','El jefe de gabinete vive en un ático del Cabildo a precio de mercado de 1998.','El Cabildo cede la gestión de los papeles a una facción «ya que no hay dinero».','Atestado policial: un cuchillo de untar y un táper de hummus, «armas de la acampada».','Un exministro fuma en rueda de prensa mientras le leen el sumario.','El Régimen anuncia el eclipse como un logro de gestión.','Los fijos discontinuos desaparecen de la estadística del paro: el Régimen celebra el pleno empleo.','El aceite se vende en la joyería del Muelle, al lado de los relojes.','Para pedir cita previa en la Oficina de Empleo hay que pedir antes cita previa.','Se alquila habitación en un pasillo del Ensanche: 400 € y sin ventana.','El tren de Cercanías ya cuesta más que el vuelo al mismo sitio.','El Cabildo retira el belén de la plaza y pone una rotonda con luces.','La falla de este año indulta al ninot del Régimen por «voto popular».','Un hilo mítico del foro desvela los gastos de representación del Cabildo.'];
-const MONTHS=['Oct 2031','Nov 2031','Dic 2031','Ene 2032','Feb 2032','Mar 2032','Abr 2032','May 2032','Jun 2032','Jul 2032','Ago 2032','Elecciones'];
 const RULE_MONTHS=[4,8,12];
 const VETO=12;
 
@@ -1050,6 +845,7 @@ function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}if(wi
 // La XP antigua era el habla acumulado (decenas de miles por partida). Se comprime una vez.
 function migrateXp(s){if(!s||s.xpVer)return false;s.xp=Math.round((s.xp||0)/700);s.xpVer=1;return true}
 if(migrateXp(S))save();
+normCamp(S);
 
 /* =========================================================
    AUDIO
@@ -1075,7 +871,7 @@ const sfx={
    PANTALLA / ESCALA
    ========================================================= */
 function show(n){curScreen=n;if(n!=='run'){const sp=document.getElementById('splash');if(sp)sp.hidden=true;const el=document.getElementById('elec');if(el)el.hidden=true}['casa','cand','run','end','help','rank','col'].forEach(x=>$('#s-'+x).hidden=x!==n);hideTip()}
-function fit(){const st=$('#stage'),fr=$('#frame');const w=st.clientWidth,h=st.clientHeight;const port=h>w*1.15;fr.classList.toggle('port',port);const fw=port?600:1600,fh=port?1100:900;const k=Math.min(w/fw,h/fh);fr.style.transform=`translate(${(w-fw*k)/2}px,${(h-fh*k)/2}px) scale(${k})`;fr.dataset.k=k}
+function fit(){const st=$('#stage'),fr=$('#frame');const w=st.clientWidth,h=st.clientHeight;const port=h>w*1.15;fr.classList.toggle('port',port);const fw=port?600:1600,fh=port?Math.round(Math.max(1100,Math.min(1340,600*h/w))):900;fr.style.height=port?fh+'px':'';const k=Math.min(w/fw,h/fh);fr.style.transform=`translate(${(w-fw*k)/2}px,${(h-fh*k)/2}px) scale(${k})`;fr.dataset.k=k}
 window.addEventListener('resize',()=>{const was=$('#frame').classList.contains('port');fit();if(was!==$('#frame').classList.contains('port')){const bg=$('#casa-bg');if(bg)bg.innerHTML=''}if(curScreen==='casa'){buildCasaBg();fitLogo()}});
 function fullscreen(){const el=document.documentElement;try{const p=(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 
@@ -1130,328 +926,6 @@ function glyph(c){
    ARTE DE MEMES — dibujo propio en SVG + texto de meme
    (formas y arquetipos; ningún personaje con titular)
    ========================================================= */
-const MEME_IMG={};
-const INK='#141414', PAPER='#f2eee3';
-const CAP={
- npc:['YO OPINO','LO QUE DIJO LA TELE'],
- torero:['HIZO LO MISMO QUE CRITICABA','¡TORERO!'],
- mandibula:['¿Y EL PRECIO DEL ALQUILER?','SÍ.'],
- senalador:['¡MIRA LO QUE DIJO','EN 2014!'],
- doomer:['OTRAS ELECCIONES','OTRO BALCÓN'],
- bota:['ORDEN Y MANO DURA','(PARA LOS OTROS)'],
- cunao:['EN NOCHEBUENA','EXPLICANDO LA INFLACIÓN'],
- aplauso:['APLAUDIENDO A LAS OCHO','¿A QUIÉN?'],
- portero:['EL RIVAL: CERO TIROS','YO: CAFELITO'],
- jubilado:['SUPERVISANDO','LA OBRA DEL CABILDO'],
- 'rana-engreida':['CUANDO EL LEAK','ERA SOBRE ELLOS'],
- 'rana-payaso':['NOS REÍMOS DEL CANDIDATO','AHORA GOBIERNA'],
- 'rana-copium':['HEMOS PERDIDO','PERO MORALMENTE NO'],
- 'rana-rey':['REY DEL TRENDING','DURANTE 40 MINUTOS'],
- 'rana-triste':['ME HA LLEGADO','LA FACTURA DE LA LUZ'],
- 'rana-arma':['SOBERANÍA','(MEMÉTICA)'],
- 'rana-vermu':['YO VIENDO EL DEBATE','CON VERMÚ Y ACEITUNAS'],
- troll:['¿PROBLEMA','CON LOS PRESUPUESTOS?'],
- desafio:['¿DEBATE EN DIRECTO?','DESAFÍO ACEPTADO'],
- yuno:['CABILDO','¿POR QUÉ NO PUBLICAS LOS GASTOS?'],
- scumbag:['PROMETE UN HOSPITAL','INAUGURA UNA ROTONDA'],
- mesa:['SUBE EL ABONO','OTRA VEZ'],
- ecce:['RESTAURADO','CON MUCHO CARIÑO'],
- votante:['FUI A VOTAR','ERA EL ÚNICO'],
- cuantocabron:['CUANDO SUBE LA LUZ','OTRA VEZ'],
- cuadrante:['','TODOS QUIEREN EL CENTRO'],
- midwit:['',''],iceberg:['',''],cerebro:['',''],dospaneles:['',''],cambiame:['',''],alineamiento:['',''],
- taifas:['','17 REINOS, UNA TARTA'],
- cis:['ENCUESTA OFICIAL','(BIEN COCINADA)'],
- tortilla:['',''],zulo:['',''],
- casta:['',''],sobre:['',''],enchufado:['',''],dosespanas:['',''],norepresentan:['',''],fruta:['',''],
- frankenstein:['GOBIERNO','FRANKENSTEIN'],
- okupa:['TU CASA','EN EL TELEDIARIO DE LAS TRES'],
- vecino:['',''],cincocomido:['','Y NO HE MERENDADO'],rescate:['',''],
- perrochill:['ARDE EL CABILDO','YO:'],
- relaxing:['RELAXING CUP OF','CORTADO IN PLAZA MAYOR'],
- portada:['',''],
- paratrato:['GOBIERNO DE CORRUPCIÓN…','…PARA RATO'],
- seisadjetivos:['',''],
- mapache:['PACO, PACO, PACO',''],
- pitillo:['SUMARIO ABIERTO','Y UN PITILLO'],
- yate:['EL MUELLE: NO LLEGA A FIN DE MES','YO: 🛥️'],
- exclusiva:['EXCLUSIVA','LA CALADA DEL AÑO'],
- zoologico:['RESULTADOS ELECTORALES','EL MAPACHE Y EL PERRO'],
- audio:['ESCUCHAD','HASTA EL FINAL'],
- debatefake:['','DIJO QUE CIERRA LA UNIVERSIDAD (NO LO DIJO)'],
- phonk:['','CANDIDATO ENTRANDO EN EL CABILDO'],
- poster:['EL FUTURO ES AHORA','(GENERADO)'],
- vineboom:['Y AHÍ EL CONCEJAL DIJO',''],
- slop:['PEDÍ UNA CIUDAD JUSTA','ME DIO UNA CIUDAD JUSTITA'],
- stream:['EN DIRECTO: 4 ESPECTADORES','UNA ES SU MADRE'],
- andorra:['ME VOY A ANDORRILLA','POR MI SALUD MENTAL'],
- velada:['VELADA DE STREAMERS','RÉCORD DE AUDIENCIA'],
- crucero:['ALOJAMIENTO OFICIAL','CON DIBUJOS ANIMADOS'],
- granja:['SOMOS MILES','PENSAMOS IGUAL'],
- plancha:['81 ARQUETIPOS','UN SOLO VOTO'],
- torerocasta:['LA CASTA APLAUDIENDO A LA CASTA','¡TORERO!'],
- mundopayaso:['BIENVENIDOS A','CORRUPTÓPOLIS'],
- bloomer:['AMANECIÓ','Y FUI A VOTAR'],
- expediente:['SUMARIO 447/2031','SECRETO'],
- cadena:['MIRA ESTE AUDIO','ANTES DE QUE LO BORREN'],
- tercera:['NI CON NI SIN','CON LO QUE HAYA'],
- cajab:['CONTABILIDAD','EN B'],
- shurmano:['SITIO','(Y NO APORTA)'],linkedin:['HUMILDE Y AGRADECIDO','DE ANUNCIAR QUE ME HAN DESPEDIDO'],opositor:['CUARTA CONVOCATORIA','ESTA SÍ'],
- taxista:['ESTO SE ARREGLABA','EN DOS DÍAS'],cayetano:['MI FINCA','TU ALQUILER'],mileurista:['35 AÑOS',''],ninot:['INDULTADO','POR VOTO POPULAR'],
- 'rana-oposita':['TEMA 47','DE 90'],'rana-uvas':['IBA POR LA SEXTA','Y YA ERA AÑO NUEVO'],
- pole:['POLE','SITIO'],cadenacorreo:['REENVÍA A DIEZ','O TE VISITA UN MUERTO'],nick:['',''],
- var:['REVISANDO','6 MINUTOS'],sixtina:['',''],pasillo:['',''],aceite:['ANTES: ACEITE','AHORA: INVERSIÓN'],citaprevia:['',''],
- liadoparda:['',''],sabencomo:['',''],pocodeporfavor:['',''],milibro:['',''],hastaaqui:['',''],asindeclaro:['',''],dato:['',''],fijodisc:['',''],aura:['',''],
- risitas:['Y ENTONCES ME DIJO','«CUÑAO, ESO ES UN TIMO»'],hastaluego:['HASTA LUEGO,','MARI CARMEN'],campanadas:['','23:59 · EL VESTIDO'],batamanta:['¿CORRUPCIÓN?','¡LLAME AHORA!'],
- filtros:['MISA DE LAS 12','(CON FILTRO)'],popceleste:['ALELUYA','10M VISITAS'],pimpam:['PIM, PAM','¡TOMA!'],
- hilomitico:['HILO MÍTICO','40 PÁGINAS'],plaza:['APROBADO','CON PLAZA'],telebasura:['EXCLUSIVA','PORTAZO EN PLATÓ'],cunaocoach:['MENTORÍA','299 €/HORA'],
- abuelatoper:['¿HAS COMIDO?','TOMA, PARA TODA LA SEMANA'],funcionario:['ABIERTO DE 9 A 14','SON LAS 13:58'],guiri:['SANGRÍA A LAS 11:00','CHANCLAS CON CALCETINES'],
- portera:['¿Y ESE QUIÉN ES?','LO SABE TODO'],siesta:['DEBATE ELECTORAL','15:30 · SIESTA'],'rana-toalla':['7:00 DE LA MAÑANA','SITIO COGIDO'],'rana-sanfermin':['7 DE JULIO','CORRIENDO SIN SABER POR QUÉ'],
- spaindifferent:['',''],teletexto:['',''],politono:['POLITONO EN EL BUS','A TODO VOLUMEN'],notavecinos:['',''],comunidad:['',''],menu:['',''],cartelfiestas:['',''],mapatiempo:['',''],facturaluz:['',''],cerradoagosto:['',''],
- vuelvamanana:['',''],esloquehay:['',''],lobo:['',''],ojocuidao:['',''],culpagobierno:['',''],bombogordo:['22 DE DICIEMBRE','SALUD, QUE ES LO QUE IMPORTA'],cabalgata:['CABALGATA','CARAMELOS A 90 KM/H'],tertulia:['',''],
- programa:['',''],pisoturistico:['',''],domingo:['DOMINGO, 15:00','SOBREMESA HASTA LAS 19:00'],
- castells:['','PIS NOU, VOTO NUEVO'],chirigota:['CARNAVAL','CUPLÉ CONTRA EL CABILDO'],sidra:['ESCANCIAR','O GOBERNAR: MISMO PULSO'],piedra:['LEVANTAR EL PAÍS','(LITERAL)'],
- guagua:['¿Y LA GUAGUA?','AHORITA VIENE'],cola:['','NÚMERO 347 · VAN POR EL 12'],patinete:['ACERA','25 KM/H'],
- 'rana-terraza':['UNAS CAÑAS','Y UNAS BRAVAS'],'rana-flamenca':['FERIA','CASETA DE OTRO'],elefante:['SENADO','ESCAÑO VITALICIO'],cabra:['DESFILE','LA CABRA MANDA'],
- fotolog:['',''],sms:['',''],feria:['',''],queimada:['CONJURO','CONTRA EL CABILDO'],paellachorizo:['',''],chiringuito:['',''],bar:['',''],cordon:['',''],
- depende:['',''],sorpasso:['',''],lawfare:['',''],mocion:['',''],tomatina:['',''],mercadillo:['¡A EURO, A EURO!','QUE ME LO QUITAN DE LAS MANOS'],plasma:['RUEDA DE PRENSA','SIN PREGUNTAS'],
- ruedaperfecta:['EN PLASMA','HABLANDO DE SU LIBRO'],vuelco:['','']
-};
-function tx(x,y,s,size,o={}){return `<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-family="${o.f||'Anton,Impact,sans-serif'}" font-size="${size}" fill="${o.fill||INK}" ${o.w?`font-weight="${o.w}"`:''} ${o.rot?`transform="rotate(${o.rot} ${x} ${y})"`:''}>${esc(s)}</text>`}
-function capText(s,y){if(!s)return'';const size=Math.min(15,300/Math.max(6,s.length));return `<text x="80" y="${y}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${size.toFixed(1)}" fill="#fff" stroke="${INK}" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc(s)}</text>`}
-function head(cx,cy,r,o={}){
-  let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${o.fill||'#fff'}" stroke="${INK}" stroke-width="2"/>`;
-  if(o.hair==='yellow')s+=`<path d="M${cx-r} ${cy-2} Q${cx-r} ${cy-r-10} ${cx} ${cy-r-6} Q${cx+r+4} ${cy-r-8} ${cx+r} ${cy-4} L${cx+r-6} ${cy-r*.4} L${cx-r+4} ${cy-r*.5}Z" fill="#ffd34d" stroke="${INK}" stroke-width="1.5"/>`;
-  if(o.hair==='wild')s+=`<path d="M${cx-r} ${cy-4} L${cx-r-6} ${cy-r} L${cx-r+6} ${cy-r+2} L${cx-6} ${cy-r-10} L${cx} ${cy-r+2} L${cx+8} ${cy-r-10} L${cx+r-4} ${cy-r+2} L${cx+r+6} ${cy-r} L${cx+r} ${cy-4}" fill="none" stroke="${INK}" stroke-width="2"/>`;
-  if(o.cap)s+=`<path d="M${cx-r} ${cy-r*.35} Q${cx} ${cy-r*1.35} ${cx+r} ${cy-r*.35}Z" fill="#c43" stroke="${INK}" stroke-width="2"/><path d="M${cx+r*.4} ${cy-r*.4} L${cx+r*1.5} ${cy-r*.25}" stroke="${INK}" stroke-width="4"/>`;
-  if(o.hood)s=`<path d="M${cx-r-8} ${cy+r+8} Q${cx-r-10} ${cy-r-12} ${cx} ${cy-r-10} Q${cx+r+10} ${cy-r-12} ${cx+r+8} ${cy+r+8}Z" fill="#333" stroke="${INK}" stroke-width="2"/>`+s;
-  const ex=r*.38,ey=cy-r*.12;
-  const eyes={dot:`<circle cx="${cx-ex}" cy="${ey}" r="2.2" fill="${INK}"/><circle cx="${cx+ex}" cy="${ey}" r="2.2" fill="${INK}"/>`,
-    wide:`<circle cx="${cx-ex}" cy="${ey}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/><circle cx="${cx+ex}" cy="${ey}" r="5" fill="#fff" stroke="${INK}" stroke-width="1.5"/><circle cx="${cx-ex}" cy="${ey}" r="1.8" fill="${INK}"/><circle cx="${cx+ex}" cy="${ey}" r="1.8" fill="${INK}"/>`,
-    closed:`<path d="M${cx-ex-4} ${ey} Q${cx-ex} ${ey+3} ${cx-ex+4} ${ey} M${cx+ex-4} ${ey} Q${cx+ex} ${ey+3} ${cx+ex+4} ${ey}" stroke="${INK}" stroke-width="2" fill="none"/>`,
-    half:`<path d="M${cx-ex-5} ${ey} L${cx-ex+5} ${ey} M${cx+ex-5} ${ey} L${cx+ex+5} ${ey}" stroke="${INK}" stroke-width="2.5"/><circle cx="${cx-ex}" cy="${ey+2}" r="1.6" fill="${INK}"/><circle cx="${cx+ex}" cy="${ey+2}" r="1.6" fill="${INK}"/>`,
-    angry:`<path d="M${cx-ex-6} ${ey-7} L${cx-ex+5} ${ey-3} M${cx+ex+6} ${ey-7} L${cx+ex-5} ${ey-3}" stroke="${INK}" stroke-width="2.5"/><circle cx="${cx-ex}" cy="${ey}" r="2.2" fill="${INK}"/><circle cx="${cx+ex}" cy="${ey}" r="2.2" fill="${INK}"/>`};
-  s+=eyes[o.eyes||'dot'];
-  const my=cy+r*.45;
-  const mouths={flat:`<path d="M${cx-r*.3} ${my} L${cx+r*.3} ${my}" stroke="${INK}" stroke-width="2"/>`,
-    smile:`<path d="M${cx-r*.35} ${my-3} Q${cx} ${my+6} ${cx+r*.35} ${my-3}" stroke="${INK}" stroke-width="2" fill="none"/>`,
-    frown:`<path d="M${cx-r*.3} ${my+3} Q${cx} ${my-5} ${cx+r*.3} ${my+3}" stroke="${INK}" stroke-width="2" fill="none"/>`,
-    open:`<ellipse cx="${cx}" cy="${my}" rx="${r*.22}" ry="${r*.2}" fill="${INK}"/>`,
-    scream:`<path d="M${cx-r*.4} ${my-6} Q${cx} ${my+r*.6} ${cx+r*.4} ${my-6}Z" fill="${INK}"/><path d="M${cx-r*.3} ${my-4} L${cx+r*.3} ${my-4}" stroke="#fff" stroke-width="2.5"/>`,
-    grin:`<path d="M${cx-r*.6} ${my-6} Q${cx} ${my+r*.5} ${cx+r*.6} ${my-6}Z" fill="#fff" stroke="${INK}" stroke-width="2"/>${[-.3,-.1,.1,.3].map(k=>`<path d="M${cx+r*k} ${my-5} L${cx+r*k} ${my+r*.2}" stroke="${INK}" stroke-width="1"/>`).join('')}`,
-    jaw:`<path d="M${cx-r*.7} ${cy+r*.3} L${cx-r*.5} ${cy+r*1.05} L${cx+r*.5} ${cy+r*1.05} L${cx+r*.7} ${cy+r*.3}" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M${cx-r*.25} ${my+2} L${cx+r*.25} ${my+2}" stroke="${INK}" stroke-width="2"/>`};
-  s+=mouths[o.mouth||'flat'];
-  if(o.beard)s+=`<path d="M${cx-r*.8} ${cy+r*.2} Q${cx} ${cy+r*1.5} ${cx+r*.8} ${cy+r*.2}" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="2 2"/>`;
-  if(o.tear)s+=`<path d="M${cx-ex} ${ey+5} q-3 6 0 9 q3 -3 0 -9Z" fill="#4aa3ff"/>`;
-  if(o.cig)s+=`<path d="M${cx+r*.25} ${my+1} L${cx+r*.9} ${my+4}" stroke="#fff" stroke-width="3"/><path d="M${cx+r*.9} ${my+4} q6 -8 2 -16 q6 -6 2 -12" stroke="#999" stroke-width="1.2" fill="none"/>`;
-  return s;
-}
-function frog(cx,cy,o={}){
-  const g='#7cc45c';let s='';
-  s+=`<ellipse cx="${cx}" cy="${cy}" rx="36" ry="22" fill="${g}" stroke="${INK}" stroke-width="2"/>`;
-  s+=`<circle cx="${cx-16}" cy="${cy-18}" r="11" fill="${g}" stroke="${INK}" stroke-width="2"/><circle cx="${cx+16}" cy="${cy-18}" r="11" fill="${g}" stroke="${INK}" stroke-width="2"/>`;
-  const e=o.eyes||'dot';
-  if(e==='dot')s+=`<circle cx="${cx-16}" cy="${cy-18}" r="5" fill="#fff"/><circle cx="${cx+16}" cy="${cy-18}" r="5" fill="#fff"/><circle cx="${cx-15}" cy="${cy-18}" r="2.5" fill="${INK}"/><circle cx="${cx+17}" cy="${cy-18}" r="2.5" fill="${INK}"/>`;
-  if(e==='smug')s+=`<path d="M${cx-24} ${cy-18} L${cx-8} ${cy-18} M${cx+8} ${cy-18} L${cx+24} ${cy-18}" stroke="${INK}" stroke-width="3"/><circle cx="${cx-14}" cy="${cy-15}" r="2.2" fill="${INK}"/><circle cx="${cx+18}" cy="${cy-15}" r="2.2" fill="${INK}"/>`;
-  if(e==='closed')s+=`<path d="M${cx-22} ${cy-18} Q${cx-16} ${cy-13} ${cx-10} ${cy-18} M${cx+10} ${cy-18} Q${cx+16} ${cy-13} ${cx+22} ${cy-18}" stroke="${INK}" stroke-width="2" fill="none"/>`;
-  const m=o.mouth||'smile';
-  if(m==='smile')s+=`<path d="M${cx-22} ${cy+2} Q${cx} ${cy+14} ${cx+22} ${cy+2}" stroke="${INK}" stroke-width="2" fill="none"/>`;
-  if(m==='smirk')s+=`<path d="M${cx-18} ${cy+6} Q${cx+4} ${cy+10} ${cx+22} ${cy}" stroke="${INK}" stroke-width="2" fill="none"/>`;
-  if(m==='sad')s+=`<path d="M${cx-18} ${cy+10} Q${cx} ${cy} ${cx+18} ${cy+10}" stroke="${INK}" stroke-width="2" fill="none"/>`;
-  if(o.tear)s+=`<path d="M${cx-17} ${cy-10} q-3 7 0 10 q3 -3 0 -10Z" fill="#4aa3ff"/>`;
-  if(o.clown)s+=`<circle cx="${cx}" cy="${cy-4}" r="6" fill="#e33" stroke="${INK}" stroke-width="1.5"/><circle cx="${cx-38}" cy="${cy-24}" r="9" fill="#3cf"/><circle cx="${cx+38}" cy="${cy-24}" r="9" fill="#f6c"/><circle cx="${cx-44}" cy="${cy-12}" r="7" fill="#fd3"/><circle cx="${cx+44}" cy="${cy-12}" r="7" fill="#7e5"/>`;
-  if(o.crown)s+=`<path d="M${cx-18} ${cy-30} L${cx-18} ${cy-48} L${cx-8} ${cy-38} L${cx} ${cy-52} L${cx+8} ${cy-38} L${cx+18} ${cy-48} L${cx+18} ${cy-30}Z" fill="#fd3" stroke="${INK}" stroke-width="2"/>`;
-  if(o.helmet)s+=`<path d="M${cx-32} ${cy-22} Q${cx} ${cy-58} ${cx+32} ${cy-22}Z" fill="#5a6b3a" stroke="${INK}" stroke-width="2"/>`;
-  if(o.vermu)s+=`<path d="M${cx+34} ${cy-6} L${cx+54} ${cy-6} L${cx+44} ${cy+8}Z" fill="#8a1c2b" stroke="${INK}" stroke-width="2"/><path d="M${cx+44} ${cy+8} L${cx+44} ${cy+24} M${cx+36} ${cy+24} L${cx+52} ${cy+24}" stroke="${INK}" stroke-width="2"/><circle cx="${cx+46}" cy="${cy-2}" r="3" fill="#7a3"/>`;
-  if(o.mate)s+=`<path d="M${cx+34} ${cy+4} L${cx+48} ${cy+4} L${cx+46} ${cy+26} L${cx+36} ${cy+26}Z" fill="#a0662c" stroke="${INK}" stroke-width="2"/><path d="M${cx+42} ${cy+6} L${cx+50} ${cy-14}" stroke="#bbb" stroke-width="3"/>`;
-  if(o.mask)s+=`<path d="M${cx-12} ${cy+4} Q${cx} ${cy+16} ${cx+12} ${cy+4}Z" fill="#cfe" stroke="${INK}" stroke-width="1.5"/><path d="M${cx+12} ${cy+8} Q${cx+40} ${cy+20} ${cx+44} ${cy+34}" stroke="${INK}" stroke-width="2" fill="none"/>`;
-  return s;
-}
-const VERBO_ART={
- depende:[['¿SUBE','#141414',18],['O BAJA?','#141414',18],['DEPENDE','#c4161c',30]],
- sorpasso:[['EL','#141414',16],['SORPASSO','#c4161c',25],['(EN LA ENCUESTA DE HOY)','#777',8]],
- lawfare:[['LAWFARE','#c4161c',27],['(UN JUEZ,','#141414',14],['VAMOS)','#141414',14]],
- mocion:[['MOCIÓN','#141414',26],['DE CENSURA','#c4161c',22],['(LA QUINTA)','#777',10]],
- vuelco:[['MOCIÓN','#141414',14],['SORPASSO','#141414',14],['REPETICIÓN','#141414',14],['EL VUELCO','#c4161c',24]],
- vuelvamanana:[['VUELVA','#141414',22],['USTED','#141414',22],['MAÑANA','#c4161c',28],['(DESDE 1833)','#777',9]],
- esloquehay:[['ES LO','#141414',26],['QUE HAY','#c4161c',30],['(Y DA GRACIAS)','#777',9]],
- lobo:[['¡QUE VIENE','#141414',20],['EL LOBO!','#c4161c',30],['(CADA CUATRO AÑOS)','#777',9]],
- ojocuidao:[['OJO','#141414',34],['CUIDAO','#c4161c',30]],
- culpagobierno:[['¿LLUEVE?','#2c5d8a',22],['CULPA DEL','#141414',18],['GOBIERNO','#c4161c',26]],
- liadoparda:[['LA HE','#141414',22],['LIADO','#c4161c',26],['PARDA','#141414',26]],
- sabencomo:[['SI SABEN','#141414',16],['CÓMO ME PONGO','#141414',14],['¿PA QUÉ','#c4161c',20],['ME INVITAN?','#c4161c',20]],
- pocodeporfavor:[['UN POQUITO','#141414',20],['DE','#141414',14],['POR FAVOR','#c4161c',24]],
- milibro:[['HE VENIDO','#141414',16],['A HABLAR DE','#141414',16],['MI LIBRO','#c4161c',26]],
- hastaaqui:[['Y HASTA AQUÍ','#141414',18],['PUEDO','#141414',18],['LEER','#c4161c',30]],
- asindeclaro:[['ASÍN','#c4161c',34],['DE CLARO','#141414',22]],
- dato:[['LE VOY A DAR','#141414',16],['UN DATO','#c4161c',30],['(NO LO TENGO)','#777',10]],
- fijodisc:[['FIJO','#141414',30],['DISCONTINUO','#c4161c',18],['3 MESES SÍ · 9 NO','#777',10]],
- aura:[['+1000','#7a3cff',38],['DE AURA','#141414',18]]
-};
-function verboArt(rows){const tot=rows.reduce((s,r)=>s+r[2]*1.15,0);let y=60-tot/2;return rows.map(r=>{y+=r[2]*1.15;return tx(80,y-r[2]*.15,r[0],r[2],{fill:r[1]})}).join('')}
-function montera(cx,cy,r){return `<path d="M${cx-r-6} ${cy-r*.5} Q${cx-r} ${cy-r*1.35} ${cx} ${cy-r*1.15} Q${cx+r} ${cy-r*1.35} ${cx+r+6} ${cy-r*.5} Q${cx} ${cy-r*.95} ${cx-r-6} ${cy-r*.5}Z" fill="#151515" stroke="${INK}" stroke-width="1.5"/><circle cx="${cx-r-4}" cy="${cy-r*.55}" r="6" fill="#151515"/><circle cx="${cx+r+4}" cy="${cy-r*.55}" r="6" fill="#151515"/>`}
-function memeArt(c){
-  const id=c.id;let a='';
-  switch(id){
-    case 'npc': a=head(80,60,26,{fill:'#bdbdbd',eyes:'dot',mouth:'flat'}); break;
-    case 'torero': a=head(80,64,26,{eyes:'wide',mouth:'scream',beard:1})+montera(80,64,26)+tx(126,46,'!',30,{rot:12})+tx(34,46,'¡',30,{rot:-12}); break;
-    case 'mandibula': a=head(80,56,26,{eyes:'half',mouth:'jaw'}); break;
-    case 'senalador': a=head(64,62,24,{eyes:'wide',mouth:'open'})+`<path d="M86 70 L130 50" stroke="${INK}" stroke-width="3"/><rect x="118" y="34" width="34" height="26" fill="#fff" stroke="${INK}" stroke-width="2"/>`+tx(135,52,'2014',10); break;
-    case 'doomer': a=head(80,62,22,{hood:1,eyes:'half',mouth:'flat',cig:1}); break;
-    case 'bota': a=`<path d="M60 26 L92 26 L92 74 L126 82 Q132 96 120 98 L54 98 L54 74Z" fill="#2b2b2b" stroke="${INK}" stroke-width="2"/><path d="M54 92 L124 92" stroke="#777" stroke-width="2"/>`; break;
-    case 'cunao': a=`<path d="M0 30 Q20 38 40 30 Q60 38 80 30 Q100 38 120 30 Q140 38 160 30" stroke="#2f7a3a" stroke-width="4" fill="none"/>`+[14,46,78,110,142].map(x=>`<circle cx="${x}" cy="35" r="2.6" fill="#d33"/>`).join('')+`<path d="M24 98 Q30 74 56 72 Q80 74 84 98Z" fill="#3a4a6a" stroke="${INK}" stroke-width="1.5"/>`+head(54,56,15,{eyes:'half',mouth:'open',beard:1})+`<path d="M76 80 L92 58" stroke="#f1d3b3" stroke-width="5" stroke-linecap="round"/><path d="M92 58 L94 46" stroke="#f1d3b3" stroke-width="3" stroke-linecap="round"/><rect x="0" y="90" width="160" height="12" fill="#a61f2b"/><path d="M110 64 Q110 78 118 78 Q126 78 126 64Z" fill="#7d1430" stroke="${INK}" stroke-width="1.2"/><path d="M118 78 L118 88 M112 89 L124 89" stroke="${INK}" stroke-width="1.4"/><rect x="132" y="80" width="24" height="9" rx="1" fill="#e9d6a8" stroke="#a6844a"/>`+[136,142,148,153].map(x=>`<ellipse cx="${x}" cy="84.5" rx="1.6" ry="1.2" fill="#a6743a"/>`).join(''); break;
-    case 'aplauso': a=`<rect x="20" y="22" width="120" height="86" fill="#e8c9a0" stroke="${INK}" stroke-width="2"/>`+[0,1,2].map(k=>`<rect x="${30+k*38}" y="40" width="26" height="30" fill="#5b7fa8" stroke="${INK}"/><path d="M${26+k*38} 70 L${60+k*38} 70 M${26+k*38} 70 L${26+k*38} 80 L${60+k*38} 80 L${60+k*38} 70" stroke="${INK}" stroke-width="2" fill="none"/>`+head(43+k*38,60,7,{eyes:'dot',mouth:'open'})).join('')+tx(80,100,'20:00 👏👏',12); break;
-    case 'portero': a=`<rect width="160" height="120" fill="#3a9a4a"/><path d="M0 96 L160 96" stroke="#e8f5e0" stroke-width="1.5"/><path d="M14 96 L14 34 L84 34 L84 96" stroke="#fff" stroke-width="4" fill="none"/>`+[...Array(7)].map((_,k)=>`<path d="M${18+k*10} 36 L${22+k*10} 96" stroke="#ffffff70" stroke-width=".8"/>`).join('')+[...Array(5)].map((_,k)=>`<path d="M14 ${44+k*11} L84 ${44+k*11}" stroke="#ffffff70" stroke-width=".8"/>`).join('')+`<path d="M44 96 L44 72 L64 72 L64 96" fill="#f0b323" stroke="${INK}"/>`+head(54,60,10,{eyes:'closed',mouth:'smile'})+`<circle cx="42" cy="78" r="5" fill="#fff" stroke="${INK}"/><rect x="62" y="74" width="8" height="9" fill="#fff" stroke="${INK}"/><path d="M66 70 q2 -4 0 -7" stroke="#ddd" fill="none"/>`+[[126,70],[134,64],[142,74],[120,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="#7aa0ff"/>`).join(''); break;
-    case 'jubilado': a=`<rect x="78" y="74" width="82" height="26" fill="#8a6a44"/><path d="M150 14 L124 30 L108 62" stroke="#f0b323" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M104 60 L116 60 L112 74 L100 72Z" fill="#f0b323" stroke="${INK}"/><rect x="146" y="10" width="14" height="10" fill="#f0b323" stroke="${INK}"/>`+[0,1,2,3,4].map(k=>`<rect x="${74+k*17}" y="54" width="17" height="44" fill="none" stroke="#9aa0a8" stroke-width="1.6"/><path d="M${74+k*17} 54 L${91+k*17} 98 M${91+k*17} 54 L${74+k*17} 98" stroke="#9aa0a8" stroke-width=".8"/>`).join('')+`<path d="M34 64 Q44 58 56 64 L60 100 L30 100Z" fill="#6b6f5a" stroke="${INK}" stroke-width="1.5"/><path d="M36 72 Q26 80 34 86 Q42 86 40 80" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="33" cy="84" r="3.2" fill="#e8c4a0" stroke="${INK}"/>`+head(46,48,12,{eyes:'half',mouth:'flat'})+`<path d="M33 44 Q46 32 60 42 L62 46 Q46 40 33 46Z" fill="#555" stroke="${INK}"/><path d="M38 100 L38 104 M52 100 L52 104" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'rana-engreida': a=frog(80,66,{eyes:'smug',mouth:'smirk'}); break;
-    case 'rana-payaso': a=frog(80,68,{clown:1,mouth:'smile'}); break;
-    case 'rana-copium': a=frog(80,66,{eyes:'closed',mask:1}); break;
-    case 'rana-rey': a=frog(80,74,{eyes:'smug',crown:1,mouth:'smile'}); break;
-    case 'rana-triste': a=frog(80,66,{tear:1,mouth:'sad'}); break;
-    case 'rana-arma': a=frog(80,70,{helmet:1,eyes:'smug',mouth:'smirk'}); break;
-    case 'rana-vermu': a=frog(70,66,{eyes:'closed',vermu:1,mouth:'smile'}); break;
-    case 'troll': a=head(80,60,28,{eyes:'half',mouth:'grin'}); break;
-    case 'desafio': a=head(80,60,26,{eyes:'angry',mouth:'smile'})+`<path d="M48 96 L112 96" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'yuno': a=head(80,64,24,{eyes:'angry',mouth:'open'})+`<path d="M58 62 L30 34 M102 62 L130 34" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'scumbag': a=head(80,62,26,{cap:1,eyes:'half',mouth:'smile'}); break;
-    case 'mesa': a=head(56,58,20,{eyes:'angry',mouth:'scream'})+`<path d="M86 84 L136 44 M96 92 L104 76 M128 62 L140 70" stroke="${INK}" stroke-width="4"/>`+tx(118,96,'┻━┻',12,{f:'IBM Plex Mono,monospace'}); break;
-    case 'ecce': a=`<rect x="44" y="20" width="72" height="84" fill="#d9b45a" stroke="${INK}" stroke-width="2"/><rect x="52" y="28" width="56" height="68" fill="#cbb08a"/><ellipse cx="80" cy="60" rx="20" ry="26" fill="#b58a5e"/><path d="M62 46 Q80 26 98 46 Q100 70 92 80 Q80 90 68 80 Q60 70 62 46Z" fill="#a3734a" opacity=".85"/><circle cx="73" cy="56" r="3" fill="${INK}"/><circle cx="87" cy="55" r="3.5" fill="${INK}"/><ellipse cx="80" cy="72" rx="5" ry="3" fill="${INK}"/><path d="M60 36 Q70 30 80 34 M86 32 Q96 30 100 38" stroke="#7a4a2a" stroke-width="3" fill="none"/>`; break;
-    case 'votante': a=`<rect x="92" y="40" width="40" height="52" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M100 50 L124 50" stroke="${INK}" stroke-width="3"/>`+head(56,60,22,{eyes:'dot',mouth:'frown'}); break;
-    case 'cuantocabron': a=head(80,64,30,{eyes:'angry',mouth:'scream'})+`<path d="M44 34 L52 42 M116 34 L108 42 M60 98 L56 106 M100 98 L104 106" stroke="${INK}" stroke-width="2.5"/>`; break;
-    case 'cuadrante': case 'plancha':
-      if(id==='plancha'){a=`<rect x="30" y="20" width="100" height="84" fill="#fff" stroke="${INK}" stroke-width="2"/>`;for(let i=1;i<9;i++)a+=`<path d="M${30+i*100/9} 20 L${30+i*100/9} 104 M30 ${20+i*84/9} L130 ${20+i*84/9}" stroke="${INK}" stroke-width=".6"/>`;a+=`<rect x="30" y="20" width="50" height="42" fill="#f66" opacity=".35"/><rect x="80" y="20" width="50" height="42" fill="#69f" opacity=".35"/><rect x="30" y="62" width="50" height="42" fill="#6c6" opacity=".35"/><rect x="80" y="62" width="50" height="42" fill="#fd5" opacity=".35"/>`;break}
-      a=`<rect x="30" y="20" width="50" height="40" fill="#f88"/><rect x="80" y="20" width="50" height="40" fill="#8af"/><rect x="30" y="60" width="50" height="40" fill="#8d8"/><rect x="80" y="60" width="50" height="40" fill="#fe7"/><rect x="30" y="20" width="100" height="80" fill="none" stroke="${INK}" stroke-width="2"/>`+tx(55,44,'ESTADO',9)+tx(105,44,'ORDEN',9)+tx(55,84,'CALLE',9)+tx(105,84,'MERCADO',9)+`<circle cx="80" cy="60" r="6" fill="${INK}"/>`; break;
-    case 'midwit': a=`<path d="M14 98 Q40 96 56 70 Q80 14 104 70 Q120 96 146 98" fill="#dde" stroke="${INK}" stroke-width="2"/>`+head(26,78,9,{eyes:'dot',mouth:'smile'})+head(80,52,10,{eyes:'wide',mouth:'frown',tear:1})+head(134,78,9,{hood:1,eyes:'closed',mouth:'flat'})+tx(26,62,'VOTA',9)+tx(80,28,'ES MÁS COMPLEJO…',8)+tx(134,62,'VOTA',9); break;
-    case 'iceberg': a=`<rect x="0" y="0" width="160" height="34" fill="#cfe8ff"/><rect x="0" y="34" width="160" height="86" fill="#2c5d8a"/><path d="M60 34 L74 10 L90 34Z" fill="#fff" stroke="${INK}"/><path d="M50 34 L110 34 L96 112 L64 112Z" fill="#dff" opacity=".85"/>`+tx(80,50,'PISO TURÍSTICO',8)+tx(80,68,'CONSEJO DE ADMIN.',7)+tx(80,86,'CENSO VENDIDO',8)+tx(80,104,'¿?',9); break;
-    case 'cerebro': a=['VOTAR','NO VOTAR','UN MEME','UN MEME SOBRE VOTAR'].map((t,i)=>`<rect x="6" y="${4+i*28}" width="148" height="26" fill="${['#fff','#eef','#dde','#ffe9a0'][i]}" stroke="${INK}"/><circle cx="130" cy="${17+i*28}" r="${6+i*2}" fill="#f9c" stroke="${INK}"/>`+tx(60,21+i*28,t,9)).join(''); break;
-    case 'dospaneles': a=`<rect x="6" y="6" width="148" height="52" fill="#fff" stroke="${INK}"/><rect x="6" y="62" width="148" height="52" fill="#fff" stroke="${INK}"/>`+head(30,32,16,{eyes:'angry',mouth:'frown'})+head(30,88,16,{eyes:'half',mouth:'smile'})+tx(96,38,'PROPUESTAS',12)+tx(96,94,'UN MEME',12); break;
-    case 'cambiame': a=head(34,52,18,{eyes:'half',mouth:'smile',cap:1})+`<rect x="60" y="44" width="96" height="50" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="56" y="94" width="100" height="6" fill="#8a5"/>`+tx(108,62,'EL CABILDO ES',8)+tx(108,74,'UN CASINO',9)+tx(108,88,'CÁMBIAME LA OPINIÓN',6.5); break;
-    case 'alineamiento': {a='';for(let r=0;r<3;r++)for(let k=0;k<3;k++)a+=`<rect x="${10+k*48}" y="${8+r*36}" width="46" height="34" fill="${(r+k)%2?'#fff':'#e7e2d2'}" stroke="${INK}"/>`;a+=tx(33,30,'ENCHUFADO',6.5)+tx(81,30,'CACIQUE',8)+tx(129,30,'CONCEJAL',8)+tx(33,66,'CUÑAO',8)+tx(81,66,'TÚ',10)+tx(129,66,'TROLL',8)+tx(33,102,'BOT',8)+tx(81,102,'ULTRA',8)+tx(129,102,'MCC',9);} break;
-    case 'taifas': a=`<rect width="160" height="120" fill="#bfe0f2"/><path d="M16.0 31.5 L24.0 33.8 L37.6 33.8 L44.5 37.3 L39.9 44.2 L38.8 53.5 L34.2 61.6 L36.5 69.7 L31.9 76.7 L33.1 88.3 L26.2 90.6 L16.0 90.6 L17.1 70.9 L9.1 69.7 L16.0 55.8 L18.3 41.9Z" fill="#ddd8c8" stroke="${INK}" stroke-width=".8"/><path d="M11.4 20.4 L24.0 12.9 L37.6 14.3 L51.3 13.8 L66.1 16.1 L78.7 15.6 L96.9 16.5 L102.6 19.9 L117.4 23.9 L133.4 26.2 L154.5 28.6 L151.6 33.8 L142.5 39.6 L128.8 43.6 L124.3 48.9 L116.3 56.4 L113.5 62.8 L119.7 69.7 L111.7 75.5 L108.3 83.7 L99.2 87.1 L93.5 93.8 L83.2 93.5 L67.3 93.9 L60.4 97.3 L53.6 102.0 L45.6 95.3 L38.8 88.3 L33.1 88.3 L31.9 76.7 L36.5 69.7 L34.2 61.6 L38.8 53.5 L39.9 44.2 L44.5 37.3 L37.6 33.8 L24.0 33.8 L16.0 31.5Z" fill="#f3dfa6" stroke="${INK}" stroke-width="1.4"/>`+`<path d="M65.0 16.4 L62.7 25.7 L42.2 32.6 M95.8 17.0 L90.1 30.3 L102.6 37.3 L120.9 46.5 M39.9 54.7 L83.2 52.3 L103.8 54.7 M34.2 68.6 L68.4 74.4 L106.0 79.0 M120.9 47.7 L125.4 37.3 L125.4 24.5" stroke="${INK}" stroke-width=".9" stroke-dasharray="3 2" fill="none"/>`+`<ellipse cx="151.1" cy="60.5" rx="5" ry="3" fill="#f3dfa6" stroke="${INK}" stroke-width=".8"/><ellipse cx="164.2" cy="56.4" rx="2.6" ry="1.6" fill="#f3dfa6" stroke="${INK}" stroke-width=".8"/><ellipse cx="133.4" cy="67.7" rx="2.4" ry="1.6" fill="#f3dfa6" stroke="${INK}" stroke-width=".8"/>`+tx(28.5,28.5,'👑',9)+tx(65.0,41.3,'👑',9)+tx(78.7,66.8,'👑',9)+tx(60.4,87.7,'👑',9)+tx(135.7,38.9,'👑',9)+tx(108.3,69.1,'👑',9)+tx(87.8,26.2,'👑',9); break;
-    case 'cis': a=`<rect x="20" y="16" width="120" height="64" fill="#fff" stroke="${INK}" stroke-width="2"/>`+[[34,30,'#c33'],[60,52,'#36c'],[86,20,'#6a3'],[112,44,'#a6c']].map(([x,h,c])=>`<rect x="${x}" y="${76-h}" width="18" height="${h}" fill="${c}"/>`).join('')+`<path d="M44 90 L116 90 L110 112 L50 112Z" fill="#888" stroke="${INK}" stroke-width="2"/><path d="M40 90 L120 90" stroke="${INK}" stroke-width="3"/><path d="M70 84 q4 -8 0 -14 M90 84 q4 -8 0 -14" stroke="#aaa" stroke-width="1.5" fill="none"/>`; break;
-    case 'tortilla': a=[[6,true],[82,false]].map(([x0,on])=>{const cx=x0+36,cy=56;let s=`<rect x="${x0}" y="6" width="72" height="108" fill="#fbf7ec" stroke="${INK}"/><ellipse cx="${cx}" cy="${cy+4}" rx="33" ry="30" fill="#fff" stroke="#b9b2a0" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="25" fill="#e2a83e" stroke="#9c6a1c" stroke-width="2"/>`;[[-10,-8],[8,-12],[12,6],[-6,12],[-14,4]].forEach(([dx,dy])=>{s+=`<circle cx="${cx+dx}" cy="${cy+dy}" r="2.6" fill="#b5741f" opacity=".7"/>`});s+=`<path d="M${cx} ${cy} L${cx+25} ${cy-6} A25 25 0 0 1 ${cx+20} ${cy+15}Z" fill="#f7e19a" stroke="#9c6a1c" stroke-width="1.5"/>`;[[10,0],[16,4],[13,9],[19,-1]].forEach(([dx,dy])=>{s+=`<rect x="${cx+dx}" y="${cy+dy-2}" width="4" height="3.4" rx="1" fill="#efd27a" stroke="#c9a14a" stroke-width=".6"/>`});if(on)[[8,3],[14,8],[18,1]].forEach(([dx,dy])=>{s+=`<path d="M${cx+dx} ${cy+dy} q3 -3 6 0" stroke="#fffdf2" stroke-width="1.6" fill="none"/>`});s+=`<path d="M${cx+12} ${cy+4} L${cx+12} ${cy-22}" stroke="#d9b98a" stroke-width="1.6"/>`+tx(cx,104,on?'CON':'SIN',15,{fill:on?'#7a5a00':'#141414'});return s}).join(''); break;
-    case 'zulo': a=`<rect x="10" y="6" width="140" height="108" rx="4" fill="#fff" stroke="${INK}" stroke-width="1.5"/><rect x="16" y="12" width="128" height="58" fill="#efe9dc"/><rect x="16" y="56" width="128" height="14" fill="#c9b79a"/><rect x="22" y="40" width="58" height="20" rx="2" fill="#7a9cc6" stroke="${INK}"/><rect x="22" y="36" width="14" height="8" rx="2" fill="#fff" stroke="${INK}"/><ellipse cx="96" cy="56" rx="9" ry="6" fill="#fff" stroke="${INK}"/><rect x="88" y="38" width="16" height="12" rx="2" fill="#fff" stroke="${INK}"/><path d="M112 14 L112 62" stroke="#888" stroke-width="1.5"/><path d="M112 16 Q122 30 112 44 Q124 52 112 62" fill="#bfe3f0" opacity=".8"/><circle cx="132" cy="22" r="5" fill="#fff" stroke="#c4161c"/><path d="M129 21 q3 -4 3 1 q0 -5 3 -1 q0 3 -3 5 q-3 -2 -3 -5Z" fill="#c4161c"/>`+tx(16,88,'1.100 €/mes',17,{a:'start',fill:'#141414'})+tx(16,100,'18 m² · 1 hab. · interior · cama junto al inodoro',6.2,{a:'start',fill:'#555',f:'IBM Plex Sans,sans-serif'})+tx(16,109,'Ideal parejas. Sin ascensor. Fianza: 4 meses.',6.2,{a:'start',fill:'#555',f:'IBM Plex Sans,sans-serif'}); break;
-    case 'casta': a=tx(80,74,'LA CASTA',40,{fill:'#c4161c'})+`<path d="M14 84 L146 84" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'sobre': a=`<rect x="26" y="34" width="108" height="64" fill="#e8d3a4" stroke="${INK}" stroke-width="2"/><path d="M26 34 L80 74 L134 34" stroke="${INK}" stroke-width="2" fill="none"/><rect x="40" y="22" width="40" height="22" fill="#9dd18b" stroke="${INK}" transform="rotate(-10 60 33)"/>`+tx(112,92,'B',22,{fill:'#c4161c'}); break;
-    case 'enchufado': a=`<rect x="58" y="40" width="44" height="40" rx="6" fill="#eee" stroke="${INK}" stroke-width="2"/><path d="M70 40 L70 24 M90 40 L90 24" stroke="${INK}" stroke-width="4"/><path d="M80 80 Q80 104 120 104" stroke="${INK}" stroke-width="3" fill="none"/>`+tx(80,18,'ENCHUFADO',14)+`<path d="M110 50 L118 46 M110 60 L120 60 M110 70 L118 74" stroke="#fd3" stroke-width="2.5"/>`; break;
-    case 'dosespanas': a=`<rect x="0" y="0" width="80" height="120" fill="#cfe0ff"/><rect x="80" y="0" width="80" height="120" fill="#ffe0c9"/><path d="M80 0 L72 30 L88 60 L72 90 L84 120" stroke="${INK}" stroke-width="4" fill="none"/>`+tx(40,66,'ELLOS',20)+tx(120,66,'NOSOTROS',15)+tx(80,112,'DOS ORILLAS',11,{fill:'#c4161c'}); break;
-    case 'norepresentan': a=[...Array(40)].map((_,k)=>`<circle cx="${10+(k*37)%144}" cy="${82+(k*13)%30}" r="4" fill="${['#555','#777','#999'][k%3]}"/>`).join('')+`<circle cx="130" cy="22" r="12" fill="#ffd34d"/>`+tx(80,42,'NO NOS',20)+tx(80,68,'REPRESENTAN',18,{fill:'#c4161c'}); break;
-    case 'fruta': a=`<path d="M30 74 Q80 112 130 74Z" fill="#c98a4a" stroke="${INK}" stroke-width="2"/><circle cx="60" cy="68" r="12" fill="#f39b1e" stroke="${INK}"/><circle cx="82" cy="64" r="12" fill="#d33" stroke="${INK}"/><circle cx="102" cy="68" r="11" fill="#8c3" stroke="${INK}"/><path d="M82 52 L84 44" stroke="#5a3" stroke-width="3"/>`+tx(80,30,'ME ENCANTA LA FRUTA',12); break;
-    case 'frankenstein': a=`<rect x="54" y="28" width="52" height="64" rx="6" fill="#9cc98a" stroke="${INK}" stroke-width="2"/><rect x="54" y="24" width="52" height="12" fill="#222"/><circle cx="70" cy="54" r="3" fill="${INK}"/><circle cx="90" cy="54" r="3" fill="${INK}"/><path d="M68 76 L92 76" stroke="${INK}" stroke-width="2"/><path d="M58 44 L102 44" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 2"/><path d="M80 62 L80 92" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 2"/><rect x="44" y="64" width="10" height="8" fill="#aaa" stroke="${INK}"/><rect x="106" y="64" width="10" height="8" fill="#aaa" stroke="${INK}"/>`; break;
-    case 'okupa': a=`<path d="M40 60 L80 28 L120 60 L120 102 L40 102Z" fill="#e8d3a4" stroke="${INK}" stroke-width="2"/><rect x="72" y="74" width="16" height="28" fill="#6a4a2a"/><rect x="50" y="66" width="14" height="14" fill="#5b7fa8"/><rect x="96" y="66" width="14" height="14" fill="#5b7fa8"/><circle cx="80" cy="18" r="9" fill="#e22"/><path d="M66 12 L58 6 M94 12 L102 6 M66 24 L56 28 M94 24 L104 28" stroke="#e22" stroke-width="2.5"/>`; break;
-    case 'vecino': a=tx(80,34,'LOS VECINOS',18)+tx(80,58,'SON MUY VECINOS',13)+tx(80,78,'Y MUCHO VECINOS',13)+tx(80,104,'FIN DE LA CITA.',11,{fill:'#c4161c'}); break;
-    case 'cincocomido': a=`<circle cx="56" cy="52" r="32" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M56 52 L56 30 M56 52 L56 78" stroke="${INK}" stroke-width="3"/><ellipse cx="118" cy="70" rx="30" ry="12" fill="#fff" stroke="${INK}" stroke-width="2"/><ellipse cx="118" cy="68" rx="18" ry="6" fill="none" stroke="#bbb"/>`+tx(56,100,'SON LAS SEIS',10); break;
-    case 'rescate': a=`<circle cx="80" cy="56" r="34" fill="#f55" stroke="${INK}" stroke-width="2"/><circle cx="80" cy="56" r="18" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`+[0,1,2,3].map(k=>`<rect x="${80-6}" y="${56-34}" width="12" height="16" fill="#fff" transform="rotate(${k*90+45} 80 56)"/>`).join('')+tx(80,64,'€',20)+tx(80,108,'NO ES UN RESCATE',11); break;
-    case 'audio': a=`<rect x="44" y="18" width="72" height="88" rx="10" fill="#222" stroke="${INK}" stroke-width="2"/><rect x="50" y="46" width="60" height="26" rx="13" fill="#dcf8c6"/>`+tx(60,64,'▶',10,{a:'start'})+`<path d="M72 59 L74 54 L76 64 L78 52 L80 66 L82 56 L84 62 L86 55 L88 61 L90 57 L92 59 L100 59" stroke="${INK}" stroke-width="1.5" fill="none"/>`+tx(80,88,'7:47',10,{fill:'#fff',f:'IBM Plex Mono,monospace'}); break;
-    case 'debatefake': a=`<rect x="14" y="10" width="132" height="84" fill="#123" stroke="${INK}" stroke-width="3"/>`+head(54,56,16,{eyes:'dot',mouth:'flat'})+head(106,56,16,{eyes:'wide',mouth:'open'})+`<rect x="18" y="14" width="48" height="12" fill="#e22"/>`+tx(42,24,'EN DIRECTO',8,{fill:'#fff'}); break;
-    case 'phonk': a=`<rect width="160" height="120" fill="#1a1030"/><path d="M80 30 L90 60 L80 104 L70 60Z" fill="${INK}"/>`+head(80,40,12,{fill:'#111',eyes:'dot',mouth:'flat'})+`<circle cx="120" cy="30" r="14" fill="#f6c" opacity=".6"/><path d="M96 30 L150 30 M120 6 L120 54" stroke="#fff" stroke-width="1.5" opacity=".8"/>`; break;
-    case 'poster': a=`<rect x="20" y="8" width="120" height="96" fill="#2c1b4a" stroke="#d9b45a" stroke-width="5"/><circle cx="80" cy="64" r="26" fill="#ff9e3d"/>`+[...Array(12)].map((_,k)=>`<path d="M80 64 L${80+Math.cos(k/12*6.283)*46} ${64+Math.sin(k/12*6.283)*40}" stroke="#ffd34d" stroke-width="2" opacity=".7"/>`).join('')+head(80,62,14,{eyes:'closed',mouth:'smile'}); break;
-    case 'vineboom': a=tx(80,84,'BOOM',52,{fill:'#c4161c',rot:-6})+`<path d="M18 30 L36 40 M142 30 L124 40 M20 104 L38 96 M140 104 L122 96" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'slop': a=`<path d="M36 84 Q58 64 96 76 L126 64 L118 80 Q104 96 60 96Z" fill="#d9b45a" stroke="${INK}" stroke-width="2"/><path d="M96 70 Q110 40 90 24 Q120 30 114 54" fill="#9bd" opacity=".7"/>`+head(102,26,10,{eyes:'closed',mouth:'smile'}); break;
-    case 'stream': a=`<rect x="10" y="10" width="140" height="84" fill="#222"/>`+head(60,58,20,{eyes:'dot',mouth:'smile'})+`<rect x="100" y="16" width="44" height="72" fill="#333"/>`+tx(122,32,'chat',8,{fill:'#aaa',f:'IBM Plex Mono,monospace'})+tx(122,48,'mamá: 👏',7,{fill:'#fff',f:'IBM Plex Mono,monospace'})+`<rect x="14" y="14" width="30" height="12" fill="#e22"/>`+tx(29,24,'LIVE',8,{fill:'#fff'}); break;
-    case 'andorra': a=`<path d="M0 104 L30 54 L52 80 L84 30 L118 76 L136 56 L160 90 L160 104Z" fill="#8aa" stroke="${INK}" stroke-width="1.5"/><path d="M78 40 L84 30 L90 40Z" fill="#fff"/>`+head(50,70,18,{eyes:'half',mouth:'frown',tear:1})+`<rect x="88" y="78" width="34" height="26" rx="3" fill="#c96" stroke="${INK}" stroke-width="2"/><path d="M98 78 L98 72 L112 72 L112 78" stroke="${INK}" stroke-width="2" fill="none"/>`+tx(105,96,'€',12); break;
-    case 'velada': a=`<rect x="10" y="20" width="140" height="84" fill="#222"/><path d="M10 50 L150 50 M10 66 L150 66 M10 82 L150 82" stroke="#e22" stroke-width="2"/>`+head(52,48,16,{eyes:'angry',mouth:'grin'})+head(108,48,16,{eyes:'angry',mouth:'scream'})+`<circle cx="74" cy="64" r="9" fill="#c22" stroke="${INK}" stroke-width="1.5"/><circle cx="86" cy="64" r="9" fill="#23c" stroke="${INK}" stroke-width="1.5"/>`; break;
-    case 'crucero': a=`<rect x="0" y="86" width="160" height="34" fill="#2c5d8a"/><path d="M14 80 L146 80 L132 100 L28 100Z" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="34" y="56" width="92" height="24" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="50" y="36" width="60" height="20" fill="#fff" stroke="${INK}" stroke-width="2"/>`+[0,1,2,3,4,5].map(k=>`<circle cx="${44+k*14}" cy="68" r="3" fill="#5b7fa8"/>`).join('')+`<circle cx="112" cy="86" r="9" fill="#ffd34d" stroke="${INK}"/><circle cx="110" cy="84" r="1.6" fill="${INK}"/><circle cx="115" cy="84" r="1.6" fill="${INK}"/>`; break;
-    case 'granja': a='';for(let r=0;r<3;r++)for(let k=0;k<5;k++)a+=head(24+k*28,30+r*30,11,{fill:'#bdbdbd',eyes:'dot',mouth:'flat'}); break;
-    case 'torerocasta': a=head(52,64,22,{eyes:'wide',mouth:'scream',beard:1})+montera(52,64,22)+head(112,62,22,{cap:1,eyes:'half',mouth:'smile'})+`<path d="M78 56 L88 52 M78 66 L88 70" stroke="${INK}" stroke-width="2"/>`; break;
-    case 'mundopayaso': a=`<path d="M0 104 L0 70 L20 70 L20 50 L40 50 L40 80 L60 80 L60 40 L84 40 L84 76 L104 76 L104 56 L126 56 L126 84 L160 84 L160 104Z" fill="#555"/>`+frog(80,38,{clown:1,mouth:'smile'}); break;
-    case 'bloomer': a=`<circle cx="80" cy="96" r="40" fill="#ffd34d"/>`+head(80,56,22,{eyes:'dot',mouth:'smile'}); break;
-    case 'expediente': a=`<path d="M24 30 L64 30 L72 40 L136 40 L136 100 L24 100Z" fill="#e8c27a" stroke="${INK}" stroke-width="2"/><rect x="40" y="56" width="80" height="20" fill="#c4161c" opacity=".85" transform="rotate(-8 80 66)"/>`+tx(80,72,'CONFIDENCIAL',12,{fill:'#fff',rot:-8}); break;
-    case 'cadena': a=`<rect x="20" y="10" width="64" height="96" rx="10" fill="#222"/><rect x="26" y="40" width="52" height="20" rx="10" fill="#dcf8c6"/><rect x="26" y="66" width="52" height="20" rx="10" fill="#dcf8c6"/>`+head(118,60,22,{eyes:'half',mouth:'smile',beard:1}); break;
-    case 'tercera': a=`<circle cx="80" cy="60" r="40" fill="#f2c24e" stroke="#b7862a" stroke-width="4"/><path d="M80 20 L80 100" stroke="#b7862a" stroke-width="3" stroke-dasharray="5 3"/>`+[[62,48],[66,70],[56,60]].map(([x,y])=>`<path d="M${x-6} ${y} Q${x} ${y-6} ${x+6} ${y}" stroke="#fff6d8" stroke-width="2.5" fill="none"/>`).join('')+tx(80,114,'3ª ORILLA',11); break;
-    case 'cajab': a=`<rect x="34" y="14" width="92" height="96" fill="#fdfbf2" stroke="${INK}" stroke-width="2"/><path d="M34 30 L126 30 M62 14 L62 110" stroke="#c33" stroke-width="1.2"/>`+[0,1,2,3,4].map(k=>`<path d="M40 ${44+k*13} L56 ${44+k*13} M68 ${44+k*13} L${100+(k*7)%20} ${44+k*13}" stroke="#36c" stroke-width="1.5"/>`).join('')+tx(110,104,'B',26,{fill:'#c4161c',rot:-10}); break;
-    case 'perrochill': a=`<path d="M0 104 L20 70 L34 92 L50 60 L66 96 L160 96 L160 120 L0 120Z" fill="#f6893a" opacity=".55"/><ellipse cx="96" cy="66" rx="34" ry="30" fill="#f2e7cf" stroke="${INK}" stroke-width="2"/><path d="M66 46 Q58 72 70 82 M126 46 Q134 72 122 82" stroke="${INK}" stroke-width="2" fill="#b98a5a"/><path d="M84 62 Q88 58 92 62 M100 62 Q104 58 108 62" stroke="${INK}" stroke-width="2" fill="none"/><ellipse cx="96" cy="72" rx="5" ry="3.5" fill="${INK}"/><path d="M86 80 Q96 88 106 80" stroke="${INK}" stroke-width="2" fill="none"/>`; break;
-    case 'relaxing': a=`<rect width="160" height="120" fill="#b35a3a"/>`+[0,1,2,3].map(k=>`<path d="M${4+k*40} 104 L${4+k*40} 56 Q${24+k*40} 34 ${44+k*40} 56 L${44+k*40} 104" fill="#3a2418" stroke="#d9a67a" stroke-width="2"/>`).join('')+`<rect x="0" y="28" width="160" height="6" fill="#d9a67a"/>`+[0,1,2,3,4,5,6,7].map(k=>`<rect x="${6+k*20}" y="10" width="10" height="14" fill="#2a3a5a" stroke="#d9a67a"/>`).join('')+`<ellipse cx="80" cy="96" rx="30" ry="6" fill="#ece6d8" stroke="${INK}"/><path d="M72 70 L88 70 L86 92 L74 92Z" fill="#e8d8b8" stroke="${INK}" stroke-width="1.2"/><rect x="73" y="72" width="14" height="9" fill="#8a5a2c"/><rect x="94" y="88" width="12" height="5" fill="#fff" stroke="${INK}" transform="rotate(-14 100 90)"/>`; break;
-    case 'portada': a=`<rect x="26" y="6" width="108" height="108" fill="#ff4f8b" stroke="${INK}" stroke-width="2"/>`+tx(80,26,'DIEZ MINUTOS Y MEDIO',9,{fill:'#fff'})+head(80,64,20,{eyes:'half',mouth:'frown',tear:1})+`<rect x="30" y="88" width="100" height="22" fill="#ffe14d"/>`+tx(80,99,'«AL LÍMITE:',9)+tx(80,108,'NO PUEDO MÁS»',9); break;
-    case 'paratrato': a=`<rect x="20" y="34" width="120" height="56" rx="4" fill="#7a1b2c" stroke="${INK}" stroke-width="2"/><rect x="66" y="20" width="28" height="18" fill="#bbb" stroke="${INK}"/>`+head(80,60,14,{eyes:'wide',mouth:'open'}); break;
-    case 'seisadjetivos': a=['INÚTIL','MENTIROSO','INCAPAZ','MISERABLE','CRUEL','CÍNICO'].map((w,k)=>`<rect x="${k%2?84:10}" y="${10+Math.floor(k/2)*36}" width="66" height="30" fill="${['#ffd34d','#ff8a5c','#f66','#c98bff','#78acff','#7be08a'][k]}" stroke="${INK}"/>`+tx(k%2?117:43,30+Math.floor(k/2)*36,w,9)).join(''); break;
-    case 'mapache': a=`<rect width="160" height="120" fill="#20142e"/><circle cx="80" cy="16" r="10" fill="#c9c9d6"/>`+[0,1,2,3,4,5].map(k=>`<path d="M80 16 L${20+k*24} 120" stroke="${['#ff6fd8','#5fd4e0','#ffd34d','#7be08a','#ff8a5c','#78acff'][k]}" stroke-width="5" opacity=".18"/>`).join('')+`<path d="M98 86 Q130 92 134 70" stroke="#8a8a8a" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M118 90 L120 80 M126 86 L130 78 M132 78 L138 74" stroke="#222" stroke-width="4"/><ellipse cx="80" cy="82" rx="20" ry="22" fill="#9a9a9a" stroke="${INK}" stroke-width="1.5"/><ellipse cx="80" cy="86" rx="11" ry="14" fill="#d6d6d6"/><path d="M62 68 L50 56 M98 68 L110 56" stroke="#8a8a8a" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="50" r="17" fill="#b5b5b5" stroke="${INK}" stroke-width="1.5"/><path d="M64 46 Q80 38 96 46 Q94 56 88 54 Q80 50 72 54 Q66 56 64 46Z" fill="#1c1c1c"/><circle cx="73" cy="48" r="2.6" fill="#fff"/><circle cx="87" cy="48" r="2.6" fill="#fff"/><ellipse cx="80" cy="58" rx="3" ry="2" fill="#111"/><path d="M66 38 L62 28 L72 34Z M94 38 L98 28 L88 34Z" fill="#9a9a9a" stroke="${INK}"/><path d="M40 60 q-8 -10 -2 -20 M120 60 q8 -10 2 -20 M36 84 q-8 -4 -10 -14 M124 84 q8 -4 10 -14" stroke="#ff6fd8" stroke-width="2" fill="none"/>`; break;
-    case 'pitillo': a=`<rect x="10" y="10" width="140" height="84" fill="#1e2a36"/>`+head(80,56,22,{eyes:'half',mouth:'flat',cig:1})+`<rect x="40" y="82" width="80" height="12" fill="#c4161c"/>`+tx(80,91,'RUEDA DE PRENSA',8,{fill:'#fff'}); break;
-    case 'yate': a=`<rect x="0" y="82" width="160" height="38" fill="#2c8ab0"/><path d="M20 80 L140 80 L126 98 L30 98Z" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="50" y="62" width="60" height="18" fill="#fff" stroke="${INK}" stroke-width="2"/>`+head(80,44,14,{eyes:'closed',mouth:'smile'})+`<path d="M66 42 L94 42" stroke="#111" stroke-width="5"/><circle cx="130" cy="22" r="12" fill="#ffd34d"/>`; break;
-    case 'exclusiva': a=`<rect x="26" y="6" width="108" height="108" fill="#ff4f8b" stroke="${INK}" stroke-width="2"/>`+head(80,60,22,{eyes:'half',mouth:'flat',cig:1})+`<rect x="30" y="88" width="100" height="22" fill="#ffe14d"/>`; break;
-    case 'zoologico': a=`<ellipse cx="50" cy="80" rx="18" ry="22" fill="#9a9a9a" stroke="${INK}" stroke-width="2"/><circle cx="50" cy="52" r="16" fill="#bdbdbd" stroke="${INK}" stroke-width="2"/><path d="M36 48 Q50 42 64 48 L64 54 Q50 50 36 54Z" fill="#222"/><ellipse cx="112" cy="66" rx="28" ry="26" fill="#f2e7cf" stroke="${INK}" stroke-width="2"/><path d="M100 62 Q104 58 108 62 M116 62 Q120 58 124 62" stroke="${INK}" stroke-width="2" fill="none"/><path d="M102 76 Q112 84 122 76" stroke="${INK}" stroke-width="2" fill="none"/>`; break;
-    case 'shurmano': a=head(60,62,24,{eyes:'half',mouth:'smile',cap:1})+`<rect x="92" y="40" width="56" height="34" fill="#fff" stroke="${INK}"/>`+tx(120,56,'+1',12)+tx(120,70,'sitio',9); break;
-    case 'linkedin': a=head(52,52,18,{eyes:'dot',mouth:'grin'})+`<path d="M28 98 Q32 74 52 72 Q72 74 76 98Z" fill="#2a3448" stroke="${INK}"/><path d="M52 72 L48 84 L52 90 L56 84Z" fill="#c4161c"/><rect x="84" y="70" width="58" height="30" rx="2" fill="#333" stroke="${INK}"/><rect x="88" y="73" width="50" height="22" fill="#e8f0ff"/><path d="M92 90 L104 84 L114 86 L132 76" stroke="#2a9a3a" stroke-width="2.2" fill="none"/><path d="M128 74 L133 75 L131 80" stroke="#2a9a3a" stroke-width="2" fill="none"/><path d="M118 30 Q126 22 134 30 L134 52 L118 52Z" fill="#ddd" stroke="${INK}"/><path d="M118 52 L112 60 L118 58 M134 52 L140 60 L134 58" fill="#c4161c" stroke="${INK}"/><path d="M122 60 q4 8 8 0" fill="#ff8a1c"/><circle cx="126" cy="38" r="3" fill="#78acff" stroke="${INK}"/>`; break;
-    case 'opositor': a=head(52,52,20,{eyes:'half',mouth:'flat'})+`<rect x="22" y="80" width="120" height="30" fill="#fff" stroke="${INK}"/>`+[0,1,2,3].map(k=>`<path d="M30 ${88+k*6} L130 ${88+k*6}" stroke="#ccc"/>`).join('')+`<path d="M40 92 L110 92" stroke="#e8f53a" stroke-width="5" opacity=".8"/><rect x="104" y="40" width="10" height="34" fill="#e8f53a" stroke="${INK}" transform="rotate(20 109 57)"/>`; break;
-    case 'taxista': a=`<path d="M16 96 L16 74 Q20 62 36 60 L52 46 L108 46 L124 60 Q142 62 146 74 L146 96Z" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M58 50 L102 50 L114 60 L46 60Z" fill="#9cc7e8" stroke="${INK}"/><path d="M80 62 L66 94" stroke="#c4161c" stroke-width="7"/><rect x="70" y="38" width="20" height="8" fill="#2a9a3a" stroke="${INK}"/>`+tx(80,45,'LIBRE',5,{fill:'#fff'})+head(98,54,7,{eyes:'angry',mouth:'open'})+`<path d="M108 34 q6 -4 12 0 M106 28 q10 -8 20 0" stroke="#ffd34d" stroke-width="1.6" fill="none"/><circle cx="42" cy="96" r="10" fill="#222"/><circle cx="122" cy="96" r="10" fill="#222"/><circle cx="42" cy="96" r="4" fill="#999"/><circle cx="122" cy="96" r="4" fill="#999"/>`; break;
-    case 'cayetano': a=head(80,52,22,{eyes:'half',mouth:'smile'})+`<path d="M58 40 Q80 22 102 40" stroke="#c8a24a" stroke-width="7" fill="none"/><path d="M48 82 Q80 70 112 82 L114 116 L46 116Z" fill="#4a5a3a" stroke="${INK}" stroke-width="2"/><path d="M80 76 L80 116" stroke="#d9c49a" stroke-width="3"/><rect x="66" y="84" width="10" height="6" fill="#c4161c"/><rect x="66" y="90" width="10" height="6" fill="#ffd34d"/>`; break;
-    case 'mileurista': a=`<rect x="10" y="10" width="44" height="58" fill="#9bd" stroke="${INK}"/>`+tx(32,44,'★',20)+head(96,62,22,{eyes:'half',mouth:'frown'})+`<rect x="60" y="88" width="80" height="22" fill="#c96" stroke="${INK}"/>`+tx(100,103,'1.000 €',10); break;
-    case 'ninot': a=`<path d="M22 108 L138 108 L128 92 L32 92Z" fill="#6d5aa8" stroke="${INK}"/><rect x="40" y="82" width="80" height="10" fill="#f0b323" stroke="${INK}"/>`+tx(80,90,'FALLA 2032',7,{fill:'#141414'})+`<path d="M58 82 L62 56 L98 56 L102 82Z" fill="#2d3b6a" stroke="${INK}"/><path d="M80 56 L76 70 L80 80 L84 70Z" fill="#c4161c"/><circle cx="80" cy="40" r="20" fill="#f6c9a6" stroke="${INK}" stroke-width="1.5"/><ellipse cx="80" cy="46" rx="7" ry="9" fill="#f0a888" stroke="${INK}"/><circle cx="72" cy="36" r="4" fill="#fff" stroke="${INK}"/><circle cx="88" cy="36" r="4" fill="#fff" stroke="${INK}"/><circle cx="72" cy="36" r="1.6" fill="${INK}"/><circle cx="88" cy="36" r="1.6" fill="${INK}"/><path d="M70 54 Q80 60 90 54" stroke="${INK}" stroke-width="1.5" fill="#fff"/><rect x="100" y="60" width="18" height="12" fill="#e8d3a4" stroke="${INK}" transform="rotate(-12 109 66)"/><path d="M14 104 q4 -14 10 -6 q2 -10 8 -2 q4 -10 8 4Z M124 104 q4 -12 10 -4 q4 -10 8 0 q2 -6 6 4Z" fill="#ff8a1c" opacity=".9"/>`; break;
-    case 'rana-oposita': a=frog(80,70,{eyes:'closed',mouth:'sad'})+`<rect x="24" y="96" width="112" height="14" fill="#fff" stroke="${INK}"/><path d="M30 103 L110 103" stroke="#e8f53a" stroke-width="5"/>`; break;
-    case 'rana-uvas': a=frog(80,66,{eyes:'dot',mouth:'sad'})+[0,1,2,3,4,5].map(k=>`<circle cx="${30+k*20}" cy="104" r="6" fill="#6a3" stroke="${INK}"/>`).join(''); break;
-    case 'pole': a=`<rect x="14" y="14" width="132" height="30" fill="#e4e8f0" stroke="${INK}"/>`+tx(80,34,'HILO MÍTICO · PÁG. 1',10,{f:'IBM Plex Mono,monospace'})+`<rect x="14" y="50" width="132" height="54" fill="#fff" stroke="${INK}"/>`+tx(80,88,'POLE',30,{fill:'#c4161c'}); break;
-    case 'cadenacorreo': a=`<rect x="20" y="16" width="120" height="88" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="20" y="16" width="120" height="16" fill="#1e5fb4"/>`+tx(80,28,'FW: FW: FW: FW: ¡¡LEE!!',8,{fill:'#fff',f:'IBM Plex Mono,monospace'})+tx(80,58,'REENVÍA A 10',13,{fill:'#c4161c'})+tx(80,78,'O MALA SUERTE',10)+tx(80,94,'7 AÑOS',10); break;
-    case 'nick': a=`<rect x="14" y="30" width="132" height="60" rx="6" fill="#e9f2ff" stroke="#6a8fd8" stroke-width="2"/><circle cx="34" cy="60" r="10" fill="#7be08a" stroke="${INK}"/>`+tx(94,56,'xX_kAbIlDo_Xx',10,{f:'IBM Plex Mono,monospace'})+tx(94,74,'♥ ausente ♥',9,{fill:'#c4161c'}); break;
-    case 'var': a=`<rect x="8" y="24" width="144" height="74" fill="#2f8a3a" stroke="${INK}" stroke-width="2"/>`+[0,1,2,3,4,5].map(k=>`<rect x="${8+k*24}" y="24" width="12" height="74" fill="#38974a"/>`).join('')+`<path d="M40 98 L76 24" stroke="#ff4f6a" stroke-width="1.6"/><path d="M48 98 L84 24" stroke="#5fb8ff" stroke-width="1.6"/>`+[[60,64,'#fff'],[67,54,'#ffd34d'],[96,70,'#ffd34d'],[110,48,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${c}" stroke="${INK}" stroke-width=".8"/>`).join('')+`<rect x="114" y="28" width="34" height="14" fill="#141414"/>`+tx(131,39,'VAR',10,{fill:'#fff'})+`<rect x="12" y="28" width="30" height="10" fill="#141414"/>`+tx(27,36,'06:12',7,{fill:'#ffd34d',f:'IBM Plex Mono,monospace'}); break;
-    case 'sixtina': a=`<rect width="160" height="120" fill="#dfe6ef"/><rect y="70" width="160" height="50" fill="#e8dcc6"/><path d="M0 74 Q26 66 52 68" stroke="#e5b893" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M50 64 Q58 63 62 67 Q64 71 70 75" stroke="#e5b893" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M52 71 Q58 74 60 78 M51 73 Q55 78 56 82" stroke="#d9a47c" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M160 46 Q134 50 108 60" stroke="#dba37a" stroke-width="13" fill="none" stroke-linecap="round"/><rect x="138" y="36" width="22" height="22" fill="#c98fa6"/><path d="M106 59 L86 66" stroke="#dba37a" stroke-width="4.4" stroke-linecap="round"/><path d="M106 57 L100 50" stroke="#dba37a" stroke-width="4" stroke-linecap="round"/><path d="M106 63 Q98 68 100 74 M108 64 Q102 72 106 76" stroke="#c98e66" stroke-width="3.6" fill="none" stroke-linecap="round"/>`+tx(34,104,'EL QUE SE VA',8,{fill:'#555'})+tx(126,104,'EL QUE LLEGA',8,{fill:'#555'}); break;
-    case 'pasillo': a=`<path d="M40 10 L120 10 L100 50 L60 50Z" fill="#e8e2d0" stroke="${INK}"/><path d="M40 10 L60 50 L60 110 L40 118Z M120 10 L100 50 L100 110 L120 118Z" fill="#cfc6b0" stroke="${INK}"/><rect x="64" y="70" width="32" height="14" fill="#6a8fd8" stroke="${INK}"/>`+tx(80,104,'400 €',16,{fill:'#c4161c'}); break;
-    case 'aceite': a=`<path d="M64 20 L96 20 L96 32 Q112 40 112 60 L112 104 L48 104 L48 60 Q48 40 64 32Z" fill="#c9b63a" stroke="${INK}" stroke-width="2"/><rect x="66" y="10" width="28" height="12" fill="#2a6b2a"/>`+tx(80,76,'ORO',18,{fill:'#7a5a00'}); break;
-    case 'citaprevia': a=`<rect x="22" y="16" width="116" height="90" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="22" y="16" width="116" height="18" fill="#c4161c"/>`+tx(80,30,'CITA PREVIA',10,{fill:'#fff'})+tx(80,62,'PRÓXIMA CITA:',10)+tx(80,86,'DENTRO DE 3 MESES',10,{fill:'#c4161c'}); break;
-    case 'liadoparda': case 'sabencomo': case 'pocodeporfavor': case 'milibro': case 'hastaaqui': case 'asindeclaro': case 'dato': case 'fijodisc': case 'aura':
-      a=VERBO_ART[id]?verboArt(VERBO_ART[id]):glyph(c); break;
-    case 'risitas': a=head(80,60,28,{eyes:'closed',mouth:'grin'})+`<path d="M40 40 L30 30 M120 40 L130 30 M36 70 L24 72 M124 70 L136 72" stroke="${INK}" stroke-width="2.5"/>`; break;
-    case 'hastaluego': a=`<rect x="20" y="14" width="56" height="96" fill="#8a5a2c" stroke="${INK}" stroke-width="2"/><circle cx="68" cy="64" r="4" fill="#ffd34d"/>`+head(112,60,20,{eyes:'angry',mouth:'open'})+`<path d="M90 76 L76 70" stroke="${INK}" stroke-width="3"/>`; break;
-    case 'campanadas': a=`<rect width="160" height="120" fill="#16203a"/><rect x="10" y="70" width="84" height="40" fill="#d8b98a" stroke="${INK}"/>`+[0,1,2,3,4].map(k=>`<rect x="${16+k*15}" y="78" width="8" height="12" fill="#4a3a2a"/><rect x="${16+k*15}" y="96" width="8" height="12" fill="#4a3a2a"/>`).join('')+`<rect x="38" y="42" width="28" height="28" fill="#d8b98a" stroke="${INK}"/><circle cx="52" cy="56" r="9" fill="#fff" stroke="${INK}" stroke-width="1.5"/><path d="M52 56 L52 49 M52 56 L51 49" stroke="${INK}" stroke-width="1.6"/><path d="M42 42 Q52 24 62 42Z" fill="#7a8a96" stroke="${INK}"/><path d="M52 28 L52 18" stroke="${INK}" stroke-width="1.5"/><circle cx="52" cy="17" r="4" fill="#ffd34d" stroke="${INK}"/><path d="M118 40 L126 40 L134 104 L108 104Z" fill="#c4161c" stroke="${INK}"/><path d="M118 40 Q122 30 126 40" fill="#c4161c"/><path d="M110 104 Q100 90 108 70 M132 104 Q146 92 134 70" stroke="#ffd34d" stroke-width="1.2" fill="none"/>`+[[112,60],[128,72],[118,86],[124,96],[114,78]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#ffe9a8"/>`).join('')+[0,1,2,3,4,5].map(k=>`<circle cx="${100+k*8}" cy="112" r="3" fill="#6a3" stroke="${INK}" stroke-width=".6"/>`).join(''); break;
-    case 'batamanta': a=`<rect x="10" y="10" width="140" height="100" fill="#2c5d8a"/>`+head(80,52,16,{eyes:'dot',mouth:'smile'})+`<path d="M50 70 L110 70 L118 110 L42 110Z" fill="#c43" stroke="${INK}"/>`+tx(80,30,'¡LLAME YA!',12,{fill:'#ffd34d'})+`<rect x="108" y="78" width="40" height="18" fill="#ffd34d"/>`+tx(128,91,'19,99 €',8); break;
-    case 'filtros': a=`<rect x="10" y="10" width="140" height="100" fill="#6a4a2a"/><rect x="40" y="70" width="80" height="40" fill="#fff"/>`+head(80,52,20,{eyes:'dot',mouth:'smile'})+`<path d="M62 36 L58 22 L70 32 M98 36 L102 22 L90 32" fill="#f6c" stroke="${INK}"/><path d="M60 58 L44 56 M60 62 L44 64 M100 58 L116 56 M100 62 L116 64" stroke="${INK}"/>`; break;
-    case 'popceleste': a=`<rect x="10" y="76" width="140" height="18" fill="#222"/>`+[...Array(14)].map((_,k)=>`<rect x="${12+k*10}" y="78" width="8" height="14" fill="#fff"/>`).join('')+head(52,46,16,{eyes:'closed',mouth:'open'})+head(108,46,16,{eyes:'closed',mouth:'open'})+tx(80,24,'♪ ♫',16); break;
-    case 'pimpam': a=head(60,60,22,{eyes:'half',mouth:'grin'})+`<circle cx="112" cy="48" r="5" fill="#f33"/><circle cx="124" cy="60" r="5" fill="#3c3"/><circle cx="110" cy="72" r="5" fill="#36f"/><circle cx="128" cy="80" r="5" fill="#fd3"/>`; break;
-    case 'hilomitico': a=[0,1,2,3].map(k=>`<rect x="${20+k*6}" y="${16+k*6}" width="110" height="70" fill="#fff" stroke="${INK}"/>`).join('')+tx(93,62,'HILO MÍTICO',14,{fill:'#c4161c'})+tx(93,80,'40 PÁGINAS',9); break;
-    case 'plaza': a=head(80,56,24,{eyes:'wide',mouth:'grin'})+`<path d="M40 98 L120 98 L114 116 L46 116Z" fill="#7be08a" stroke="${INK}"/>`+tx(80,112,'APTO',12); break;
-    case 'telebasura': a=`<rect x="10" y="10" width="140" height="100" fill="#ff4f8b"/>`+head(56,62,20,{eyes:'angry',mouth:'scream'})+head(108,62,20,{eyes:'wide',mouth:'open'}); break;
-    case 'cunaocoach': a=head(54,60,24,{eyes:'half',mouth:'grin',beard:1})+`<rect x="88" y="30" width="62" height="56" fill="#fff" stroke="${INK}"/>`+tx(119,50,'MENTORÍA',9)+tx(119,66,'1:1',12)+tx(119,80,'299 €',9,{fill:'#c4161c'}); break;
-    case 'abuelatoper': a=`<path d="M22 100 Q26 74 54 72 Q82 74 86 100Z" fill="#8a5a9a" stroke="${INK}" stroke-width="1.5"/><path d="M46 74 L54 86 L62 74" fill="none" stroke="#f2e6f0" stroke-width="2"/>`+head(54,54,15,{eyes:'dot',mouth:'smile'})+`<circle cx="54" cy="34" r="7" fill="#c9c9c9" stroke="${INK}"/><path d="M39 52 Q40 36 54 38 Q68 36 69 52 Q62 42 54 43 Q46 42 39 52Z" fill="#c9c9c9" stroke="${INK}" stroke-width="1"/><g fill="none" stroke="${INK}" stroke-width="1.4"><circle cx="49" cy="52" r="4"/><circle cx="59" cy="52" r="4"/></g>`+[[92,84,'#8a5a2c'],[96,70,'#c94a2a'],[92,56,'#e6c46a']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="44" height="14" rx="3" fill="#ffffffcc" stroke="${INK}"/><rect x="${x+3}" y="${y+4}" width="38" height="8" rx="2" fill="${c}"/><rect x="${x-1}" y="${y-3}" width="46" height="5" rx="2" fill="#4a8ad8" stroke="${INK}"/>`).join('')+`<path d="M80 86 L94 80" stroke="#f1d3b3" stroke-width="5" stroke-linecap="round"/>`; break;
-    case 'funcionario': a=`<rect width="160" height="120" fill="#d9d2bf"/><rect x="18" y="30" width="124" height="66" fill="#f2efe6" stroke="${INK}" stroke-width="2"/><rect x="26" y="36" width="108" height="46" fill="#cfe3ee" opacity=".7" stroke="${INK}"/><ellipse cx="80" cy="76" rx="14" ry="5" fill="#d9d2bf" stroke="${INK}"/>`+head(80,58,13,{eyes:'half',mouth:'flat',glasses:1})+`<path d="M66 82 Q80 72 94 82" fill="#5a6a8a"/><rect x="18" y="88" width="124" height="10" fill="#8a6a44" stroke="${INK}"/><rect x="104" y="40" width="26" height="12" fill="#c4161c" stroke="${INK}"/>`+tx(117,49,'CERRADO',6.5,{fill:'#fff'})+`<path d="M110 40 L114 32 M124 40 L120 32" stroke="${INK}"/><circle cx="36" cy="46" r="7" fill="#fff" stroke="${INK}"/><path d="M36 46 L36 41 M36 46 L40 47" stroke="${INK}" stroke-width="1.4"/><rect x="40" y="84" width="10" height="6" fill="#444"/><rect x="38" y="80" width="14" height="4" fill="#c4161c"/>`; break;
-    case 'guiri': a=`<rect width="160" height="120" fill="#bfe6f5"/><circle cx="138" cy="34" r="10" fill="#ffd34d"/><rect y="88" width="160" height="32" fill="#f3dfa6"/><path d="M56 74 Q58 58 74 56 Q90 58 92 74 L94 92 L54 92Z" fill="#7ad0ff" stroke="${INK}" stroke-width="1.5"/>`+[60,70,80,88].map(x=>`<circle cx="${x}" cy="${70+(x%3)*6}" r="3" fill="#ffd34d"/>`).join('')+head(74,42,13,{fill:'#ff9e8a',eyes:'dot',mouth:'smile'})+`<rect x="62" y="38" width="10" height="6" rx="2" fill="#111"/><rect x="76" y="38" width="10" height="6" rx="2" fill="#111"/><path d="M72 41 L76 41" stroke="#111"/><path d="M60 92 L58 102 M88 92 L90 102" stroke="#ff9e8a" stroke-width="5"/><rect x="52" y="100" width="12" height="6" fill="#fff" stroke="${INK}"/><rect x="84" y="100" width="12" height="6" fill="#fff" stroke="${INK}"/><path d="M50 106 L66 106 M82 106 L98 106" stroke="#5a3a1a" stroke-width="3"/><path d="M110 60 L126 60 L124 88 L112 88Z" fill="#8a1c3a" stroke="${INK}" stroke-width="1.5"/><path d="M110 64 L106 70 L110 76" stroke="${INK}" fill="none" stroke-width="1.5"/><circle cx="116" cy="70" r="2.4" fill="#f39b1e"/><circle cx="121" cy="76" r="2.4" fill="#f39b1e"/><path d="M92 66 L110 70" stroke="#ff9e8a" stroke-width="4" stroke-linecap="round"/>`; break;
-    case 'portera': a=`<rect width="160" height="120" fill="#e8dcc6"/><rect x="88" y="28" width="56" height="78" fill="#6a4a2a" stroke="${INK}" stroke-width="2"/><rect x="96" y="36" width="40" height="30" fill="#cfe3ee" stroke="${INK}"/><circle cx="128" cy="76" r="2.6" fill="#ffd34d"/>`+[0,1,2].map(k=>`<rect x="22" y="${36+k*14}" width="40" height="10" fill="#d9c49a" stroke="${INK}"/><circle cx="56" cy="${41+k*14}" r="1.6" fill="${INK}"/>`).join('')+tx(42,32,'BUZONES',6)+head(100,54,13,{eyes:'wide',mouth:'open'})+`<path d="M88 46 Q100 34 112 46 L112 50 Q100 42 88 50Z" fill="#7a5a3a"/><path d="M88 70 Q100 64 110 72 L110 106 L88 106Z" fill="#4a7a5a" stroke="${INK}"/><path d="M76 106 L80 64" stroke="#8a6a3a" stroke-width="3"/><path d="M72 106 L76 92 L86 92 L88 106Z" fill="#c9a25a" stroke="${INK}"/>`; break;
-    case 'siesta': a=`<rect width="160" height="120" fill="#e9dccd"/><rect x="96" y="30" width="56" height="38" rx="3" fill="#222" stroke="${INK}" stroke-width="2"/><rect x="100" y="34" width="48" height="26" fill="#2c4a7a"/>`+[0,1,2,3,4].map(k=>`<rect x="${102+k*9}" y="44" width="7" height="14" fill="#5f7ab0"/><circle cx="${105.5+k*9}" cy="41" r="3" fill="#f1d3b3"/>`).join('')+`<rect x="100" y="34" width="20" height="6" fill="#e22"/>`+tx(110,39,'EN DIRECTO',3.6,{fill:'#fff'})+`<path d="M8 104 L8 70 Q8 62 18 62 L84 62 Q92 62 92 70 L92 104Z" fill="#8a4a3a" stroke="${INK}" stroke-width="2"/><rect x="14" y="72" width="72" height="18" rx="6" fill="#b8664e"/>`+head(28,66,11,{eyes:'closed',mouth:'open'})+`<path d="M34 74 Q60 64 86 74 L86 90 L30 90Z" fill="#c9b36a" stroke="${INK}"/><path d="M40 76 L80 86 M44 86 L84 74" stroke="#8a7a3a" stroke-width="1"/>`+tx(48,52,'Zzz',12,{fill:'#555'}); break;
-    case 'rana-toalla': a=`<rect width="160" height="120" fill="#ffd9a8"/><circle cx="130" cy="42" r="12" fill="#ffb547"/><rect y="50" width="160" height="16" fill="#3a8ac0"/><rect y="66" width="160" height="54" fill="#f3dfa6"/>`+[[8,'#e22'],[64,'#36c'],[118,'#2a9a5a']].map(([x,c])=>`<rect x="${x}" y="78" width="38" height="20" fill="${c}"/><path d="M${x} 82 L${x+38} 82 M${x} 94 L${x+38} 94" stroke="#fff" stroke-width="2"/>`).join('')+`<path d="M110 76 L110 44" stroke="#666" stroke-width="2"/><path d="M90 50 Q110 32 130 50Z" fill="#ff6fb0" stroke="${INK}"/>`+frog(80,78,{eyes:'smug',mouth:'smirk'}); break;
-    case 'rana-sanfermin': a=`<rect width="160" height="120" fill="#efe6d4"/>`+[...Array(8)].map((_,k)=>`<path d="M${k*22} 112 L${k*22+16} 96" stroke="#c9b89a" stroke-width="1.5"/>`).join('')+`<rect x="10" y="20" width="26" height="70" fill="#d9a67a"/><rect x="124" y="20" width="26" height="70" fill="#d9a67a"/><rect x="14" y="28" width="8" height="10" fill="#2a4a3a"/><rect x="132" y="28" width="8" height="10" fill="#2a4a3a"/>`+frog(80,62,{eyes:'dot',mouth:'smile'})+`<path d="M58 76 Q80 90 102 76 L96 86 Q80 96 64 86Z" fill="#d11" stroke="${INK}"/><path d="M42 72 L28 70 M44 80 L30 84 M40 88 L28 94" stroke="#777" stroke-width="2"/>`; break;
-    case 'spaindifferent': a=`<rect width="160" height="120" fill="#f0a23a"/><circle cx="112" cy="46" r="22" fill="#ffd34d"/><path d="M0 84 Q40 74 80 84 Q120 94 160 84 L160 120 L0 120Z" fill="#2a7ab0"/><path d="M0 96 Q40 88 80 96 Q120 104 160 96" stroke="#bfe6f5" stroke-width="2" fill="none"/><path d="M18 84 L18 54 L30 54 L30 84 M24 54 L24 44" stroke="#fff" stroke-width="3" fill="none"/><path d="M14 54 Q24 40 34 54" fill="#fff"/>`+tx(80,24,'SPAIN',22,{fill:'#c4161c'})+tx(80,40,'IS DIFFERENT',13,{fill:'#141414'})+tx(80,114,'SOL · PLAYA · ELECCIONES',8,{fill:'#fff'}); break;
-    case 'teletexto': a=`<rect width="160" height="120" fill="#000"/>`+tx(4,12,'P101  TELETEXTO  101  22:47',7,{a:'start',fill:'#fff',f:'IBM Plex Mono,monospace'})+`<rect x="4" y="16" width="152" height="16" fill="#1b3fd6"/>`+tx(80,28,'ELECCIONES 2032',12,{fill:'#ffd400',f:'IBM Plex Mono,monospace'})+[['RESISTENCIA','48,7%','#00e5ff'],['EL RÉGIMEN','47,9%','#ff3b3b'],['OTROS','3,4%','#ffffff']].map(([n,v,c],k)=>tx(8,50+k*14,n,9,{a:'start',fill:c,f:'IBM Plex Mono,monospace'})+tx(152,50+k*14,v,9,{a:'end',fill:c,f:'IBM Plex Mono,monospace'})).join('')+`<rect x="4" y="94" width="38" height="10" fill="#e00"/><rect x="42" y="94" width="38" height="10" fill="#0c0"/><rect x="80" y="94" width="38" height="10" fill="#ee0"/><rect x="118" y="94" width="38" height="10" fill="#08f"/>`+tx(80,116,'PÁG. 888: SUBTÍTULOS',7,{fill:'#fff',f:'IBM Plex Mono,monospace'}); break;
-    case 'politono': a=`<rect width="160" height="120" fill="#c9d6e0"/>`+[0,1,2].map(k=>`<rect x="${10+k*50}" y="62" width="40" height="40" rx="4" fill="#3a5a8a" stroke="${INK}"/>`).join('')+`<rect x="64" y="30" width="32" height="58" rx="6" fill="#4a4a54" stroke="${INK}" stroke-width="2"/><rect x="69" y="35" width="22" height="18" fill="#a9c97a"/>`+tx(80,48,'♪♫',10,{fill:'#141414'})+[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${69+c*8}" y="${58+r*8}" width="6" height="5" rx="1" fill="#888"/>`).join('')).join('')+`<path d="M100 40 q8 6 0 12 M106 34 q14 12 0 24 M60 40 q-8 6 0 12 M54 34 q-14 12 0 24" stroke="#c4161c" stroke-width="2" fill="none"/>`; break;
-    case 'notavecinos': a=`<rect width="160" height="120" fill="#b9bec4"/><rect x="18" y="12" width="124" height="96" fill="#fffbe8" stroke="#bbb" transform="rotate(-2 80 60)"/><rect x="60" y="6" width="40" height="10" fill="#e8e0b0" opacity=".85" transform="rotate(-6 80 11)"/><rect x="60" y="102" width="40" height="10" fill="#e8e0b0" opacity=".85" transform="rotate(4 80 107)"/>`+[['AL DEL 3ºB:',13,'#141414',30],['LA BASURA NO SE',10,'#141414',48],['BAJA SOLA.',10,'#141414',62],['NI LA BICI SE',10,'#141414',76],['APARCA EN EL PORTAL.',10,'#141414',90],['UN VECINO HARTO',8,'#c4161c',102]].map(([t,s,c,y])=>tx(80,y,t,s,{fill:c,f:'Comic Sans MS,Chalkboard SE,cursive',rot:-2})).join(''); break;
-    case 'comunidad': a=`<rect width="160" height="120" fill="#e5ddd5"/><rect width="160" height="16" fill="#1f7a6a"/>`+tx(8,11,'Comunidad Portal 7 🏠 · 48 miembros',7,{a:'start',fill:'#fff',f:'IBM Plex Sans,sans-serif'})+[['Junta extraordinaria hoy 20h',0,22],['¿Quién ha dejado la bici en el portal?',0,38],['Yo no',1,54],['Yo tampoco',1,68],['El del 3ºB, como siempre',0,82],['🙄🙄🙄',1,98]].map(([t,me,y])=>{const w=Math.min(140,t.length*3.6+12),x=me?152-w:8;return `<rect x="${x}" y="${y}" width="${w}" height="12" rx="4" fill="${me?'#dcf8c6':'#fff'}"/>`+tx(x+6,y+8.6,t,7,{a:'start',f:'IBM Plex Sans,sans-serif'})}).join(''); break;
-    case 'menu': a=`<rect x="14" y="6" width="132" height="108" fill="#8a5a2c"/><rect x="20" y="12" width="120" height="96" fill="#1f2a24"/>`+[['MENÚ DEL DÍA',13,'#fff',30],['1º  Promesas',9,'#e8e2d0',50],['2º  Más promesas',9,'#e8e2d0',64],['Postre o café',9,'#e8e2d0',78],['Pan y bebida incluidos',7,'#bdb6a2',92]].map(([t,s,c,y])=>tx(80,y,t,s,{fill:c,f:'Comic Sans MS,Chalkboard SE,cursive'})).join('')+tx(122,104,'12,50 €',10,{fill:'#ffd34d',f:'Comic Sans MS,Chalkboard SE,cursive'}); break;
-    case 'cartelfiestas': a=`<rect width="160" height="120" fill="#fff4d6"/><path d="M0 8 Q80 22 160 8" stroke="#555" fill="none"/>`+[...Array(9)].map((_,k)=>`<path d="M${8+k*18} ${10+Math.sin(k/8*3.14)*7} l6 10 l6 -10Z" fill="${['#e22','#ffd34d','#2a9a5a','#36c'][k%4]}"/>`).join('')+tx(80,40,'FIESTAS',20,{fill:'#c4161c'})+tx(80,54,'PATRONALES 2032',10,{fill:'#141414'})+`<path d="M24 60 L136 60" stroke="#c4161c" stroke-width="2"/>`+[['VIERNES · Orquesta',72],['SÁBADO · Paella popular',84],['DOMINGO · Mitin',96]].map(([t,y])=>tx(80,y,t,8,{fill:'#141414',f:'IBM Plex Sans,sans-serif'})).join('')+tx(80,112,'ORGANIZA: COMISIÓN DE FIESTAS',6,{fill:'#555',f:'IBM Plex Sans,sans-serif'}); break;
-    case 'mapatiempo': a=`<rect width="160" height="120" fill="#5fb2e6"/><path d="M16.0 31.5 L24.0 33.8 L37.6 33.8 L44.5 37.3 L39.9 44.2 L38.8 53.5 L34.2 61.6 L36.5 69.7 L31.9 76.7 L33.1 88.3 L26.2 90.6 L16.0 90.6 L17.1 70.9 L9.1 69.7 L16.0 55.8 L18.3 41.9Z" fill="#ff9e3d" stroke="#fff" stroke-width=".8"/><path d="M11.4 20.4 L24.0 12.9 L37.6 14.3 L51.3 13.8 L66.1 16.1 L78.7 15.6 L96.9 16.5 L102.6 19.9 L117.4 23.9 L133.4 26.2 L154.5 28.6 L151.6 33.8 L142.5 39.6 L128.8 43.6 L124.3 48.9 L116.3 56.4 L113.5 62.8 L119.7 69.7 L111.7 75.5 L108.3 83.7 L99.2 87.1 L93.5 93.8 L83.2 93.5 L67.3 93.9 L60.4 97.3 L53.6 102.0 L45.6 95.3 L38.8 88.3 L33.1 88.3 L31.9 76.7 L36.5 69.7 L34.2 61.6 L38.8 53.5 L39.9 44.2 L44.5 37.3 L37.6 33.8 L24.0 33.8 L16.0 31.5Z" fill="#e2361e" stroke="#fff" stroke-width="1.4"/>`+[[44,34,'38°'],[82,60,'47°'],[56,88,'45°'],[118,58,'41°'],[100,36,'39°']].map(([x,y,t])=>`<circle cx="${x}" cy="${y-10}" r="5" fill="#ffd34d"/>`+tx(x,y+4,t,11,{fill:'#fff'})).join('')+`<rect x="6" y="100" width="92" height="14" fill="#141414"/>`+tx(52,110,'OLA DE CALOR · AVISO ROJO',7,{fill:'#ffd34d'}); break;
-    case 'facturaluz': a=`<rect width="160" height="120" fill="#c9cfd6"/><rect x="24" y="6" width="112" height="108" fill="#fff" stroke="${INK}"/><rect x="24" y="6" width="112" height="16" fill="#1f5fa8"/>`+tx(80,17,'FACTURA DE ELECTRICIDAD',7,{fill:'#fff',f:'IBM Plex Sans,sans-serif'})+[['Término de potencia','38,12'],['Término de energía','96,40'],['Peajes y cargos','41,07'],['Alquiler contador','0,81'],['Impuestos','37,97']].map(([n,v],k)=>tx(30,34+k*11,n,7,{a:'start',f:'IBM Plex Sans,sans-serif'})+tx(130,34+k*11,v+' €',7,{a:'end',f:'IBM Plex Sans,sans-serif'})).join('')+`<path d="M30 92 L130 92" stroke="${INK}"/>`+tx(30,106,'TOTAL',10,{a:'start'})+tx(130,107,'214,37 €',14,{a:'end',fill:'#c4161c'}); break;
-    case 'cerradoagosto': a=`<rect width="160" height="120" fill="#fbe7b8"/><rect x="14" y="14" width="132" height="90" fill="#9aa0a8" stroke="${INK}" stroke-width="2"/>`+[...Array(14)].map((_,k)=>`<path d="M14 ${20+k*6} L146 ${20+k*6}" stroke="#7a8088"/>`).join('')+`<rect x="40" y="40" width="80" height="44" fill="#fff" stroke="${INK}" transform="rotate(-3 80 62)"/>`+[['CERRADO POR',10,54],['VACACIONES',11,66],['VOLVEMOS EN SEPTIEMBRE',6,78]].map(([t,s,y])=>tx(80,y,t,s,{fill:'#141414',f:'Comic Sans MS,Chalkboard SE,cursive',rot:-3})).join('')+`<rect x="70" y="36" width="20" height="6" fill="#e8e0b0" opacity=".9"/><rect y="104" width="160" height="16" fill="#d9c9a0"/>`; break;
-    case 'bombogordo': a=`<rect width="160" height="120" fill="#7a1b2c"/><circle cx="62" cy="58" r="30" fill="none" stroke="#e8c27a" stroke-width="3"/>`+[0,1,2,3,4,5].map(k=>`<ellipse cx="62" cy="58" rx="${30-k*5}" ry="30" fill="none" stroke="#e8c27a" stroke-width="1"/>`).join('')+[[52,64],[60,72],[70,66],[56,52],[68,50],[62,40],[76,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#d9a65a" stroke="#7a4a1a" stroke-width=".6"/>`).join('')+`<path d="M44 88 L36 106 M80 88 L88 106" stroke="#e8c27a" stroke-width="4"/><rect x="104" y="40" width="48" height="22" rx="11" fill="#d9a65a" stroke="#7a4a1a"/>`+tx(128,56,'13 437',10,{fill:'#3a1a0a'})+`<rect x="104" y="68" width="48" height="22" rx="11" fill="#d9a65a" stroke="#7a4a1a"/>`+tx(128,83,'400.000 €',8,{fill:'#3a1a0a'}); break;
-    case 'cabalgata': a=`<rect width="160" height="120" fill="#1c2340"/>`+[[20,30],[50,16],[140,24],[110,12]].map(([x,y])=>tx(x,y+30,'✦',8,{fill:'#ffd34d'})).join('')+`<path d="M60 92 L150 92 L144 64 L66 64Z" fill="#c9a2e8" stroke="${INK}" stroke-width="2"/><path d="M76 64 L84 44 L92 54 L100 40 L108 54 L116 44 L124 64Z" fill="#ffd34d" stroke="${INK}"/><circle cx="80" cy="96" r="7" fill="#333"/><circle cx="132" cy="96" r="7" fill="#333"/>`+[[44,40,'#e22'],[34,54,'#2a9a5a'],[52,30,'#36c'],[28,36,'#ffd34d'],[40,66,'#ff6fb0']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="7" height="4" rx="2" fill="${c}" transform="rotate(30 ${x} ${y})"/><path d="M${x+10} ${y+6} L${x+20} ${y+10}" stroke="#fff" stroke-width="1" opacity=".6"/>`).join('')+`<path d="M6 100 Q18 84 30 100Z" fill="#36c" stroke="${INK}"/><path d="M18 100 L18 110" stroke="${INK}"/>`; break;
-    case 'tertulia': a=`<rect width="160" height="120" fill="#101a2a"/>`+[[2,2,'#2c4a7a'],[81,2,'#4a2c5a'],[2,50,'#5a4a2c'],[81,50,'#2c5a4a']].map(([x,y,c],k)=>`<rect x="${x}" y="${y}" width="77" height="46" fill="${c}"/>`+head(x+38,y+26,13,{eyes:['angry','wide','angry','half'][k],mouth:['scream','open','scream','grin'][k]})).join('')+`<rect x="0" y="98" width="160" height="22" fill="#e22"/>`+tx(80,108,'¿ES ESTO UNA DICTADURA?',9,{fill:'#fff'})+tx(80,117,'TERTULIA · EN DIRECTO',5.5,{fill:'#ffd34d'}); break;
-    case 'programa': a=`<rect x="14" y="6" width="132" height="108" fill="#8a5a2c"/><rect x="20" y="12" width="120" height="96" fill="#1f2a24"/>`+[['PROGRAMA ELECTORAL',10,'#fff',28],['1º  Bajar impuestos',8,'#e8e2d0',46],['2º  Subir el gasto',8,'#e8e2d0',60],['3º  Las dos a la vez',8,'#e8e2d0',74],['Postre: vuelva usted mañana',7,'#ffd34d',92]].map(([t,s,c,y])=>tx(80,y,t,s,{fill:c,f:'Comic Sans MS,Chalkboard SE,cursive'})).join(''); break;
-    case 'pisoturistico': a=`<rect width="160" height="120" fill="#e8dcc6"/><rect x="44" y="14" width="72" height="96" fill="#6a4a2a" stroke="${INK}" stroke-width="2"/><rect x="50" y="20" width="60" height="40" fill="#7a5a3a" stroke="${INK}"/><circle cx="104" cy="72" r="3" fill="#ffd34d"/><rect x="90" y="80" width="20" height="24" rx="3" fill="#2a2a2a" stroke="${INK}"/><rect x="94" y="86" width="12" height="8" fill="#555"/>`+[0,1,2].map(k=>`<circle cx="${96+k*4}" cy="99" r="1.2" fill="#ccc"/>`).join('')+`<rect x="54" y="40" width="34" height="12" fill="#fff" stroke="${INK}"/>`+tx(71,49,'4,8 ★',7)+`<rect x="122" y="40" width="30" height="40" fill="#fff" stroke="${INK}" transform="rotate(6 137 60)"/>`+tx(137,58,'TU',9,{rot:6})+tx(137,70,'EX CASA',6,{rot:6}); break;
-    case 'domingo': a=`<rect width="160" height="120" fill="#efe2c8"/><rect x="0" y="80" width="160" height="40" fill="#e8d8b8"/><ellipse cx="80" cy="84" rx="40" ry="12" fill="#2a2a2a"/><ellipse cx="80" cy="82" rx="36" ry="10" fill="#f0b323"/>`+[[66,80,'#e2552a'],[86,84,'#e2552a'],[96,79,'#3a9a3a'],[74,85,'#3a9a3a'],[60,84,'#ffe']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`).join('')+head(30,56,12,{eyes:'half',mouth:'open',beard:1})+head(130,56,12,{eyes:'dot',mouth:'smile'})+`<circle cx="130" cy="40" r="6" fill="#c9c9c9"/><path d="M44 66 L58 54 M58 54 L60 46" stroke="#f1d3b3" stroke-width="3" stroke-linecap="round"/>`; break;
-    case 'vuelvamanana': case 'esloquehay': case 'lobo': case 'ojocuidao': case 'culpagobierno': a=verboArt(VERBO_ART[id]); break;
-    case 'castells': a=`<rect width="160" height="120" fill="#e8dcc6"/>`+[[5,22],[4,30],[3,38],[2,46],[1,54]].map(([n,w],r)=>[...Array(n)].map((_,k)=>{const x=80-(n-1)*w/2/ (n>1?1:1)+k*(n>1?w/ (n-1):0)-0;const xx=n>1?80-w+k*(2*w/(n-1)):80;const y=96-r*16;return `<rect x="${xx-6}" y="${y}" width="12" height="14" rx="3" fill="${r%2?'#c4161c':'#fff'}" stroke="${INK}"/><circle cx="${xx}" cy="${y-3}" r="4" fill="#f1d3b3" stroke="${INK}" stroke-width=".8"/>`}).join('')).join('')+`<circle cx="80" cy="12" r="3.4" fill="#f1d3b3" stroke="${INK}"/><path d="M80 15 L80 24 M80 18 L86 10" stroke="${INK}" stroke-width="1.6"/><path d="M0 110 L160 110" stroke="#8a6a44" stroke-width="4"/>`; break;
-    case 'chirigota': a=`<rect width="160" height="120" fill="#2a1a4a"/>`+[0,1,2,3].map(k=>{const x=26+k*36;return `<path d="M${x-12} 100 L${x-10} 70 Q${x} 62 ${x+10} 70 L${x+12} 100Z" fill="${['#e22','#ffd34d','#2a9a5a','#36c'][k]}" stroke="${INK}"/>`+head(x,56,10,{eyes:'closed',mouth:'open'})+`<path d="M${x-12} 48 L${x} 36 L${x+12} 48Z" fill="${['#ffd34d','#e22','#36c','#2a9a5a'][k]}" stroke="${INK}"/>`}).join('')+`<path d="M40 30 q4 -6 8 0 M112 30 q4 -6 8 0" stroke="#ffd34d" stroke-width="1.6" fill="none"/>`+tx(80,30,'♪',12,{fill:'#ffd34d'}); break;
-    case 'sidra': a=`<rect width="160" height="120" fill="#e9e2cc"/><path d="M60 100 Q58 80 62 66 Q70 60 78 66 L80 100Z" fill="#2a6a3a" stroke="${INK}"/>`+head(70,54,10,{eyes:'half',mouth:'flat'})+`<path d="M76 64 L96 30" stroke="#f1d3b3" stroke-width="5" stroke-linecap="round"/><path d="M92 18 L100 18 L102 34 L90 34Z" fill="#2a5a2a" stroke="${INK}"/><path d="M96 34 Q98 70 104 92" stroke="#f0c040" stroke-width="2" fill="none"/><path d="M64 70 L100 96" stroke="#f1d3b3" stroke-width="4" stroke-linecap="round"/><path d="M98 92 L110 92 L108 104 L100 104Z" fill="#fff8" stroke="${INK}"/><rect x="100" y="98" width="8" height="5" fill="#f0c040"/>`; break;
-    case 'piedra': a=`<rect width="160" height="120" fill="#d9e6c4"/><rect y="98" width="160" height="22" fill="#8a7a5a"/><path d="M60 98 L62 74 Q80 66 98 74 L100 98" fill="#fff" stroke="${INK}"/><path d="M62 74 L58 60 M98 74 L102 60" stroke="#f1d3b3" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="44" r="22" fill="#9a9a9a" stroke="${INK}" stroke-width="2"/><path d="M66 36 Q74 30 80 34 M86 50 Q92 46 94 52" stroke="#777" fill="none"/>`+head(80,74,9,{eyes:'angry',mouth:'grin'})+`<rect x="68" y="66" width="24" height="4" fill="#c4161c"/>`+tx(80,48,'200 KG',8,{fill:'#fff'}); break;
-    case 'guagua': a=`<rect width="160" height="120" fill="#ffe7a8"/><circle cx="130" cy="34" r="12" fill="#ffb547"/><rect y="94" width="160" height="26" fill="#bba"/><path d="M30 94 L30 40 L84 40 L84 46 L34 46 L34 94" fill="#2a6ab0" stroke="${INK}"/><rect x="40" y="52" width="38" height="20" fill="#fff" stroke="${INK}"/>`+tx(59,60,'GUAGUA 12',6)+tx(59,68,'PRÓX: ¿?',6,{fill:'#c4161c'})+head(104,64,11,{eyes:'half',mouth:'flat'})+`<path d="M94 94 L96 78 Q104 74 112 78 L114 94Z" fill="#7ad0ff" stroke="${INK}"/><path d="M120 60 Q126 80 140 94" stroke="#2a8a3a" stroke-width="4" fill="none"/><path d="M128 64 q8 -8 14 -2 M126 70 q-10 -6 -14 0" stroke="#2a8a3a" stroke-width="3" fill="none"/>`; break;
-    case 'cola': a=`<rect width="160" height="120" fill="#d6dbe0"/><rect x="112" y="26" width="44" height="72" fill="#eef2f6" stroke="${INK}"/>`+tx(134,36,'OFICINA',6)+tx(134,44,'DE EMPLEO',6)+`<rect x="122" y="56" width="24" height="42" fill="#7a9cc6" stroke="${INK}"/>`+[0,1,2,3,4,5].map(k=>{const x=100-k*17;return head(x,52,7,{eyes:k%2?'half':'dot',mouth:'flat'})+`<path d="M${x-8} 98 L${x-7} 62 Q${x} 58 ${x+7} 62 L${x+8} 98Z" fill="${['#5a6a8a','#8a5a5a','#5a8a6a','#6a5a8a','#8a7a5a','#5a5a5a'][k]}" stroke="${INK}" stroke-width=".8"/>`}).join('')+`<rect x="10" y="66" width="12" height="8" fill="#fff" stroke="${INK}"/>`+tx(16,72,'347',5); break;
-    case 'patinete': a=`<rect width="160" height="120" fill="#e9e4da"/><rect y="92" width="160" height="28" fill="#c9c2b4"/><path d="M0 92 L160 92" stroke="#999" stroke-width="2"/>`+head(70,40,11,{eyes:'dot',mouth:'grin'})+`<path d="M60 52 Q70 48 80 52 L82 76 L60 76Z" fill="#2a2a2a"/><path d="M62 76 L56 90 M78 76 L86 90" stroke="#2a4a7a" stroke-width="4"/><path d="M48 90 L96 90 M92 90 L98 50 L106 50" stroke="#222" stroke-width="3" fill="none"/><circle cx="50" cy="94" r="5" fill="#333"/><circle cx="94" cy="94" r="5" fill="#333"/><path d="M20 60 L40 60 M14 70 L38 70 M22 80 L42 80" stroke="#888" stroke-width="2"/>`+head(130,58,9,{eyes:'wide',mouth:'open'})+`<path d="M120 92 L122 68 Q130 64 138 68 L140 92Z" fill="#8a5a9a"/><rect x="140" y="70" width="12" height="16" fill="#c96" stroke="${INK}"/>`; break;
-    case 'rana-terraza': a=`<rect width="160" height="120" fill="#f6e3b0"/><path d="M0 18 L160 18 L150 30 L10 30Z" fill="#c4161c"/>`+[0,1,2,3,4,5,6,7].map(k=>`<path d="M${10+k*18} 30 L${19+k*18} 30 L${14+k*18} 36Z" fill="#fff"/>`).join('')+`<rect x="20" y="92" width="120" height="6" fill="#bbb"/><path d="M80 98 L80 116" stroke="#888" stroke-width="3"/>`+frog(66,74,{eyes:'closed',mouth:'smile'})+`<path d="M108 66 L118 66 L116 90 L110 90Z" fill="#f0c040" stroke="${INK}"/><rect x="108" y="64" width="10" height="5" fill="#fff"/><ellipse cx="130" cy="90" rx="14" ry="4" fill="#fff" stroke="${INK}"/>`+[[124,86],[130,84],[136,87],[128,88]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="4" fill="#e8b450" stroke="#c4161c" stroke-width=".8"/>`).join(''); break;
-    case 'rana-flamenca': a=`<rect width="160" height="120" fill="#fbe3e8"/><path d="M0 14 Q80 30 160 14" stroke="#555" fill="none"/>`+[...Array(7)].map((_,k)=>`<circle cx="${12+k*23}" cy="${22+Math.sin(k/6*3.14)*6}" r="6" fill="${['#e22','#2a9a5a','#ffd34d'][k%3]}" opacity=".9"/>`).join('')+`<path d="M50 112 Q46 90 60 82 L100 82 Q114 90 110 112Z" fill="#e22" stroke="${INK}"/>`+[0,1,2].map(k=>`<path d="M${48+k*2} ${96+k*7} Q80 ${104+k*7} ${112-k*2} ${96+k*7}" stroke="#fff" stroke-width="1.5" fill="none"/>`).join('')+[[60,92],[78,98],[96,92],[70,104],[92,106]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')+frog(80,64,{eyes:'smug',mouth:'smirk'})+`<circle cx="98" cy="44" r="5" fill="#e22"/>`; break;
-    case 'elefante': a=`<rect width="160" height="120" fill="#5a1a2a"/>`+[0,1,2].map(k=>`<path d="M${10+k*50} 104 L${10+k*50} 70 Q${30+k*50} 62 ${50+k*50} 70 L${50+k*50} 104Z" fill="#a51e3a" stroke="#3a0a14"/>`).join('')+`<ellipse cx="80" cy="74" rx="26" ry="20" fill="#9aa0a8" stroke="${INK}" stroke-width="1.5"/><circle cx="64" cy="58" r="16" fill="#a9afb6" stroke="${INK}" stroke-width="1.5"/><ellipse cx="52" cy="56" rx="9" ry="13" fill="#8a9098" stroke="${INK}"/><path d="M58 66 Q50 84 58 92 Q62 94 62 90" stroke="#a9afb6" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M62 54 q3 3 6 0" stroke="${INK}" stroke-width="1.5" fill="none"/>`+tx(96,46,'Zzz',10,{fill:'#ddd'}); break;
-    case 'cabra': a=`<rect width="160" height="120" fill="#d9e2ea"/><rect y="96" width="160" height="24" fill="#b9b2a0"/><ellipse cx="82" cy="70" rx="28" ry="16" fill="#f2efe6" stroke="${INK}" stroke-width="1.5"/><path d="M60 82 L58 98 M70 84 L70 98 M94 84 L94 98 M104 82 L106 98" stroke="${INK}" stroke-width="3"/><path d="M58 64 Q48 52 52 40 Q60 34 66 44 Q68 54 62 64Z" fill="#f2efe6" stroke="${INK}" stroke-width="1.5"/><path d="M54 40 Q46 24 58 20 M60 38 Q60 22 72 22" stroke="#8a7a5a" stroke-width="3" fill="none"/><path d="M52 58 L50 66" stroke="#ddd" stroke-width="4"/><circle cx="57" cy="47" r="1.6" fill="${INK}"/><rect x="72" y="56" width="22" height="8" fill="#c4161c"/><path d="M60 64 L66 70 L56 72Z" fill="#2a4a2a"/><path d="M112 66 q10 -6 14 4" stroke="#f2efe6" stroke-width="4" fill="none"/>`; break;
-    case 'fotolog': a=`<rect width="160" height="120" fill="#ffd6f0"/><rect x="34" y="10" width="92" height="70" fill="#fff" stroke="#ff6fd8" stroke-width="2"/>`+head(80,48,18,{eyes:'wide',mouth:'smile'})+`<path d="M62 30 L56 20 M98 30 L104 20" stroke="${INK}" stroke-width="1.5"/>`+[[40,16],[118,22],[44,72],[114,70],[80,14]].map(([x,y])=>tx(x,y+4,'✦',10,{fill:'#ff6fd8'})).join('')+tx(80,94,'FiRmAd PoRfA ♥',10,{fill:'#c4167c'})+tx(80,108,'ksdjfks xDDD',8,{fill:'#7a3cff'}); break;
-    case 'sms': a=`<rect width="160" height="120" fill="#cfd6c4"/><rect x="50" y="8" width="60" height="104" rx="10" fill="#3a3a44" stroke="${INK}" stroke-width="2"/><rect x="56" y="18" width="48" height="40" fill="#9ab86a"/>`+tx(80,30,'Q T QIERO',7,{fill:'#1a2a10',f:'IBM Plex Mono,monospace'})+tx(80,40,'LLAMAM :)',7,{fill:'#1a2a10',f:'IBM Plex Mono,monospace'})+tx(80,52,'0,15 €',6,{fill:'#1a2a10',f:'IBM Plex Mono,monospace'})+[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${60+c*14}" y="${66+r*10}" width="10" height="7" rx="2" fill="#888"/>`).join('')).join(''); break;
-    case 'feria': a=`<rect width="160" height="120" fill="#fff4f0"/><path d="M8 40 L80 14 L152 40Z" fill="#fff" stroke="${INK}"/>`+[0,1,2,3,4,5,6,7].map(k=>`<path d="M${8+k*18} 40 L${8+k*18} 104" stroke="${k%2?'#e22':'#2a9a5a'}" stroke-width="9" opacity=".75"/>`).join('')+`<rect x="8" y="40" width="144" height="64" fill="none" stroke="${INK}"/><path d="M0 12 Q80 26 160 12" stroke="#555" fill="none"/>`+[...Array(8)].map((_,k)=>`<circle cx="${10+k*20}" cy="${16+Math.sin(k/7*3.14)*6}" r="5" fill="${['#e22','#ffd34d','#2a9a5a'][k%3]}"/>`).join('')+`<rect x="44" y="60" width="72" height="22" fill="#fff" stroke="${INK}"/>`+tx(80,70,'CASETA PRIVADA',7)+tx(80,79,'SOLO SOCIOS',7,{fill:'#c4161c'})+head(130,86,8,{eyes:'half',mouth:'flat'})+`<path d="M122 104 L124 94 L136 94 L138 104Z" fill="#141414"/>`; break;
-    case 'queimada': a=`<rect width="160" height="120" fill="#141a2a"/><path d="M40 70 Q40 104 80 104 Q120 104 120 70Z" fill="#a0522d" stroke="${INK}" stroke-width="2"/><ellipse cx="80" cy="70" rx="40" ry="9" fill="#5a2a14" stroke="${INK}"/><path d="M50 70 Q56 40 64 64 Q70 30 80 62 Q88 34 96 64 Q104 42 110 70" fill="#4a8aff" opacity=".85"/><path d="M60 70 Q66 52 72 66 Q80 46 88 66 Q94 54 100 70" fill="#9fd4ff" opacity=".9"/><path d="M114 40 L132 24" stroke="#c9a25a" stroke-width="3"/><ellipse cx="112" cy="42" rx="6" ry="3" fill="#c9a25a"/>`+[[20,24],[140,60],[30,90],[136,96]].map(([x,y])=>tx(x,y,'✦',8,{fill:'#9fd4ff'})).join(''); break;
-    case 'paellachorizo': a=`<rect width="160" height="120" fill="#fff8e8"/><ellipse cx="80" cy="64" rx="56" ry="40" fill="#2a2a2a"/><path d="M20 64 L8 58 M140 64 L152 58" stroke="#2a2a2a" stroke-width="6" stroke-linecap="round"/><ellipse cx="80" cy="62" rx="50" ry="34" fill="#f0b323"/>`+[[60,52],[96,50],[78,72],[104,70],[54,72],[84,46]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#b3261e" stroke="#7a1a12"/><circle cx="${x-2}" cy="${y-2}" r="1.6" fill="#f6c0a0"/><circle cx="${x+2}" cy="${y+2}" r="1.4" fill="#f6c0a0"/>`).join('')+`<path d="M30 20 L130 104 M130 20 L30 104" stroke="#e22" stroke-width="7" opacity=".85"/>`+tx(80,116,'CRIMEN CONTRA LA PAELLA',8,{fill:'#c4161c'}); break;
-    case 'chiringuito': a=`<rect width="160" height="120" fill="#8fd0f0"/><rect y="70" width="160" height="50" fill="#f3dfa6"/><rect y="62" width="160" height="10" fill="#2a7ab0"/><path d="M10 40 L70 30 L130 40Z" fill="#c9a25a" stroke="${INK}"/><rect x="20" y="40" width="100" height="30" fill="#e8d3a4" stroke="${INK}"/><rect x="26" y="46" width="46" height="18" fill="#fff" stroke="${INK}"/>`+tx(49,54,'MOJITO',6)+tx(49,62,'12 €',7,{fill:'#c4161c'})+`<path d="M110 100 L150 100 L144 110 L116 110Z" fill="#8a5a2c" stroke="${INK}"/><path d="M116 96 L144 78 M120 98 L148 82 M124 100 L150 86" stroke="#666" stroke-width="1.5"/>`+[[132,86],[140,82],[136,92]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="2" fill="#9ab0c0" stroke="${INK}" stroke-width=".6" transform="rotate(-30 ${x} ${y})"/>`).join('')+`<path d="M126 108 q2 -10 6 -2 q2 -8 6 0" fill="#ff8a1c"/><path d="M80 110 L84 82 M84 82 Q70 74 60 80 M84 82 Q96 72 108 78" stroke="#555" stroke-width="2" fill="#ff6fb0"/>`; break;
-    case 'bar': a=`<rect width="160" height="120" fill="#e8d6b8"/><rect x="96" y="12" width="56" height="34" rx="2" fill="#222" stroke="${INK}"/><rect x="100" y="16" width="48" height="26" fill="#2f8a3a"/><circle cx="124" cy="29" r="3" fill="#fff"/><rect x="0" y="62" width="160" height="16" fill="#8a5a2c"/><rect x="0" y="78" width="160" height="22" fill="#6a4a2a"/>`+[[24,'#f0c040'],[44,'#f0c040']].map(([x,c])=>`<path d="M${x} 44 L${x+12} 44 L${x+10} 62 L${x+2} 62Z" fill="${c}" stroke="${INK}"/><rect x="${x}" y="42" width="12" height="5" fill="#fff"/>`).join('')+`<ellipse cx="78" cy="60" rx="12" ry="3.6" fill="#fff" stroke="${INK}"/>`+[72,77,82,86].map(x=>`<ellipse cx="${x}" cy="57" rx="2.4" ry="2" fill="#6a7a2a"/>`).join('')+[[10,108],[30,112],[56,106],[90,110],[120,108],[146,112]].map(([x,y])=>`<rect x="${x}" y="${y}" width="9" height="6" fill="#fff" stroke="#bbb" transform="rotate(${x%40-20} ${x} ${y})"/>`).join(''); break;
-    case 'cordon': a=`<rect width="160" height="120" fill="#efe9dc"/>`+head(80,58,18,{eyes:'half',mouth:'flat'})+`<path d="M62 100 Q66 80 80 78 Q94 80 98 100Z" fill="#5a5a6a"/><rect x="10" y="40" width="140" height="10" fill="#e22" transform="rotate(-8 80 45)"/><rect x="10" y="74" width="140" height="10" fill="#e22" transform="rotate(6 80 79)"/>`+[0,1,2,3,4,5,6].map(k=>`<rect x="${14+k*20}" y="40" width="10" height="10" fill="#fff" transform="rotate(-8 80 45)"/><rect x="${18+k*20}" y="74" width="10" height="10" fill="#fff" transform="rotate(6 80 79)"/>`).join('')+tx(80,114,'NO PASAR · HASTA EL PRÓXIMO PACTO',7,{fill:'#c4161c'}); break;
-    case 'tomatina': a=`<rect width="160" height="120" fill="#f6efe6"/><rect y="0" width="22" height="120" fill="#d9c49a"/><rect x="138" y="0" width="22" height="120" fill="#d9c49a"/>`+[...Array(10)].map((_,k)=>{const x=24+(k%5)*24,y=62+Math.floor(k/5)*24;return head(x,y,8,{fill:'#fff',eyes:k%3?'closed':'wide',mouth:k%2?'open':'grin'})+`<path d="M${x-9} ${y+22} L${x-8} ${y+9} L${x+8} ${y+9} L${x+9} ${y+22}Z" fill="#fff" stroke="${INK}" stroke-width=".6"/>`}).join('')+[...Array(24)].map((_,k)=>`<circle cx="${10+(k*37)%140}" cy="${10+(k*23)%100}" r="${2+(k%3)}" fill="#e2261e" opacity=".85"/>`).join('')+[[40,30],[110,24],[76,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#e2261e"/><path d="M${x-2} ${y-6} l2 -2 l2 2" stroke="#2a8a3a" stroke-width="1.5" fill="none"/>`).join(''); break;
-    case 'mercadillo': a=`<rect width="160" height="120" fill="#dfe8f0"/>`+[[4,'#2a6ab0'],[56,'#e22'],[108,'#2a9a5a']].map(([x,c])=>`<path d="M${x} 32 L${x+48} 32 L${x+44} 44 L${x+4} 44Z" fill="${c}"/><path d="M${x+4} 44 L${x+4} 96 M${x+44} 44 L${x+44} 96" stroke="#888" stroke-width="2"/><rect x="${x+2}" y="76" width="44" height="20" fill="#fff" stroke="${INK}"/>`).join('')+[[10,'#ff6fb0'],[22,'#ffd34d'],[64,'#7ad0ff'],[76,'#c98bff'],[116,'#f0b323'],[130,'#ff8a5c']].map(([x,c])=>`<rect x="${x}" y="64" width="10" height="12" fill="${c}" stroke="${INK}" stroke-width=".6"/>`).join('')+head(80,60,8,{eyes:'wide',mouth:'scream'})+`<rect x="60" y="80" width="40" height="12" fill="#ffd34d" stroke="${INK}"/>`+tx(80,89,'1 €',9,{fill:'#c4161c'}); break;
-    case 'plasma': a=`<rect width="160" height="120" fill="#1e2a40"/><rect x="50" y="26" width="60" height="44" rx="3" fill="#111" stroke="#888" stroke-width="2"/><rect x="54" y="30" width="52" height="36" fill="#4a6a9a"/>`+head(80,48,10,{eyes:'half',mouth:'flat'})+`<path d="M64 70 L96 70 L92 100 L68 100Z" fill="#a51e3a" stroke="${INK}"/><path d="M76 70 L76 56 M84 70 L84 56" stroke="#555" stroke-width="2"/>`+[[20,96],[36,100],[124,98],[140,96]].map(([x,y])=>head(x,y,8,{eyes:'dot',mouth:'flat'})).join('')+`<path d="M28 88 L30 78 M132 86 L130 76" stroke="${INK}" stroke-width="2"/>`; break;
-    case 'ruedaperfecta': a=`<rect width="160" height="120" fill="#1e2a40"/><rect x="40" y="24" width="80" height="54" rx="3" fill="#111" stroke="#888" stroke-width="2"/><rect x="44" y="28" width="72" height="46" fill="#4a6a9a"/>`+head(66,50,10,{eyes:'closed',mouth:'smile'})+`<rect x="84" y="38" width="22" height="28" fill="#e8d3a4" stroke="${INK}"/>`+tx(95,54,'MI',6)+tx(95,62,'LIBRO',5)+`<path d="M64 78 L96 78 L92 104 L68 104Z" fill="#a51e3a" stroke="${INK}"/>`; break;
-    case 'depende': case 'sorpasso': case 'lawfare': case 'mocion': case 'vuelco': a=verboArt(VERBO_ART[id]); break;
-    default: a=glyph(c);
-  }
-  return a;
-}
 function memeSVG(c){
   if(MEME_IMG[c.id])return `<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#fff"/><image href="${MEME_IMG[c.id]}" x="0" y="0" width="160" height="120" preserveAspectRatio="xMidYMid meet"/></svg>`;
   const cap=CAP[c.id]||['',''];
@@ -1461,47 +935,7 @@ function memeSVG(c){
 /* =========================================================
    EVENTOS ??? (aparecen en dos distritos; se elige uno)
    ========================================================= */
-const GROUP=['Los estibadores del Puerto','Los concejales del Cabildo','La curia de la Iglesia','Los ultras del Polideportivo','La asamblea de estudiantes','Los mandos de la Marina'];
-const WHO=['Un estibador del Puerto','Una concejala del Cabildo','Un cura de la Iglesia','El capo de los ultras','Una portavoz de la asamblea de estudiantes','Un coronel de la Marina'];
-const EVENTS=[
- {id:'declaraciones',w:4,who:'{G}',t:'En {D} están que trinan por unas declaraciones del candidato. Exigen una disculpa pública.',si:['Disculparse','Mejora mucho la relación con {D}: −6 odio'],no:['Redoblar','El candidato lo repite más alto: +3 odio en {D}']},
- {id:'puteada',w:2,who:'{W}',t:'El candidato soltó «me c**o en la p*** madre que os p***ó» en una radio de {D}. Está en todas partes.',si:['Pedir perdón','−4 odio en {D}'],no:['Hacerlo camiseta','«Me Gusta la Fruta» entra al mazo · +2 odio en {D}']},
- {id:'periodista',w:2,who:'Periodista de las cloacas',t:'Tengo un dosier sobre {D}. Te lo paso si me haces portavoz.',si:['Publicarlo','+3 viral en {D} este mes · +2 odio en {D}'],no:['No, gracias','Nada cambia']},
- {id:'pacto',w:1,who:'boss',t:'Baja el tono en {D} y te bajo la cuota. Entre nosotros.',si:['Aceptar el pacto','Cuota −25% este mes · +2 odio en todas las facciones'],no:['Rechazar','El Régimen se ofende: cuota +10% este mes']},
- {id:'streamer',w:1,who:'Un streamer de {D}',t:'¿El candidato se viene a mi directo esta noche? Somos cuarenta mil.',si:['Ir','«Directo del Concejal» entra al mazo · +1 odio en {D}'],no:['Mandar un audio','Nada cambia']},
- {id:'tuit',w:2,who:'Community manager',t:'El candidato tuiteó a las 3 de la madrugada contra {D}: «¡Sois todos unos h********!». ¿Lo borramos?',si:['Borrarlo','−1 cambio de mano este mes'],no:['Mantenerlo','+2 viral en todos los memes este mes · +2 odio en {D}']},
- {id:'bots',w:1,who:'Vendedor de bots',t:'Liquido una granja de veinte mil cuentas, todas de {D}. Precio de amigo.',si:['Comprar','Asesor Granja de Trolls si tienes hueco · +3 odio en {D}'],no:['No','Nada cambia']},
- {id:'tio',w:1,who:'El cuñao del candidato',t:'He reenviado un audio tuyo al grupo de {D}. Ya está en todas partes. Perdona.',si:['Defenderlo','«El Cuñao» entra al mazo · +1 odio en {D}'],no:['Desmentirlo','Pierdes un meme al azar del mazo']},
- {id:'favor',w:2,who:'{W}',t:'Necesitamos un favor: entradas, un autobús y una nevera. Para {D}, claro.',si:['Hacerles el favor','−3 odio en {D} · +2 odio en el Cabildo'],no:['Negarse','+2 odio en {D}']},
- {id:'acto',w:2,who:'{W}',t:'Te invitamos a un mitin en {D}. Va a estar a reventar.',si:['Ir','−3 odio en {D} · +1 odio en todas las demás'],no:['Faltar','Nada cambia']},
- {id:'sobre',w:1,who:'Alguien de {D}',t:'Un sobre. Sin remitente. Bastante gordo.',si:['Abrirlo','Un asesor al azar · 50% de que se sepa: +4 odio en {D}'],no:['Devolverlo','+1 odio en {D}']},
- {id:'luz',w:1,who:'Vecinos de {D}',t:'Apagón en {D}. Desde hace tres días. ¿Mandamos generadores?',si:['Mandar','−3 odio en {D} · {D} se ilumina · −1 jugada este mes'],no:['No hay dinero','+2 odio en {D}']},
- {id:'remera',w:1,who:'Un tendero del mercadillo de {D}',t:'Tu meme ya es camiseta en el mercadillo de {D}. ¿Cobramos derechos?',si:['Cobrar','+60 habla en el primer meme que juegues este mes'],no:['Liberarlo','Los memes pegados en la ciudad duran un mes más']},
- {id:'debate',w:1,who:'Cadena de televisión',t:'Debate a cinco en directo desde {D}, mañana por la noche. ¿Va el candidato?',si:['Ir al debate','Moneda al aire: cuota −20% o +20% este mes'],no:['Atril vacío','+1 odio en todas las facciones']},
- {id:'hacker',w:1,who:'Hacker anónimo',t:'Tengo el censo completo de {D}. Con direcciones.',si:['Comprarlo','Ves los números aunque el Régimen los oculte · +3 odio en {D}'],no:['Denunciarlo','−1 odio en todas las facciones']},
- {id:'marcha',w:1,who:'{G}',t:'Mañana hay manifestación en {D}. Desde la plaza hasta el Cabildo. ¿Te vienes?',si:['Manifestarse','−3 odio en {D} · +2 odio en la Marina'],no:['Quedarse al margen','+2 odio en {D}']},
- {id:'encuesta',w:1,who:'Demoscópica de confianza',t:'Te damos ganador en {D} por doce puntos. Solo tienes que difundirla.',si:['Difundirla','+3 viral en todos los memes este mes · cuota +10%'],no:['Ignorarla','Nada cambia']},
- {id:'abogado',w:1,who:'Abogado de la campaña',t:'Un periódico de {D} nos quiere demandar. Podemos negociar y quitarte un meme de encima.',si:['Negociar','Sacas del mazo tu meme más flojo'],no:['Dejarlo','Nada cambia']},
- {id:'mural',w:1,who:'Grafitero de {D}',t:'Quiero pintar la cara del candidato en una medianera de {D}.',si:['Venga','{D} se ilumina · −1 odio en {D}'],no:['Mejor no','Nada cambia']},
- {id:'operativo',w:1,who:'{W}',t:'Hay un «control rutinario» delante del mitin de mañana en {D}. Casualidad.',si:['Suspender el mitin','−2 odio en {D} · −1 cambio de mano este mes'],no:['Hacerlo igual','+3 odio en {D} · +4 viral en {D} este mes']},
- {id:'mutacion',w:1,who:'Grupos de Guasap de {D}',t:'Uno de tus memes ha mutado solo en los grupos de {D}. Ahora dice otra cosa y prende más.',si:['Adoptar la mutación','Un meme al azar de tu mazo gana +2 de Resonancia'],no:['Volver al original','Nada cambia']},
- {id:'filtracion',w:1,who:'boss',t:'Hemos filtrado tus chats con gente de {D}. Un saludo.',si:['Responder con humor','+3 viral este mes · +1 odio en todas las facciones'],no:['Guardar silencio','Las luces de la ciudad bajan un poco']},
- {id:'spot',w:1,who:'Productora de {D}',t:'Un anuncio en prime time. Para pagarlo hay que recortar algo.',si:['Pagarlo','+1 jugada este mes · pierdes un meme al azar'],no:['Seguir en redes','Nada cambia']},
- {id:'desahucio',w:2,who:'Plataforma de afectados de {D}',t:'Mañana desahucian a una vecina de 87 años en {D}. Las cámaras ya están. ¿Vienes?',si:['Plantarse en la puerta','−4 odio en {D} · +2 odio en {P}'],no:['Mandar un comunicado','+2 odio en {D}']},
- {id:'rua',w:1,who:'Peña futbolera de {D}',t:'¡Campeones otra vez! La rúa de la selección pasa por {D}. ¿Te subes al autobús descapotable?',si:['Subirse al autobús','+4 viral en {D} este mes · +1 odio en {U}'],no:['Verlo por la tele','Nada cambia']},
- {id:'turistas',w:1,who:'Vecinos de {D}',t:'Pistolas de agua contra los turistas en {D}: «Tourists go home». Te piden que te mojes.',si:['Mojarse','−3 odio en {D} · +2 odio en {P}'],no:['Ni frío ni calor','+1 odio en {D}']},
- {id:'acampada',w:1,who:'{G}',t:'Acampada por la vivienda en la plaza de {D}. El atestado policial enseña como prueba un cuchillo de untar y un táper de hummus.',si:['Dormir en la acampada','−4 odio en {D} · +2 odio en {M}'],no:['Apoyar desde el sofá','+1 odio en {D}']},
- {id:'atico',w:1,who:'Una inmobiliaria amiga de {D}',t:'Te alquilamos un ático en {D} a precio de mercado… de 1998. Nadie se va a enterar.',si:['Aceptar el ático','+1 jugada este mes · 50% de que se sepa: +4 odio en {D}'],no:['Seguir en el piso compartido','−1 odio en todas las facciones']},
- {id:'eclipse',w:1,who:'Community manager',t:'Mañana hay eclipse total y nadie va a mirar otra cosa. ¿Aprovechamos para enterrar lo de {D}?',si:['Cortina de humo','−2 odio en todas las facciones · −2 viral este mes'],no:['Mirar el eclipse con gafas homologadas','Nada cambia']},
- {id:'belen',w:1,who:'{W}',t:'El Cabildo quiere quitar el belén de la plaza de {D} y poner una rotonda. Te piden que te mojes.',si:['Defender el belén','−3 odio en la Iglesia · +2 odio en la Universidad'],no:['Ni belén ni rotonda','+1 odio en {D}']},
- {id:'campanadas',w:1,who:'Cadena de televisión',t:'Te ofrecemos dar las campanadas desde un balcón de {D}. El vestido lo ponemos nosotros.',si:['Dar las campanadas','+3 viral en todos los memes este mes · 30% de atragantarte: +3 odio en {D}'],no:['Comerse las uvas en casa','Nada cambia']},
- {id:'ninot',w:1,who:'Comisión fallera de {D}',t:'Hemos hecho un ninot gigante del candidato para la falla de {D}. Arde el día 19.',si:['Posar con el ninot','«El Ninot Indultado» entra al mazo · +1 odio en {D}'],no:['Pedir que lo quiten','+2 odio en {D} · −1 odio en el Cabildo']},
- {id:'cocina',w:1,who:'Productora de {D}',t:'Concurso de cocina de famosos grabado en {D}. Puedes salir trending o con la boca negra de tinta de calamar.',si:['Entrar al concurso','Moneda al aire: +4 viral este mes o +3 odio en {D}'],no:['Mandar a un asesor','Nada cambia']},
- {id:'hilo',w:1,who:'Un forero de {D}',t:'Hay un hilo mítico sobre el candidato: cuarenta páginas, capturas y un tochaco. ¿Entras a contestar?',si:['Hacer la pole','«Pole en el Hilo Mítico» entra al mazo · +2 odio en {D}'],no:['No alimentar al troll','−1 odio en {D}']}
-];
-const APOLOGY={declaraciones:true,puteada:true};
 function freshNx(){return {q:1,v:0,dv:[0,0,0,0,0,0],h1:0,ap:0,sw:0}}
-function evText(t,d){return t.replace(/\{P\}/g,d===0?'el Cabildo':'el Puerto').replace(/\{U\}/g,d===4?'la Iglesia':'la Universidad').replace(/\{M\}/g,d===5?'el Cabildo':'la Marina').replace(/\{D\}/g,D[d].n).replace(/\{G\}/g,GROUP[d]).replace(/\{W\}/g,WHO[d])}
 function addCardId(id){const r=POOL.find(x=>x[0]===id);if(r&&!G.deck.some(c=>c.id===id))G.deck.push(mk(r,G.uid++))}
 function loseRandomCard(){if(G.deck.length>6){const k=ri(G.deck.length);news(`<b>MCC</b> · «${esc(G.deck[k].name)}» sale del mazo.`);G.deck.splice(k,1)}}
 function odioAll(n){G.odio=G.odio.map(o=>Math.max(0,o+n))}
@@ -1553,7 +987,7 @@ function pickEvent(){
 }
 function openEvent(d){
   if(BUSY||G.phase!=='play'||!G.qq||!G.qq.includes(d))return;
-  const ev=G.tut?EVENTS[0]:pickEvent();G.evUsed.push(ev.id);G.ev=ev;G.evD=d;G.phase='event';G.sel=-1;
+  const ev=G.lv===2?(EVENTS.find(e=>e.id==='periodista')||pickEvent()):pickEvent();G.evUsed.push(ev.id);G.ev=ev;G.evD=d;G.phase='event';G.sel=-1;
   const face=ev.who==='boss'?G.boss.face:randFace();const who=ev.who==='boss'?`${G.boss.n} · ${G.boss.t}`:evText(ev.who,d);
   $('#event').innerHTML=`<div class="box">${faceSVG(face,150)}<div><div class="who">${esc(who)} · ${D[d].n}</div><div class="txt">«${esc(evText(ev.t,d))}»</div>
     <div class="opts"><button class="opt" data-ev="1"><span class="k">tecla S</span><b>${esc(ev.si[0])}</b><span>${esc(evText(ev.si[1],d))}</span></button><button class="opt" data-ev="0"><span class="k">tecla N</span><b>${esc(ev.no[0])}</b><span>${esc(evText(ev.no[1],d))}</span></button></div></div></div>`;
@@ -1596,7 +1030,6 @@ function emojiGrid(){
 /* =========================================================
    PROGRESIÓN: nivel global (reliquias), puntos por familia (memes), nivel por meme (uso)
    ========================================================= */
-const STARTERS=new Set(['torero','cunao','npc','rana-vermu','rana-copium','rana-triste','ecce','relaxing','troll','tortilla','zulo','dospaneles','casta','sobre','pocodeporfavor','mapache','andorra','vineboom']);
 const FAM_T=[25,60,110,170,240,320,410,510,620,740,870,1010,1160,1320,1490,1670,1860,2060,2270,2490,2720,2960,3210,3470,3740,4020,4310,4610];
 const ADV_START=6;
 const MASTERY=[3,8,15];
@@ -1615,13 +1048,13 @@ function advReq(id){const i=ADV.findIndex(a=>a.id===id);return Math.max(0,i-ADV_
 function advUnlocked(id){return gLevel()>=advReq(id)}
 function plays(id){return (S.mp||{})[id]||0}
 function mastery(id){const p=plays(id);return MASTERY.filter(t=>p>=t).length}
-function freeAll(){return G&&(G.daily||G.tut)}
+function freeAll(){return G&&(G.daily||G.tut||G.lv)}
 function unlockSnapshot(){return {m:POOL.filter(r=>memeUnlocked(r[0])).map(r=>r[0]),a:ADV.filter(a=>advUnlocked(a.id)).map(a=>a.id),lv:gLevel()}}
 
 /* =========================================================
    CARTAS
    ========================================================= */
-function mk(row,uid){const mb=(typeof G!=='undefined'&&G&&!G.daily&&!G.tut&&uid>=0)?mastery(row[0]):0;return {uid,id:row[0],name:row[1],lin:row[2],mb,R:row[3]+mb,N:row[4],Q:row[5],terr:row[6],modo:row[7],blurb:row[8]}}
+function mk(row,uid){const mb=(typeof G!=='undefined'&&G&&!G.daily&&!G.tut&&!G.lv&&uid>=0)?mastery(row[0]):0;return {uid,id:row[0],name:row[1],lin:row[2],mb,R:row[3]+mb,N:row[4],Q:row[5],terr:row[6],modo:row[7],blurb:row[8]}}
 function rowOf(id){return POOL.find(r=>r[0]===id)||EVO.find(e=>e.c[0]===id)?.c}
 function evoPartner(card){
   for(const e of EVO){if(card.id===e.a&&G.deck.some(c=>c.id===e.b))return e;if(card.id===e.b&&G.deck.some(c=>c.id===e.a))return e}
@@ -1670,11 +1103,12 @@ function startRun(ci){
   G.mix=D.map(()=>mixRandom(1.2));
   G.blds=D.map((d,i)=>buildings(i));
   if(c.trait.id==='millonario')G.adv.push(pick(ADV.filter(a=>freeAll()||advUnlocked(a.id))).id);
+  if(G.lv)lvSetup();
   S.seen[G.boss.id]=1;save();
   news(`<b>${pick(DIARIOS)}</b> · ${esc(c.name)} lanza su candidatura: «${esc(c.slogan)}»`);
   startMonth();show('run');renderRun();
   music.start();
-  if(!G.tut)bossSplash('intro');
+  if(!G.tut&&G.lv!==1)bossSplash('intro');
 }
 function mixRandom(spread){const w=PUEBLO.map(()=>.3+rnd()*spread);const s=w.reduce((a,b)=>a+b,0);const m=w.map(x=>Math.round(x/s*100));m[0]+=100-m.reduce((a,b)=>a+b,0);return m}
 function buildings(i){
@@ -1691,7 +1125,8 @@ function quota(m){
   if(G.cur&&m===G.month)q*=G.cur.q;else if(G.nx&&m===G.month+1)q*=G.nx.q;
   if(m===4||m===8)q*=1.2;if(m===12)q*=1.5;
   if(has('encuesta'))q*=.85;
-  return Math.round(q/10)*10;
+  q=Math.round(q/10)*10;
+  return G&&G.lv?lvQuota(m,q):q;
 }
 function maxPlays(){return Math.max(1,3+(has('noqui')?1:0)+(G.cur?G.cur.ap:0))}
 function ruleOn(){return RULE_MONTHS.includes(G.month)}
@@ -1706,7 +1141,9 @@ function startMonth(){
     if(G.boss.id==='profeta')G.banned=ri(6);
     if(G.boss.id==='desaforado'){const d=ri(6);G.mix[d]=mixRandom(1.8);G.bardeo=d}
   }
+  if(G.lv)lvMonth();
   deal();
+  if(G.lv)lvAfterDeal();
   if(G.qq)news(`<b>???</b> · Algo pasa en ${D[G.qq[0]].n} y en ${D[G.qq[1]].n}. Solo puedes atender uno.`);
   news(`<b>${pick(DIARIOS)}</b> · LEAK en ${D[G.leak.d].n}: ${esc(G.leak.t)}`);
   if(ruleOn())news(`<b>${esc(G.boss.t)}</b> activa su regla: ${esc(G.boss.rule.split(':')[0])}.`);
@@ -1714,7 +1151,7 @@ function startMonth(){
   if(G.month>1&&ruleOn()&&!G.tut)setTimeout(()=>bossSplash(G.month===12?'final':'mid'),60);
   if(typeof music!=='undefined')music.setTension(ruleOn()?2:G.month>=9?1:0);
 }
-function deal(){const d=shuffle(G.deck.slice());G.hand=d.slice(0,Math.min(7,d.length));G.placed=[];G.sel=-1}
+function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}const d=shuffle(G.deck.slice());G.hand=d.slice(0,Math.min(7,d.length));G.placed=[];G.sel=-1}
 function news(html){G.ticker.unshift(html);if(G.ticker.length>14)G.ticker.pop()}
 
 /* =========================================================
@@ -1806,43 +1243,76 @@ function renderAdvs(){
 }
 function centroid(i){const p=POLY[i];return [p.reduce((a,x)=>a+x[0],0)/p.length,p.reduce((a,x)=>a+x[1],0)/p.length]}
 function weightedPueblo(d,k){const m=G.mix[d];let t=(k*37+11)%100;for(let i=0;i<6;i++){t-=m[i];if(t<0)return i}return 5}
+function pendOdio(){const p=[0,0,0,0,0,0];G.placed.forEach(x=>{p[x.d]+=cardScore(x.card,x.d).o});return p}
 function renderCity(){
   const selCard=G.sel>=0?G.hand[G.sel]:null;const hide=ruleOn()&&G.boss.id==='tecnocrata'&&!G.seeAll;
+  const port=$('#frame').classList.contains('port');const vb=cityView(port);
+  // tamaño de rótulos: en vertical se ajusta al encuadre para que no se pisen
+  const z=port?Math.max(1.0,Math.min(1.5,1.55*vb[2]/1000)):1;
+  const pend=pendOdio();const isOpen=i=>!G.open||G.open.includes(i);
   let s=`<defs>${POLY.map((p,i)=>`<clipPath id="cp${i}"><polygon points="${p.map(x=>x.join(',')).join(' ')}"/></clipPath>`).join('')}
-    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0 L0 0 0 24" fill="none" stroke="#ffffff08"/></pattern></defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0 L0 0 0 24" fill="none" stroke="#ffffff08"/></pattern>
+    <pattern id="shut" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#0e1322"/><path d="M0 0 L0 14" stroke="#1b2238" stroke-width="5"/></pattern></defs>
     <rect width="1000" height="600" fill="url(#grid)"/>
     <path d="M880 0 L1000 0 L1000 600 L862 600 Q850 430 884 300 Q900 150 880 0Z" fill="var(--river)"/>
     <text x="935" y="300" fill="#5fd4e066" font-family="IBM Plex Mono,monospace" font-size="14" letter-spacing="6" transform="rotate(90 935 300)" text-anchor="middle">RÍO APRENDIZ</text>`;
-  let bestD=-1;if(selCard){let bv=-1e9;for(let k=0;k<6;k++){const sc=cardScore(selCard,k);const val=sc.h*sc.v-(G.odio[k]+sc.o>=VETO?1e6:sc.o*35);if(val>bv){bv=val;bestD=k}}}
+  let bestD=-1;if(selCard){let bv=-1e9;for(let k=0;k<6;k++){if(!isOpen(k))continue;const sc=cardScore(selCard,k);const val=sc.h*sc.v-(G.odio[k]+pend[k]+sc.o>=VETO?1e6:sc.o*35);if(val>bv){bv=val;bestD=k}}}
+  const SEG=10*z,GAP=2*z,SH=10*z,GW=12*SEG+11*GAP;
   D.forEach((d,i)=>{
-    const p=POLY[i],[cx,cy]=centroid(i);const o=G.odio[i];
-    const fill=o>=9?'#3a1626':o>=6?'#2a1a2c':'var(--block)';
+    const p=POLY[i],[cx,cy]=centroid(i),pts=p.map(x=>x.join(',')).join(' ');
+    if(!isOpen(i)){
+      s+=`<g class="dist closed" data-closed="${i}" aria-label="${d.n} (cerrado)"><polygon class="shape" points="${pts}" fill="url(#shut)" stroke="#2a3352" stroke-width="1.5" stroke-dasharray="7 6"/>
+        <text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="${20*z}" fill="#4a5478">${d.n}</text>
+        <text x="${cx}" y="${cy+20*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${12*z}" letter-spacing="3" fill="#4a5478">CERRADO</text></g>`;
+      return;
+    }
+    const o=G.odio[i],now=o+pend[i];
+    const fill=now>=9?'#3a1626':now>=6?'#2a1a2c':'var(--block)';
     const isLeak=G.leak.d===i,isCounter=G.counter===i;
-    let prev='';
-    if(selCard){const sc=cardScore(selCard,i);
-      prev=`<g transform="translate(${cx},${cy-74})" pointer-events="none">${i===bestD&&!hide?`<rect x="-80" y="-36" width="64" height="20" fill="var(--sodium)"/><text x="-48" y="-21" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="500" fill="#0c1020">★ MEJOR</text>`:''}<rect x="-80" y="-15" width="160" height="30" rx="3" fill="#0c1020f0" stroke="${i===bestD&&!hide?'var(--sodium)':'var(--line)'}" stroke-width="${i===bestD?2.5:1}"/><text text-anchor="middle" y="6" font-family="IBM Plex Mono,monospace" font-size="15"><tspan fill="var(--habla)">${hide?'?':sc.h}</tspan><tspan fill="var(--dim)"> × </tspan><tspan fill="var(--viral)">${hide?'?':sc.v}</tspan><tspan fill="var(--dim)">  odio </tspan><tspan fill="${sc.o?'var(--odio)':'var(--ok)'}">+${hide?'?':sc.o}</tspan></text></g>`}
+    let add=0,prev='';
+    if(selCard){const sc=cardScore(selCard,i);add=sc.o;const after=now+sc.o,veto=after>=VETO;
+      const bw=196*z,bh=34*z;
+      prev=`<g transform="translate(${cx},${cy-62*z})" pointer-events="none">${veto&&!hide?`<rect x="${-bw/2}" y="${-bh/2-24*z}" width="${74*z}" height="${22*z}" fill="var(--odio)"/><text x="${-bw/2+37*z}" y="${-bh/2-8*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${13*z}" font-weight="600" fill="#0c1020">VETO</text>`:i===bestD&&!hide?`<rect x="${-bw/2}" y="${-bh/2-24*z}" width="${74*z}" height="${22*z}" fill="var(--sodium)"/><text x="${-bw/2+37*z}" y="${-bh/2-8*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${12*z}" font-weight="500" fill="#0c1020">★ MEJOR</text>`:''}<rect x="${-bw/2}" y="${-bh/2}" width="${bw}" height="${bh}" rx="3" fill="#0c1020f2" stroke="${veto&&!hide?'var(--odio)':i===bestD&&!hide?'var(--sodium)':'var(--line)'}" stroke-width="${i===bestD||veto?2.5:1}"/><text text-anchor="middle" y="${5*z}" font-family="IBM Plex Mono,monospace" font-size="${15*z}"><tspan fill="var(--habla)">${hide?'?':sc.h}</tspan><tspan fill="var(--dim)">×</tspan><tspan fill="var(--viral)">${hide?'?':sc.v}</tspan><tspan fill="var(--dim)"> odio </tspan><tspan fill="${veto?'var(--odio)':sc.o?'#ff9aa9':'var(--ok)'}">${hide?'?':`${now}→${after}`}</tspan></text></g>`}
     const placedHere=G.placed.map((x,k)=>({...x,k})).filter(x=>x.d===i);
     const stuck=G.board[i];const dp=domPueblo(i);
-    s+=`<g class="dist ${selCard?'target':''}" data-d="${i}" role="button" tabindex="0" aria-label="${d.n}">
-      <polygon class="shape" points="${p.map(x=>x.join(',')).join(' ')}" fill="${fill}" stroke="${isLeak?'var(--odio)':'var(--line)'}" stroke-width="${isLeak?3:1.5}"/>
+    const gy=cy+12*z,gx=cx-GW/2,shown=hide&&selCard?now:now+add,hot=Math.min(VETO,shown)>=9;
+    let gauge='';for(let k=0;k<12;k++){const c=k<o?'f':k<now?'p':k<shown?'n':'e';gauge+=`<rect class="sg ${c}" x="${gx+k*(SEG+GAP)}" y="${gy}" width="${SEG}" height="${SH}" rx="1.5"/>`}
+    s+=`<g class="dist ${selCard?'target':''}" data-d="${i}" role="button" tabindex="0" aria-label="${d.n}: odio ${now} de 12">
+      <polygon class="shape" points="${pts}" fill="${fill}" stroke="${isLeak?'var(--odio)':'var(--line)'}" stroke-width="${isLeak?3:1.5}"/>
       <g clip-path="url(#cp${i})" opacity=".7" pointer-events="none">${G.blds[i].b.map((b,k)=>{const lit=(k%10)/10<(G.light?G.light[i]:0);return `<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="${lit?'#ffb547':'#232b48'}" fill-opacity="${lit?.55:1}" stroke="${lit?'#ffcf7a':'#2f3960'}" stroke-width="1"/>`}).join('')}</g>
       <g clip-path="url(#cp${i})" pointer-events="none">${G.blds[i].c.map((c,k)=>`<circle class="cit" cx="${c[0]}" cy="${c[1]}" r="4" fill="${PC[weightedPueblo(i,k)]}" style="animation-delay:-${c[2].toFixed(2)}s"/>`).join('')}</g>
       <g pointer-events="none">
-      <text x="${cx}" y="${cy-18}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="22" fill="var(--fg)">${i===G.cand.home?'<tspan fill="var(--sodium)">★ </tspan>':''}${d.n}</text>
-      <text x="${cx}" y="${cy+2}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="${PC[dp]}">${PUEBLO[dp]} ${G.mix[i][dp]}%</text>
-      ${stuck.length?`<text x="${cx}" y="${cy+20}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--habla)">+${stuck.reduce((a,b)=>a+b.R*(has('bot')?10:5),0)} habla</text>`:''}
-      ${isLeak?`<g transform="translate(${p[0][0]+12},${p[0][1]+12})"><rect width="62" height="20" fill="var(--odio)"/><text x="31" y="14" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#0c1020">LEAK +3</text></g>`:''}
-      ${isCounter?`<g transform="translate(${p[1][0]-46},${p[1][1]+8})"><circle cx="17" cy="17" r="18" fill="#0c1020" stroke="var(--odio)" stroke-width="2"/><g transform="translate(1,1) scale(.2)">${faceInner(G.boss.face)}</g></g>`:''}
+      <rect x="${gx-8*z}" y="${cy-48*z}" width="${GW+16*z+40*z}" height="${74*z}" rx="${6*z}" fill="#0c1020" fill-opacity=".62"/>
+      <text x="${cx+20*z}" y="${cy-24*z}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="${22*z}" fill="var(--fg)">${i===G.cand.home?'<tspan fill="var(--sodium)">★ </tspan>':''}${d.n}</text>
+      <text x="${cx+20*z}" y="${cy-4*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${12*z}" fill="${PC[dp]}">${PUEBLO[dp]} ${G.mix[i][dp]}%</text>
+      <g class="gauge ${hot?'hot':''} ${shown>=VETO?'veto':''}">${gauge}</g>
+      <text x="${gx+GW+6*z}" y="${gy+SH-1*z}" font-family="IBM Plex Mono,monospace" font-size="${13*z}" font-weight="600" fill="${shown>=9?'var(--odio)':'var(--dim)'}">${hide&&selCard?now:shown}/12</text>
+      ${stuck.length?`<text x="${cx}" y="${gy+SH+18*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${11*z}" fill="var(--habla)">+${stuck.reduce((a,b)=>a+b.R*(has('bot')?10:5),0)} habla pegado</text>`:''}
+      ${isLeak?`<g transform="translate(${p[0][0]+12},${p[0][1]+12}) scale(${z})"><rect width="62" height="20" fill="var(--odio)"/><text x="31" y="14" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#0c1020">LEAK +3</text></g>`:''}
+      ${isCounter?`<g transform="translate(${p[1][0]-46*z},${p[1][1]+8})"><circle cx="${17*z}" cy="${17*z}" r="${18*z}" fill="#0c1020" stroke="var(--odio)" stroke-width="2"/><g transform="translate(${z},${z}) scale(${.2*z})">${faceInner(G.boss.face)}</g></g>`:''}
       ${stuck.map((b,k)=>{const px=p[0][0]+(p[0][0]<500?18:20)+((k*47)%Math.max(40,(Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0])))-60)),py=Math.max(...p.map(q=>q[1]))-34-((k*23)%40);return `<g transform="translate(${px},${py}) rotate(${((k%3)-1)*4})"><rect width="26" height="20" fill="#f2eee3" stroke="#000" stroke-width="1"/><rect x="3" y="3" width="20" height="9" fill="${LC[b.lin==null?0:b.lin]}" opacity=".85"/><path d="M4 15 L22 15" stroke="#000" stroke-width="1.5"/></g>`}).join('')}
-      ${G.qq&&G.qq.includes(i)&&G.phase==='play'?`<g class="qq" data-qq="${i}" pointer-events="all" role="button" aria-label="Evento en ${d.n}" transform="translate(${Math.max(...p.map(q=>q[0]))-40},${Math.min(...p.map(q=>q[1]))+30})"><circle r="22" fill="#ffd25e" stroke="#0c1020" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="20" fill="#0c1020">???</text></g>`:''}
-      
+      ${G.qq&&G.qq.includes(i)&&G.phase==='play'?`<g class="qq" data-qq="${i}" pointer-events="all" role="button" aria-label="Evento en ${d.n}" transform="translate(${Math.max(...p.map(q=>q[0]))-40*z},${Math.min(...p.map(q=>q[1]))+30*z}) scale(${z})"><circle r="22" fill="#ffd25e" stroke="#0c1020" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="20" fill="#0c1020">???</text></g>`:''}
       </g>
-      ${placedHere.map((x,j)=>`<g class="pl" data-pl="${x.k}" transform="translate(${cx-66+j*10},${cy+28+j*10})"><rect width="132" height="26" fill="var(--panel2)" stroke="${LC[x.card.lin]}" stroke-width="2"/><text x="66" y="17" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--fg)">${esc(x.card.name.slice(0,17))} ✕</text></g>`).join('')}
+      ${placedHere.map((x,j)=>`<g class="pl" data-pl="${x.k}" transform="translate(${cx-66*z+j*10},${gy+SH+26*z+j*12}) scale(${z})"><rect width="132" height="26" fill="var(--panel2)" stroke="${LC[x.card.lin]}" stroke-width="2"/><text x="66" y="17" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--fg)">${esc(x.card.name.slice(0,17))} ✕</text></g>`).join('')}
       ${prev}
     </g>`;
   });
   s+=`<g id="fx" pointer-events="none"></g>`;
   $('#city').innerHTML=s;
+  $('#city').setAttribute('viewBox',vb.map(v=>+v.toFixed(1)).join(' '));
+}
+// En vertical el mapa se encuadra sobre los distritos abiertos (con el aspecto del hueco disponible)
+function cityView(port){
+  if(!port)return [0,0,1000,600];
+  const ids=D.map((_,i)=>i).filter(i=>!G||!G.open||G.open.includes(i));
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(i=>POLY[i].forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}));
+  const pad=34;x0-=pad;y0-=pad+40;x1+=pad;y1+=pad;
+  const box=$('#map'),bw=box.clientWidth||600,bh=box.clientHeight||420,ar=bw/bh;
+  let w=x1-x0,h=y1-y0;
+  if(w/h<ar){const nw=h*ar;x0-=(nw-w)/2;w=nw}else{const nh=w/ar;y0-=(nh-h)/2;h=nh}
+  if(w>1000){w=1000;h=w/ar}
+  x0=Math.max(0,Math.min(1000-Math.min(w,1000),x0));
+  return [x0,y0,w,h];
 }
 function renderSide(){
   const b=G.boss,on=ruleOn();
@@ -1854,7 +1324,8 @@ function renderSide(){
     <div class="hint lore" data-tip="Contra-meme|${esc(b.counter)}">Contra-meme: <b class="c-odio">${D[G.counter].n}</b></div>`;
   const c=G.cand;
   $('#candpanel').innerHTML=`<div class="cand-mini">${faceSVG(c.face,52)}<div style="min-width:0"><div class="eyebrow">${esc(c.party)}</div><b style="font-family:var(--f-display);font-size:16px">${esc(c.name)}</b><div class="hint" data-tip="${esc(c.trait.t)}|${esc(c.trait.d)} · ${esc(c.flaw.t)}: ${esc(c.flaw.d)}">${c.trait.t} · ${c.flaw.t}</div></div></div>`;
-  $('#odio').innerHTML=G.odio.map((o,i)=>`<div><div class="b"><i style="height:${Math.min(100,o/VETO*100)}%;${o>=9?'box-shadow:0 0 8px var(--odio)':'opacity:.7'}"></i></div><span style="${o>=9?'color:var(--odio)':''}">${o}</span> ${D[i].n.slice(0,4)}</div>`).join('');
+  const pend=pendOdio();
+  $('#odio').innerHTML=G.odio.map((o,i)=>{const closed=G.open&&!G.open.includes(i);const t=o+pend[i];return `<div class="orow ${t>=9?'hot':''} ${closed?'closed':''}"><span class="on">${D[i].n}</span><span class="seg">${Array.from({length:12},(_,k)=>`<i class="${k<o?'f':k<t?'p':''}"></i>`).join('')}</span><b>${closed?'cerrado':t+'/12'}</b></div>`}).join('');
   $('#leak').innerHTML=`<div class="eyebrow">Leak · ${D[G.leak.d].n} · +3 viral</div>${esc(G.leak.t)}`;
   $('#ticker').innerHTML=G.ticker.map(t=>`<div>${t}</div>`).join('');
 }
@@ -1881,48 +1352,6 @@ function renderHand(){
   $('#b-launch').disabled=BUSY||!G.placed.length;
 }
 
-const TUT=[
- {m:'Bienvenido a Corruptópolis. La ciudad la gobierna El Régimen. La resistencia ha elegido a un ciudadano de a pie como candidato, y tú eres su MCC: quien lleva los memes.',next:1,at:'center'},
- {m:'Arriba a la izquierda está la CUOTA DE HABLA del mes. Cada mes tienes que superarla o se acaba la campaña. Al lado se monta la cuenta: Habla × Viral.',next:1,at:'top'},
- {m:'Abajo está tu mano. Cada carta es un meme: arriba su familia, abajo su modo (Golpe, Eco, Ejército o Bulo). Toca «La Casta».',wait:'sel',id:'casta',at:'hand'},
- {m:'El mapa te enseña qué haría ese meme en cada distrito: Habla × Viral y el odio que genera. ★ MEJOR marca el que más te conviene. Toca el Cabildo.',wait:'place',d:1,at:'map'},
- {m:'«La Casta» es de la familia Verbo, que encaja con el Cabildo: por eso suma tanto viral. Ahora toca «Dos Paneles: No / Sí» y juégalo en la Universidad.',wait:'place',id:'dospaneles',d:4,at:'hand'},
- {m:'El Cabildo y la Universidad son vecinos: eso monta una CADENA, +1 viral. Puedes jugar hasta 3 memes al mes, pero con estos dos basta. Pulsa LANZAR.',wait:'launch',at:'launch'},
- {m:'¡Cuota cumplida! Elige un premio: un meme nuevo para tu mazo o un asesor que cambia las reglas a tu favor.',wait:'reward',at:'reward'},
- {m:'Mes 2. A la derecha está el ODIO DE FACCIÓN: cada meme quema a la facción de su distrito. Si una llega a 12, te veta y pierdes. Juega libre, mira la ★ y lanza.',wait:'launch',at:'side'},
- {m:'Otro premio. Elige lo que quieras.',wait:'reward',at:'reward'},
- {m:'Mes 3. En el mapa han aparecido dos ???: son EVENTOS. Solo puedes atender uno; el otro se pierde. Toca uno.',wait:'event',at:'map'},
- {m:'Ojo con lo que respondes en los eventos: algunas decisiones tienen consecuencias que no se ven enseguida. Eso es todo. La partida de verdad dura 12 meses y te espera un jefe del Régimen en los meses 4, 8 y 12.',end:1,at:'center'}
-];
-function tutStep(){return G&&G.tut?TUT[G.ts]:null}
-function tutAllowSel(card){const t=tutStep();if(!t)return true;if(t.wait==='sel')return card.id===t.id;if(t.wait==='place'&&t.id)return card.id===t.id;if(t.next||t.end||t.wait==='launch'&&G.ts===5)return t.wait==='launch'?false:false;return true}
-function tutAllowPlace(card,d){const t=tutStep();if(!t)return true;if(t.wait==='place')return d===t.d&&(!t.id||card.id===t.id);if(t.next||t.end||t.wait==='sel')return false;if(G.ts===5)return false;return true}
-function tutHit(kind,arg){
-  const t=tutStep();if(!t)return;
-  if(t.wait===kind&&(kind!=='sel'||arg===t.id)){G.ts++;renderCoach()}
-}
-function renderCoach(){
-  const el=$('#coach');const t=tutStep();
-  if(!t||BUSY&&!t.end){el.hidden=true;return}
-  if(t.wait==='reward'&&G.phase!=='reward'||G.phase==='event'){el.hidden=true;return}
-  const port=$('#frame').classList.contains('port');
-  const pos={center:port?{left:'40px',top:'300px'}:{left:'540px',top:'260px'},top:port?{left:'20px',top:'140px'}:{left:'220px',top:'110px'},
-    hand:port?{left:'20px',top:'560px'}:{left:'20px',bottom:'260px'},map:port?{left:'20px',top:'560px'}:{right:'470px',top:'470px'},
-    launch:port?{right:'20px',bottom:'80px'}:{right:'240px',bottom:'130px'},side:port?{left:'20px',top:'560px'}:{right:'470px',top:'110px'},
-    reward:port?{left:'20px',top:'40px'}:{left:'560px',top:'40px'}}[t.at];
-  el.style.left=el.style.right=el.style.top=el.style.bottom='';Object.assign(el.style,pos);
-  el.innerHTML=`<span class="st">TUTORIAL · ${G.ts+1}/${TUT.length}</span><span>${t.m}</span><div class="cb">${t.next?'<button class="go" data-tn>Seguir ▸</button>':''}${t.end?'<button class="go" data-tend="run">Jugar una partida ▸</button><button data-tend="casa">Portada</button>':''}${t.end?'':'<button data-tend="casa">Salir del tutorial</button>'}</div>`;
-  el.hidden=false;
-}
-function startTutorial(){
-  newRun('TUTORIAL');G.tut=true;G.ts=0;
-  startRun(0);
-  // mano y mazo armados para enseñar
-  const ids=['casta','dospaneles','npc','rana-engreida','cuadrante','phonk','cunao','torero','fruta','midwit','troll','poster'];
-  G.deck=ids.map(id=>mk(POOL.find(r=>r[0]===id),G.uid++));G.hand=G.deck.slice(0,7);
-  G.evMonths=[3];G.adv=[];closeSplash();renderRun();renderCoach();
-}
-function endTutorial(go){S.tutDone=true;save();$('#coach').hidden=true;G=null;music.stop();if(go==='run')newRun();else{renderCasa();show('casa')}}
 function renderPeek(c){
   const p=$('#peek');if(!c||BUSY){p.hidden=true;return}
   p.hidden=false;p.innerHTML=`<span class="meme">${memeSVG(c)}</span><b>${esc(c.name)}</b><span class="mono" style="font-size:11px;color:${LC[c.lin]}">${LIN[c.lin].toUpperCase()} · ${modoIcon(c.modo)} ${MODO_ES[c.modo].toUpperCase()}</span><span class="hint">${esc(c.blurb)}</span>`;
@@ -1934,11 +1363,12 @@ function renderPeek(c){
 function selectCard(i){if(BUSY||G.phase!=='play')return;const c=G.hand[i];if(!c||G.placed.some(p=>p.card.uid===c.uid))return;if(!tutAllowSel(c)){renderCoach();return}G.sel=G.sel===i?-1:i;sfx.pick();if(G.sel>=0)tutHit('sel',c.id);renderRun()}
 function placeOn(d){
   if(BUSY||G.phase!=='play'||G.sel<0)return;
-  if(G.placed.length>=maxPlays())return;
+  if(G.open&&!G.open.includes(d)){if(G.lv)lvSay(`<b>${D[d].n}</b> todavía está cerrado.`,'hint');return}
+  if(G.placed.length>=maxPlays()){if(G.lv)lvSay(`Ya tienes ${maxPlays()} memes en el mapa: es el máximo del mes. Toca uno para devolverlo o pulsa LANZAR.`,'hint');return}
   if(!tutAllowPlace(G.hand[G.sel],d))return;
-  G.placed.push({card:G.hand[G.sel],d});G.sel=-1;sfx.place();tutHit('place');renderRun();
+  const pc={card:G.hand[G.sel],d};G.placed.push(pc);G.sel=-1;sfx.place();tutHit('place',pc);renderRun();
 }
-function unplace(k){if(BUSY)return;G.placed.splice(k,1);renderRun()}
+function unplace(k){if(BUSY)return;if(G.lv&&!tutAllowUnplace())return;G.placed.splice(k,1);renderRun()}
 function swapHand(){if(BUSY||G.swaps<=0||G.placed.length)return;G.swaps--;deal();sfx.pick();renderRun()}
 
 /* =========================================================
@@ -1951,12 +1381,13 @@ function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidt
 function banner(t,col){const m=$('#map');m.querySelectorAll('.banner').forEach(b=>b.remove());const d=document.createElement('div');d.className='banner';d.style.color=col;d.textContent=t;m.appendChild(d);setTimeout(()=>d.remove(),900)}
 async function launch(){
   if(BUSY||G.phase!=='play'||!G.placed.length||!$('#splash').hidden)return;
-  if(G.tut){const t=tutStep();if(t&&t.wait!=='launch'&&!t.end)return}
-  BUSY=true;G.sel=-1;renderRun();if(!G.tut)$('#coach').hidden=true;
-  const R=turnScore(G.placed);const q=quota(G.month);
+  if(G.lv&&!lvCanLaunch())return;
+  BUSY=true;G.sel=-1;renderRun();lvHide();
+  const R=turnScore(G.placed);const q=quota(G.month);const odio0=G.odio.slice();
   let h=0,v=0,step=0;setScore(0,0);$('#sc-t').textContent='…';$('#sc-t').style.color='var(--fg)';
   const pace=G.month<=1?560:400;
   for(const e of R.ev){
+    await flyCard(e);
     const [cx,cy]=centroid(e.d);
     h+=e.h;v+=e.v;setScore(h,v);sfx.step(step++);
     const txt=pick(REACT[e.pd]);
@@ -1983,7 +1414,7 @@ async function launch(){
   const lifeAdj=G.cand.flaw.id==='lento'?-1:0;
   R.ev.forEach(e=>G.board[e.d].push({lin:e.card.lin,R:e.card.R,life:Math.max(1,Math.ceil(e.card.N/2)+lifeAdj+(has('abuela')&&e.card.modo===1?1:0)),name:e.card.name}));
   G.total+=T;G.best=Math.max(G.best,T);G.hist.push({T,q});
-  R.ev.forEach(e=>{G.used[e.card.name]=(G.used[e.card.name]||0)+1;if(!G.tut){S.mp=S.mp||{};S.mp[e.card.id]=(S.mp[e.card.id]||0)+1;if(G.famRun)G.famRun[e.card.lin]+=e.h*e.v/40}});
+  R.ev.forEach(e=>{G.used[e.card.name]=(G.used[e.card.name]||0)+1;if(!G.tut&&!G.lv){S.mp=S.mp||{};S.mp[e.card.id]=(S.mp[e.card.id]||0)+1;if(G.famRun)G.famRun[e.card.lin]+=e.h*e.v/40}});
   G.qq=null;
   if(T>=q){R.ev.forEach(e=>{G.light[e.d]=Math.min(1,G.light[e.d]+.18+Math.min(.25,T/q*.05))})}
   G.light=G.light.map((l,i)=>touched.has(i)?l:Math.max(0,l-.04));
@@ -1995,15 +1426,17 @@ async function launch(){
   if(evoTxt){sfx.evo();banner(`⚡ EVOLUCIÓN: ${evoTxt}`,'var(--warn)');news(`<b>EVOLUCIÓN</b> · Nace «${esc(evoTxt)}». Ya está en tu mazo.`);await sleep(1300)}
   const vetoF=G.odio.findIndex(o=>o>=VETO);
   BUSY=false;
-  if(G.tut&&(vetoF>=0||T<q)){G.ts=TUT.length-1;G.phase='play';renderCoach();return}
+  if(G.lv){const f=lvOutcome(T,q,vetoF);if(f)return f()}
   if(vetoF>=0){sfx.lose();return endRun('veto',vetoF)}
-  if(isElection())return runElection(T,q);
+  if(isElection())return runElection(T,G.lv?lvElectionQ(T,q):q);
   if(T<q){sfx.lose();return endRun('cuota')}
   sfx.win();
   if(G.month===12)return endRun('win');
+  G.phase='between'; // entre el banner y el premio no se puede volver a lanzar
   banner(T>=q*2?'¡ARRASASTE!':'CUOTA CUMPLIDA','var(--ok)');
   await sleep(750);
   tutHit('launch');
+  if(G.lv&&lvAfterMonth(T,q,odio0))return;
   openReward();renderCoach();
 }
 
@@ -2036,14 +1469,14 @@ function takeOffer(i){
   sfx.buy();afterReward();
 }
 function afterReward(){$('#reward').hidden=true;tutHit('reward');nextMonth()}
-function nextMonth(){$('#reward').hidden=true;G.phase='play';G.month++;startMonth();renderRun()}
+function nextMonth(){$('#reward').hidden=true;if(G.lv&&G.month>=LV[G.lv].months){endRun('cuota');return}G.phase='play';G.month++;startMonth();renderRun();showPortada()}
 
 /* =========================================================
    FINAL
    ========================================================= */
 function endRun(kind,f){
   G.phase='end';G.endKind=kind;music.setTension(-1);
-  S.runs++;S.best=Math.max(S.best,G.total);
+  if(!G.lv){S.runs++;S.best=Math.max(S.best,G.total)}
   const maxO=Math.max(...G.odio);
   let verdict,sub,col;
   if(kind==='win'&&G.purpura){kind='purpura';G.endKind='purpura'}
@@ -2052,7 +1485,8 @@ function endRun(kind,f){
     S.wins++;S.beaten[G.boss.id]=1;
     if(maxO<=6){S.clean++;verdict='Victoria de fondo';col='var(--ok)';sub=`${G.cand.name} gana la elección${G.elec?` con ${pctTxt(G.elec.s)}`:''}. Eres el nombre más hablado de Corruptópolis y ninguna facción te odia lo suficiente para vetarte.`}
     else{verdict='Has ganado sucio';col='var(--warn)';sub=`${G.cand.name} le gana la elección a ${G.boss.n}${G.elec?` (${pctTxt(G.elec.s)} a ${pctTxt(100-G.elec.s)})`:''}, pero ${D[G.odio.indexOf(maxO)].n} no te lo va a perdonar.`}
-  }else if(kind==='veto'){verdict='Vetado';col='var(--odio)';sub=`La facción de ${D[f].n} llegó a ${G.odio[f]} de odio y vetó a ${G.cand.name}. ${G.boss.n} ni tuvo que salir al balcón.`}
+  }else if(kind==='lvok'){verdict='Aguantaste';col='var(--ok)';sub=`${G.cand.name} llegó al final del mes ${G.month} sin que ninguna facción le vetara.`}
+  else if(kind==='veto'){verdict='Vetado';col='var(--odio)';sub=`La facción de ${D[f].n} llegó a ${G.odio[f]} de odio y vetó a ${G.cand.name}. ${G.boss.n} ni tuvo que salir al balcón.`}
   else if(G.elec){verdict='Derrota en las urnas';col='var(--odio)';sub=`${G.cand.name} sacó ${pctTxt(G.elec.s)} contra ${pctTxt(100-G.elec.s)} de ${G.boss.n}. La ciudad habló, pero no lo suficiente: ${G.boss.t} sigue en el poder.`}
   else{verdict='Sin cuota';col='var(--odio)';sub=`En ${MONTHS[G.month-1]} la campaña no llegó a la cuota de habla. La ciudad cambió de tema y ${G.boss.t} sigue en el poder.`}
   if(G.purpura&&kind!=='purpura')sub+=' Además, pediste perdón: aunque hubieras ganado, no te lo iban a dejar pasar.';
@@ -2061,7 +1495,7 @@ function endRun(kind,f){
   const puntos=G.total+(win?3000:0)+(clean?2000:0)+meses*100;G.puntos=puntos;
   const xpGain=campaignXp(win||kind==='purpura',clean);
   if(G.daily){S.daily=S.daily||{};S.daily[G.daily]={verdict,total:G.total,grid:emojiGrid(),win}}
-  if(!G.tut){
+  if(!G.tut&&!G.lv){
     const topMemes=Object.entries(G.used).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
     const row={puntos,total:G.total,win,clean,verdict,meses,jefe:G.boss.t,cand:G.cand.name,partido:G.cand.party,memes:topMemes,asesores:G.adv.map(id=>(ADV.find(a=>a.id===id)||{}).n||id),seed:G.seed,daily:!!G.daily,dia:G.daily||dayNum(),purpura:!!G.purpura,ts:Date.now()};
     S.log=S.log||[];S.log.unshift(row);S.log=S.log.slice(0,60);
@@ -2080,15 +1514,15 @@ function endRun(kind,f){
     ['Odio máx.',maxO,'c-odio'],
     ['Asesores',G.adv.length,'c-warn'],
   ].map(([k,v,c])=>`<div><span class="eyebrow">${k}</span><b class="num ${c}">${v}</b></div>`).join('');
-  const nu=G.newUnl;const unlTxt=nu?[`+${nu.xp.toLocaleString('es-ES')} XP · nivel ${gLevel()}${nu.lv?' · ¡SUBISTE DE NIVEL!':''}`,...nu.m.map(id=>`🔓 Meme nuevo: ${esc(POOL.find(r=>r[0]===id)[1])}`),...nu.a.map(id=>`🔓 Reliquia nueva: ${esc(ADV.find(a=>a.id===id).n)}`)]:[];
+  const nu=G.newUnl;const unlTxt=nu?[`+${nu.xp.toLocaleString('es-ES')} XP · nivel ${dispLv(gLevel())}${nu.lv?' · ¡SUBISTE DE NIVEL!':''}`,...nu.m.map(id=>`🔓 Meme nuevo: ${esc(POOL.find(r=>r[0]===id)[1])}`),...nu.a.map(id=>`🔓 Reliquia nueva: ${esc(ADV.find(a=>a.id===id).n)}`)]:[];
   $('#e-extra').innerHTML=unlTxt.map(x=>`<div class="unlock">▸ ${x}</div>`).join('')+[G.evolved.length?`⚡ Evoluciones: ${G.evolved.map(esc).join(', ')}`:''].filter(Boolean).map(x=>`<div>▸ ${x}</div>`).join('');
   drawHist();
   netEndLine();
   const b=G.boss;
   $('#e-file').innerHTML=`<div class="eyebrow">Expediente del régimen</div><div class="mono c-sod" style="font-size:15px">«${esc(kind==='win'?'Esto no queda así. Tengo los servidores… tenía.':b.taunts[(S.runs)%b.taunts.length])}»</div><div class="row" style="flex-wrap:nowrap;gap:14px">${faceSVG(b.face,100)}<div><h3 style="font-size:22px">${b.n}</h3><div class="hint">${b.t}</div></div></div><p style="margin:0;font-size:14px">${esc(b.lore)}</p>${kind==='win'?`<p class="c-ok" style="margin:0;font-size:14px">${esc(b.beat)}</p>`:`<p class="hint" style="margin:0">Gánale las elecciones para cerrar su expediente.</p>`}`;
+  if(G.lv)lvEnd(kind);else lvEndRestore();
   show('end');
 }
-
 
 /* =========================================================
    ELECCIÓN — el mes 12 no muestra la cuota; el resultado se sabe en el escrutinio.
@@ -2118,7 +1552,7 @@ function electionData(T,q){
   if((fs>=50)!==win){const fix=(win?50.15:49.85)-fs;sh=sh.map(x=>x+fix);fs=win?50.15:49.85}
   // orden de llegada: a veces engaña (primero llegan los distritos del que pierde), a veces no
   let order=D.map((_,i)=>i);
-  if(rnd()<.6)order.sort((a,b)=>win?sh[a]-sh[b]:sh[b]-sh[a]);else order=shuffle(order);
+  if(G.lv===3||rnd()<.6)order.sort((a,b)=>win?sh[a]-sh[b]:sh[b]-sh[a]);else order=shuffle(order);
   const chunks=[];const parts=[.38,.34,.28];
   parts.forEach((p,k)=>order.forEach((d,j)=>{const e=k<2?(rnd()-.5)*6:0;chunks.push({d,v:Math.round(votes[d]*p),sh:sh[d]+e,k,j})}));
   // la última tanda compensa el ruido para que cada distrito cierre en su número real
@@ -2185,7 +1619,6 @@ async function runElection(T,q){
   }
   ELEC_DONE=E.win?'win':'cuota';
 }
-const ELEC_LINES=['Participación récord en los colegios','Falta por contar el voto por correo','Interventores denuncian papeletas con memes','El Régimen pide prudencia','La resistencia lo celebra antes de tiempo','Se cae la web de resultados, otra vez','Un interventor se durmió abrazado a la urna','Hay papeletas con pegatinas de ¡TORERO!','Colas de dos manzanas en la Marina','En la Universidad cuentan a mano y en voz alta','Llegan los votos del extranjero, tarde como siempre','El voto rural cambia la tendencia','Un interventor grita «la he liado parda» y se reinicia el recuento','En el foro ya hay hilo: «resultados en directo, pole»','Un presentador da las campanadas por error a las doce de la noche'];
 function closeElection(){if(!ELEC_DONE)return;const k=ELEC_DONE;ELEC_DONE=null;$('#elec').hidden=true;BUSY=false;endRun(k)}
 
 /* ---------- escenas del jefe ---------- */
@@ -2196,6 +1629,7 @@ function bossSplash(kind){
   let extra=kind==='intro'?esc(b.lore):esc(b.rule);
   if(kind!=='intro'&&b.id==='profeta')extra+=` Hoy prohíbe: ${LIN[G.banned]}.`;
   if(kind!=='intro'&&b.id==='desaforado'&&G.bardeo!=null)extra+=` Montó bronca en ${D[G.bardeo].n}.`;
+  if(G&&G.lv)extra=lvSplashExtra(kind,extra);
   sp.innerHTML=`${faceSVG(b.face,300)}<div><div class="what">${what}</div><div class="who">${b.n}</div><div class="eyebrow" style="margin-top:6px">${b.t}</div><div class="quote">«${esc(quote)}»</div><div class="rule">${extra}</div><div class="hint mono" style="margin-top:18px">Toca o pulsa Enter para seguir</div></div>`;
   sp.hidden=false;sfx.boss();
 }
@@ -2308,11 +1742,12 @@ function campaignXp(win,clean){
   return Math.max(played?8:0,Math.min(240,reach+skill+prize));
 }
 function lvlBoxHTML(){
+  if(!campDone())return `<div><span class="eyebrow">Nivel</span><b style="font-family:var(--f-display);font-size:26px;display:block">${(S.camp|0)+1}</b></div><div style="flex:1;min-width:0">${lvTrack(S.camp|0)}<div class="hint mono">Formación del MCC · la campaña libre empieza en el nivel 4</div></div>`;
   const lv=gLevel(),x=S.xp||0,a=lvlBase(lv),maxed=lv>=MAX_LVL,b=maxed?a:lvlBase(lv+1);
   const pct=maxed?100:Math.min(100,Math.max(0,(x-a)/(b-a)*100));
   const nextRelic=ADV.reduce((m,r)=>{const n=advReq(r.id);return n>lv&&n<m?n:m},99);
-  const hint=maxed?`${x.toLocaleString('es-ES')} XP · nivel máximo`:`${x.toLocaleString('es-ES')} / ${b.toLocaleString('es-ES')} XP${nextRelic<99?` · próxima reliquia en nivel ${nextRelic}`:''}`;
-  return `<div><span class="eyebrow">Nivel</span><b style="font-family:var(--f-display);font-size:26px;display:block">${lv}</b></div><div><div class="xp"><i style="width:${pct}%"></i></div><div class="hint mono">${hint}</div></div>
+  const hint=maxed?`${x.toLocaleString('es-ES')} XP · nivel máximo`:`${x.toLocaleString('es-ES')} / ${b.toLocaleString('es-ES')} XP${nextRelic<99?` · próxima reliquia en nivel ${dispLv(nextRelic)}`:''}`;
+  return `<div><span class="eyebrow">Nivel</span><b style="font-family:var(--f-display);font-size:26px;display:block">${dispLv(lv)}</b></div><div><div class="xp"><i style="width:${pct}%"></i></div><div class="hint mono">${hint}</div></div>
    <div class="famrow" style="flex:1;min-width:300px">${LIN.map((l,i)=>{const p=famPts(i),nx=famOrder(i).map(memeReq).find(t=>t>p);return `<div><span style="color:${LC[i]}">${l}</span> ${p}${nx?`/${nx}`:' ✓'}<div class="b"><i style="width:${nx?Math.min(100,p/nx*100):100}%;background:${LC[i]}"></i></div></div>`}).join('')}</div>`;
 }
 function colItems(){
@@ -2338,7 +1773,7 @@ function renderCol(){
   const slice=items.slice(COL.page*per,COL.page*per+per);let g='';
   if(COL.tab==='memes')g=slice.map(({row,evo})=>{const un=evo?!!S.evos[row[0]]:memeUnlocked(row[0]);const c=mk(row,-1);const lv=mastery(row[0]);
     return `<button class="citem ${un?'':'locked'} ${COL.sel===row[0]?'sel':''}" data-ci="${row[0]}" style="--lc:${LC[row[2]]}">${un&&lv?`<span class="lv">Nv ${lv}</span>`:''}<span class="lin">${LIN[row[2]]}${evo?' · ⚡':''}</span><span class="meme">${memeSVG(c)}</span><span class="nm">${un?esc(row[1]):'???'}</span><span class="hint mono" style="font-size:10px">${un?`${modoIcon(row[7])} ${MODO_ES[row[7]]}`:evo?'Evolución sin descubrir':`🔒 ${memeReq(row[0])} pts de ${LIN[row[2]]}`}</span></button>`}).join('');
-  if(COL.tab==='rel')g=slice.map(a=>{const un=advUnlocked(a.id);return `<button class="citem ${un?'':'locked'} ${COL.sel===a.id?'sel':''}" data-ci="${a.id}" style="--lc:var(--warn)"><span class="lin">Reliquia</span><span style="font-family:var(--f-display);font-size:30px;color:${un?'var(--warn)':'var(--line)'}">${un?a.ab:'??'}</span><span class="nm">${un?esc(a.n):'???'}</span><span class="hint" style="font-size:11px">${un?esc(a.d):`🔒 Nivel ${advReq(a.id)}`}</span></button>`}).join('');
+  if(COL.tab==='rel')g=slice.map(a=>{const un=advUnlocked(a.id);return `<button class="citem ${un?'':'locked'} ${COL.sel===a.id?'sel':''}" data-ci="${a.id}" style="--lc:var(--warn)"><span class="lin">Reliquia</span><span style="font-family:var(--f-display);font-size:30px;color:${un?'var(--warn)':'var(--line)'}">${un?a.ab:'??'}</span><span class="nm">${un?esc(a.n):'???'}</span><span class="hint" style="font-size:11px">${un?esc(a.d):`🔒 Nivel ${dispLv(advReq(a.id))}`}</span></button>`}).join('');
   if(COL.tab==='evo')g=slice.map(e=>{const un=!!S.evos[e.c[0]];const A=rowOf(e.a),B=rowOf(e.b);return `<button class="citem ${un?'':'locked'}" data-ci="${e.c[0]}" style="--lc:${LC[e.c[2]]}"><span class="lin">Evolución</span><span class="meme">${memeSVG(mk(e.c,-1))}</span><span class="nm">${un?esc(e.c[1]):'???'}</span><span class="hint" style="font-size:11px">${un?EVO.filter(x=>x.c[0]===e.c[0]).map(x=>`${esc(rowOf(x.a)[1])} + ${esc(rowOf(x.b)[1])}`).join(' · o '):`Un ${LIN[A[2]]} + un ${LIN[B[2]]}, el mismo mes`}</span></button>`}).join('');
   if(COL.tab==='tro')g=`<div style="grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;text-align:center"><div><div style="font-family:var(--f-display);font-size:40px;color:var(--line)">🔒 TROFEOS</div><div class="hint">Todavía no. El Régimen está fabricando las medallas.</div></div></div>`;
   $('#col-grid').innerHTML=g||'<div class="hint" style="grid-column:1/-1">Nada coincide con los filtros.</div>';
@@ -2348,7 +1783,7 @@ function renderCol(){
 function renderColDetail(){
   const el=$('#col-detail');const id=COL.sel;
   if(!id||COL.tab==='tro'){el.innerHTML=`<div class="eyebrow">Detalle</div><p class="hint" style="margin:0">Toca un elemento para ver toda su información.</p><div class="kv" style="margin-top:8px"><span>Memes</span><b>${POOL.filter(r=>memeUnlocked(r[0])).length} / ${POOL.length}</b><span>Reliquias</span><b>${ADV.filter(a=>advUnlocked(a.id)).length} / ${ADV.length}</b><span>Evoluciones</span><b>${Object.keys(S.evos).length} / ${new Set(EVO.map(e=>e.c[0])).size}</b><span>Partidas</span><b>${S.runs}</b></div><p class="hint" style="margin:6px 0 0">Los memes se desbloquean sumando puntos con su familia. Las reliquias, subiendo de nivel. Cada meme mejora su Resonancia cuanto más lo juegas (3, 8 y 15 veces).</p>`;return}
-  if(COL.tab==='rel'){const a=ADV.find(x=>x.id===id);const un=advUnlocked(id);el.innerHTML=`<div class="eyebrow">Reliquia</div><h3>${un?esc(a.n):'???'}</h3><p style="margin:0">${un?esc(a.d):'Bloqueada.'}</p><div class="kv"><span>Se desbloquea</span><b>${advReq(id)?`Nivel ${advReq(id)}`:'Desde el inicio'}</b><span>Elegida</span><b>${(S.log||[]).filter(r=>(r.asesores||[]).includes(a.n)).length} veces</b></div>`;return}
+  if(COL.tab==='rel'){const a=ADV.find(x=>x.id===id);const un=advUnlocked(id);el.innerHTML=`<div class="eyebrow">Reliquia</div><h3>${un?esc(a.n):'???'}</h3><p style="margin:0">${un?esc(a.d):'Bloqueada.'}</p><div class="kv"><span>Se desbloquea</span><b>${advReq(id)?`Nivel ${dispLv(advReq(id))}`:'Desde el inicio'}</b><span>Elegida</span><b>${(S.log||[]).filter(r=>(r.asesores||[]).includes(a.n)).length} veces</b></div>`;return}
   const row=rowOf(id);const evo=!POOL.find(r=>r[0]===id);const un=evo?!!S.evos[id]:memeUnlocked(id);const c=mk(row,-1);
   const evs=EVO.filter(e=>e.a===id||e.b===id||e.c[0]===id);
   el.innerHTML=`<span class="meme">${memeSVG(c)}</span><div class="eyebrow" style="color:${LC[row[2]]}">${LIN[row[2]]}${evo?' · Evolución':''}</div><h3>${un?esc(row[1]):'???'}</h3>${un?`<p class="hint" style="margin:0">${esc(row[8])}</p>
@@ -2418,7 +1853,7 @@ function casaTiles(){
 
 function renderCasa(){
   $('#casa-lvl').innerHTML=lvlBoxHTML();
-  buildCasaBg();casaTiles();$('#b-tut').className='mbtn'+(S.tutDone?'':' fresh');$('#b-tut').innerHTML=`<span><span class="ml">Tutorial</span><span class="ms">Una partida guiada de tres meses</span></span><span class="mk">${S.tutDone?'▸':'EMPIEZA AQUÍ ▸'}</span>`;
+  buildCasaBg();casaTiles();const bt=$('#b-tut');bt.hidden=!campDone();bt.className='mbtn';bt.innerHTML=`<span><span class="ml">Formación</span><span class="ms">Repite los niveles 1, 2 y 3</span></span><span class="mk">▸</span>`;$('#b-new').innerHTML=campDone()?'<span class="ml">Jugar</span><span class="mk">ENTER ▸</span>':`<span class="ml">Jugar</span><span class="mk">NIVEL ${(S.camp|0)+1} DE 3 ▸</span>`;
   const n=dayNum(),rec=S.daily&&S.daily[n];
   $('#daily').innerHTML=rec&&rec.verdict?`<button class="mbtn daily" id="b-daily-copy"><span><span class="ml">Reto del día #${n}</span><span class="ms">${esc(rec.verdict)} · ${rec.grid||''}</span><span class="ms" id="daily-board"></span></span><span class="mk">COPIAR ▸</span></button>`
     :rec&&rec.started?`<div class="mbtn daily off"><span><span class="ml">Reto del día #${n}</span><span class="ms">Abandonado. El reto se juega una sola vez; mañana hay otro.</span><span class="ms" id="daily-board"></span></span><span class="mk">✕</span></div>`
@@ -2443,8 +1878,8 @@ document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))hid
 /* =========================================================
    EVENTOS
    ========================================================= */
-$('#b-new').onclick=()=>{newRun();const f=$('#friend');if(f)f.hidden=true};
-$('#b-again').onclick=()=>newRun();
+$('#b-new').onclick=()=>{playMain();const f=$('#friend');if(f)f.hidden=true};
+$('#b-again').onclick=()=>{if(G&&G.lv)lvNext();else newRun()};
 $('#b-same').onclick=()=>{if(G&&G.daily){toast2('El reto del día se juega una sola vez.');return}newRun(G&&G.seed)};
 function toast2(m){$('#e-sub').textContent=m}
 $('#b-share').onclick=()=>openShare('post');
@@ -2459,7 +1894,9 @@ $('#b-home').onclick=()=>{music.stop();renderCasa();show('casa')};
 $('#b-quit').onclick=()=>{if(BUSY)return;G=null;music.stop();renderCasa();show('casa')};
 $('#b-cand-back').onclick=()=>{renderCasa();show('casa')};
 $('#b-help').onclick=()=>show('help');
-$('#b-tut').onclick=startTutorial;
+$('#b-tut').onclick=openLvPick;
+$('#lvpick').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){$('#lvpick').hidden=true;startLevel(+b.dataset.lv);return}if(e.target.id==='lvpick'||e.target.closest('[data-lvclose]'))$('#lvpick').hidden=true});
+$('#portada').addEventListener('click',hidePortada);
 $('#b-col').onclick=()=>{COL.sel=null;show('col');renderCol()};
 $('#b-col-back').onclick=()=>{renderCasa();show('casa')};
 $('#s-col').addEventListener('click',e=>{const t=e.target.closest('[data-ct]');if(t){if(t.dataset.ct!==COL.tab){COL.tab=t.dataset.ct;COL.page=0;COL.sel=null;COL.q='';COL.est='all'}renderCol();return}
@@ -2498,14 +1935,16 @@ $('#offers').addEventListener('click',e=>{const o=e.target.closest('[data-o]');i
 $('#b-skip').onclick=()=>{if(G.phase!=='reward')return;news('<b>MCC</b> · Mes sin refuerzos.');afterReward()};
 $('#event').addEventListener('click',e=>{const o=e.target.closest('[data-ev]');if(o)answerEvent(o.dataset.ev==='1')});
 $('#modes').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(!m)return;if(m.classList.contains('lock')){registerInterest(m.dataset.mode);$('#mode-msg').textContent=m.dataset.mode==='USA'?'Expediente clasificado. Apuntamos que quieres jugarlo.':m.dataset.mode==='ARG'?'Todavía no. Apuntamos que te interesa.':'Todavía no. Apuntamos que te interesa.';sfx.pick()}});
-$('#coach').addEventListener('click',e=>{if(e.target.closest('[data-tn]')){G.ts++;renderCoach();return}const en=e.target.closest('[data-tend]');if(en)endTutorial(en.dataset.tend)});
+$('#coach').addEventListener('click',lvCoachClick);
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT')return;
   if(!$('#splash').hidden){if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();closeSplash()}return}
   if(!$('#share').hidden){if(e.key==='Escape')$('#share').hidden=true;return}
   if(!$('#elec').hidden){if((e.key==='Enter'||e.key===' ')&&!$('#el-verdict').hidden){e.preventDefault();closeElection()}return}
-  if(curScreen==='end'&&e.key==='Enter'){newRun();return}
-  if(curScreen==='casa'&&e.key==='Enter'&&!e.target.closest('button')){newRun();return}
+  if(!$('#lvpick').hidden){if(e.key==='Escape')$('#lvpick').hidden=true;return}
+  if(!$('#portada').hidden){hidePortada()}
+  if(curScreen==='end'&&e.key==='Enter'){if(G&&G.lv)lvNext();else newRun();return}
+  if(curScreen==='casa'&&e.key==='Enter'&&!e.target.closest('button')){playMain();return}
   if(curScreen==='cand'&&['1','2','3'].includes(e.key)){startRun(+e.key-1);return}
   if(curScreen!=='run'||!G)return;
   if(G.phase==='reward'){if(['1','2','3'].includes(e.key))takeOffer(+e.key-1);return}
@@ -2520,7 +1959,7 @@ document.addEventListener('keydown',e=>{
    ARRANQUE
    ========================================================= */
 if(window.claude?.hot?.snapshot)try{window.claude.hot.snapshot(()=>({G,screen:curScreen}))}catch(e){}
-window.GAME={getS:()=>S,setS:v=>{S=Object.assign(blank(),v);try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}},refresh:()=>{if(curScreen==='casa')renderCasa()},dayNum:()=>dayNum(),screen:()=>curScreen,busy:()=>BUSY};
+window.GAME={getS:()=>S,setS:v=>{S=normCamp(Object.assign(blank(),v));try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}},refresh:()=>{if(curScreen==='casa')renderCasa()},dayNum:()=>dayNum(),screen:()=>curScreen,busy:()=>BUSY};
 function friendSeed(){
   try{const p=new URLSearchParams(location.search);const sd=(p.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!sd)return;
     $('#v-seed').value=sd;const f=$('#friend');f.innerHTML=`Te han retado a la partida <b>${esc(sd)}</b>: mismos candidatos, mismo jefe, misma ciudad. Pulsa JUGAR.`;f.hidden=false;

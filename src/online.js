@@ -81,6 +81,7 @@
     const d = Object.assign({}, b.daily || {}); Object.entries(a.daily || {}).forEach(([k, v]) => { if (!d[k] || (v && v.verdict) || !d[k].verdict) d[k] = Object.assign({}, d[k], v); }); o.daily = d;
     const seenTs = new Set(); o.log = [].concat(a.log || [], b.log || []).filter(r => r && !seenTs.has(r.ts) && seenTs.add(r.ts)).sort((x, y) => num(y.ts) - num(x.ts)).slice(0, 60);
     o.tutDone = !!(a.tutDone || b.tutDone);
+    o.camp = Math.max(num(a.camp), num(b.camp));
     return o;
   }
   async function pushProgress(data) {

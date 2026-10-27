@@ -8,7 +8,12 @@ Es una web estática (HTML + JS sin framework) con cuentas opcionales en Supabas
 
 ```
 src/
-  index.html        el juego entero
+  index.html        el motor del juego (reglas, pantallas, mapa)
+  formacion.js      niveles 1–3 guiados (la Formación del MCC) y la guía de Charo
+  packs/            contenido por país + idioma
+    index.js        detecta país e idioma y elige paquete (hoy solo hay es-ES)
+    es-ES/datos.js  ciudad, distritos, memes, jefes, eventos, titulares…
+    es-ES/arte.js   dibujos de los memes
   online.js         cuentas, ranking y guardado en la nube (Supabase)
   privacidad.html   política de privacidad
   favicon.svg, og.png
@@ -55,6 +60,18 @@ cp .env.example .env    # rellena las variables
 set -a; . ./.env; set +a
 npm run dev             # http://localhost:3000
 ```
+
+## Niveles de formación
+
+Antes de la campaña libre (nivel 4) hay tres partidas guiadas. Su avance va en `S.camp` (0–3), aparte de la XP; no cuentan partidas, XP ni historial y no van al ranking. Quien ya había jugado entra directo al nivel 4 y puede repetirlas desde «Formación».
+
+| Nivel | Partida | Cómo termina |
+|---|---|---|
+| 1 | 3 meses, Cabildo y Universidad, mano fija de 5 memes (hasta 3 por mes), cuotas 300 / 1.200 / 4.000 | Veto por odio. Comprobado con todas las partidas posibles: en el mes 3 ninguna jugada que llegue a la cuota se salva del veto |
+| 2 | 4 meses, empieza con 3 distritos y abre uno por mes, mazo de 12 memes y premios | En el mes 4 el jefe fija la cuota por encima de la mejor jugada posible de tu mano |
+| 3 | Campaña completa hasta las elecciones | El Régimen gana el recuento: la cuota secreta de las urnas queda por encima de lo que hagas |
+
+Si cambias memes, cuotas o reglas, vuelve a comprobar el nivel 1: pega `scripts/comprobar-nivel1.js` en la consola del navegador con el juego abierto; tiene que dar `bad: []` y `noReach: []`.
 
 ## Notas
 
