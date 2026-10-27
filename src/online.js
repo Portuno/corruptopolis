@@ -4,12 +4,15 @@
  * y reto del día una sola vez por cuenta (lo impone la base de datos).
  * Auth: usuario y contraseña, o el correo si se dejó al registrarse.
  * El correo es opcional y no hay que confirmarlo.
+ * Sin cuenta: al terminar una partida se abre una sesión anónima de Supabase y la partida entra
+ * en el ranking como «Anónimo». Si luego se registra o entra, esas partidas pasan a su cuenta.
  */
 (function () {
   'use strict';
   const CFG = window.CORRUPTO_CONFIG || {};
   const configured = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase && window.supabase.createClient);
   const PENDING = 'corruptopolis.pending.v1';
+  const ANON = 'corruptopolis.anon.v1'; // partidas subidas como anónimo (para llevarlas a la cuenta real)
   const ALIAS_RE = /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ_.-]{3,20}$/;
 
   let sb = null, user = null, profile = null, saveTimer = null, ui = { step: 'login', msg: '', msgKind: '', busy: false, confirmDelete: false };
@@ -22,6 +25,8 @@
     } catch (e) { console.warn('[NET] Supabase no se pudo iniciar', e); sb = null; }
   }
   const on = () => !!sb;
+  const isAnon = () => !!(user && user.is_anonymous);
+  const real = () => !!(user && !user.is_anonymous);
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const whenGame = fn => { if (window.GAME) fn(); else setTimeout(() => whenGame(fn), 60); };
@@ -29,6 +34,9 @@
   /* ---------- partidas pendientes (jugadas sin cuenta o sin conexión) ---------- */
   const readPending = () => { try { return JSON.parse(localStorage.getItem(PENDING)) || []; } catch (e) { return []; } };
   const writePending = a => { try { localStorage.setItem(PENDING, JSON.stringify(a.slice(-20))); } catch (e) {} };
+  const readAnon = () => { try { return JSON.parse(localStorage.getItem(ANON)) || []; } catch (e) { return []; } };
+  const writeAnon = a => { try { localStorage.setItem(ANON, JSON.stringify(a.slice(-20))); } catch (e) {} };
+  const sameRun = (a, b) => a && b && a.ts === b.ts && a.seed === b.seed;
   const cut = (v, n) => String(v == null ? '' : v).slice(0, n);
   function toRow(r) {
     return {
@@ -46,24 +54,55 @@
   }
   async function insertRun(r) {
     const { error } = await sb.from('runs').insert(toRow(r));
-    if (!error) return 'ok';
+    if (!error) { if (isAnon()) writeAnon(readAnon().concat([r])); return 'ok'; }
     if (error.code === '23505') return 'dup';
     console.warn('[NET] runs', error);
     return 'error';
   }
+  // Sesión anónima de Supabase (hay que activar «Allow anonymous sign-ins»). Si no está activada, la partida queda pendiente.
+  let anonP = null;
+  function ensureAnon() {
+    if (user) return Promise.resolve(true);
+    if (!anonP) anonP = sb.auth.signInAnonymously().then(({ data, error }) => {
+      if (error || !data || !data.user) { console.warn('[NET] anónimo', error); return false; }
+      user = data.user; return true;
+    }).catch(() => false).finally(() => { anonP = null; });
+    return anonP;
+  }
   async function submitRun(r) {
     if (!on()) return 'off';
-    if (!user) { const p = readPending(); p.push(r); writePending(p); return 'pending'; }
+    if (!user) {
+      const p = readPending(); p.push(r); writePending(p);
+      if (!(await ensureAnon())) return 'pending';
+      await flushPending();
+      return readPending().some(x => sameRun(x, r)) ? 'pending' : 'anon';
+    }
     let st = 'error';
     try { st = await insertRun(r); } catch (e) { st = 'error'; }
     if (st === 'error') { const p = readPending(); p.push(r); writePending(p); }
-    return st;
+    return st === 'ok' && isAnon() ? 'anon' : st;
   }
-  async function flushPending() {
-    const p = readPending(); if (!p.length || !user) return 0;
-    const keep = []; let n = 0;
-    for (const r of p) { let st = 'error'; try { st = await insertRun(r); } catch (e) {} if (st === 'error') keep.push(r); else if (st === 'ok') n++; }
-    writePending(keep); return n;
+  let flushing = null;
+  function flushPending() {
+    if (flushing) return flushing;
+    flushing = (async () => {
+      const p = readPending(); if (!p.length || !user) return 0;
+      const keep = []; let n = 0;
+      for (const r of p) { let st = 'error'; try { st = await insertRun(r); } catch (e) {} if (st === 'error') keep.push(r); else if (st === 'ok') n++; }
+      writePending(keep.concat(readPending().filter(x => !p.some(y => sameRun(x, y))))); return n;
+    })().finally(() => { flushing = null; });
+    return flushing;
+  }
+  // Antes de entrar o registrarse con una cuenta real: las partidas anónimas vuelven a pendientes
+  // (para subirlas a la cuenta) y la cuenta anónima se borra, así no salen repetidas en el ranking.
+  async function dropAnon() {
+    if (!isAnon()) return;
+    const a = readAnon();
+    writePending(readPending().concat(a.filter(x => !readPending().some(y => sameRun(x, y)))));
+    writeAnon([]);
+    try { await sb.rpc('delete_my_account'); } catch (e) {}
+    try { await sb.auth.signOut(); } catch (e) {}
+    user = null;
   }
 
   /* ---------- progreso en la nube ---------- */
@@ -87,12 +126,12 @@
     return o;
   }
   async function pushProgress(data) {
-    if (!user) return;
+    if (!real()) return;
     const { error } = await sb.from('progress').upsert({ user_id: user.id, data, updated_at: new Date().toISOString() });
     if (error) console.warn('[NET] progress', error);
   }
   function queueSave(S) {
-    if (!on() || !user) return;
+    if (!on() || !real()) return;
     clearTimeout(saveTimer);
     const snap = JSON.parse(JSON.stringify(S || {}));
     saveTimer = setTimeout(() => { pushProgress(snap).catch(() => {}); }, 1500);
@@ -145,6 +184,7 @@
 
   /* ---------- sesión ---------- */
   async function afterLogin() {
+    if (isAnon()) { paint(); return; } // el anónimo no tiene perfil ni progreso en la nube: sale como «Anónimo»
     try {
       await ensureProfile();
       await new Promise(r => whenGame(r));
@@ -178,10 +218,10 @@
     box.hidden = !show;
     if (!show) return;
     const alias = displayName();
-    box.classList.toggle('in', !!user);
-    out.hidden = !!user;
-    inn.hidden = !user;
-    if (!user) return;
+    box.classList.toggle('in', real());
+    out.hidden = real();
+    inn.hidden = !real();
+    if (!real()) return;
     const name = $('#home-name'), sub = $('#home-sub');
     const mail = contactEmail();
     if (name) name.textContent = alias || 'Mi cuenta';
@@ -197,7 +237,7 @@
     const msg = ui.msg ? `<div class="msg ${ui.msgKind}">${esc(ui.msg)}</div>` : '<div class="msg"></div>';
     const fine = `<p class="fine">Al crear una cuenta aceptas la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>. Guardamos tu usuario, la contraseña cifrada y, si lo escribes, tu correo.</p>`;
     if (!on()) return `<h2>Ranking no disponible</h2><p>El juego funciona igual, pero ahora mismo no se puede entrar con cuenta.</p>`;
-    if (user) {
+    if (real()) {
       const alias = displayName();
       const mail = contactEmail();
       if (ui.confirmDelete) return `<h2>¿Borrar tu cuenta?</h2>
@@ -238,7 +278,7 @@
     chip();
     const ov = $('#acct'), box = $('#acct-box'); if (!ov || ov.hidden || !box) return;
     const focusId = document.activeElement && document.activeElement.id;
-    const sig = (user ? user.id + ':' + ((profile && profile.alias) || '') : 'out') + ':' + ui.step + ':' + ui.confirmDelete;
+    const sig = (real() ? user.id + ':' + ((profile && profile.alias) || '') : 'out') + ':' + ui.step + ':' + ui.confirmDelete;
     const keep = {}; if (sig === paint._sig) ['net-ident', 'net-user', 'net-pass', 'net-email'].forEach(id => { const el = $('#' + id); if (el) keep[id] = { v: el.value, s: el.selectionStart, e: el.selectionEnd }; });
     paint._sig = sig;
     box.innerHTML = '<button class="x" data-net="close" aria-label="Cerrar">✕</button>' + view();
@@ -249,7 +289,7 @@
   function openAccount(step) {
     const ov = $('#acct'); if (!ov) return;
     ui.confirmDelete = false;
-    if (!user) {
+    if (!real()) {
       ui.msg = '';
       ui.step = step === 'register' ? 'register' : 'login';
     }
@@ -286,6 +326,7 @@
       const password = field('net-pass');
       if (!ident || !password) return say('Escribe tu usuario o tu correo, y la contraseña.');
       busy(true);
+      await dropAnon();
       const { data: email, error: rerr } = await sb.rpc('resolve_login', { ident });
       if (rerr || !email) { ui.busy = false; return say(errText(rerr, 'No se pudo entrar.')); }
       const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -308,6 +349,7 @@
       if (avail === 'username') { ui.busy = false; return say('Ese usuario ya existe.'); }
       if (avail === 'email') { ui.busy = false; return say('Ese correo ya está en una cuenta.'); }
       if (avail !== 'ok') { ui.busy = false; return say(avail === 'bad_email' ? 'Ese correo no parece válido. Si no quieres poner correo, déjalo vacío.' : 'El usuario: de 3 a 20 caracteres, letras, números, punto, guion o guion bajo. Sin espacios.'); }
+      await dropAnon();
       const emailAuth = authMail();
       const { data, error } = await sb.auth.signUp({
         email: emailAuth,
@@ -348,7 +390,7 @@
     if (e.key === 'Escape') { e.preventDefault(); closeAccount(); return; }
     if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
       e.preventDefault();
-      if (!user) act(ui.step === 'register' ? 'register' : 'login');
+      if (!real()) act(ui.step === 'register' ? 'register' : 'login');
     }
   }, true);
 
@@ -373,7 +415,8 @@
   window.NET = {
     configured: on(),
     userId: () => (user ? user.id : null),
-    alias: () => (profile && profile.alias) || '',
+    alias: () => (real() && profile && profile.alias) || '',
+    anonimo: isAnon,
     submitRun, queueSave, ranking, dailyStats, interest, openAccount,
     _mergeS: mergeS
   };

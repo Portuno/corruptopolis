@@ -269,10 +269,10 @@ function lvEndRestore() {
   ['#b-share', '#b-same', '#b-rank2'].forEach(s => { const b = $(s); if (b) b.hidden = false; });
 }
 function lvNext() { const n = G && G.lv; if (n && n < 3) startLevel(n + 1); else newRun(); }
-// JUGAR de la portada: la formación primero; con semilla de un amigo, tras el nivel 1, partida normal
+// JUGAR de la portada: mientras sea nivel 1, 2 o 3, la formación es obligatoria (también con semilla de un amigo:
+// la semilla se queda guardada y se juega al llegar al nivel 4)
 function playMain() {
-  const seed = ($('#v-seed') && $('#v-seed').value.trim()) || '';
-  if (!campDone() && !(seed && (S.camp | 0) >= 1)) return startLevel((S.camp | 0) + 1);
+  if (!campDone()) return startLevel((S.camp | 0) + 1);
   newRun();
 }
 function openLvPick() {

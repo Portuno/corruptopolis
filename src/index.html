@@ -657,7 +657,6 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
       <div class="friend" id="friend" hidden></div>
       <button class="mbtn play" id="b-new"><span class="ml">Jugar</span><span class="mk">ENTER ▸</span></button>
       <div id="daily"></div>
-      <button class="mbtn" id="b-tut"></button>
       <div class="mrow"><input class="seedin" id="v-seed" placeholder="Semilla de un amigo (opcional)" maxlength="12" aria-label="Semilla para jugar la misma partida que un amigo"><button class="mbtn sm" id="b-fs">⛶ Pantalla completa</button></div>
     </nav>
     <div class="casa-foot">SÁTIRA Y FICCIÓN · NINGÚN PERSONAJE ES REAL · <a href="/privacidad">PRIVACIDAD</a></div>
@@ -812,7 +811,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 
 <!-- CÓMO SE JUEGA -->
 <section id="s-help" class="screen" hidden>
-  <div class="row" style="justify-content:space-between"><div><div class="eyebrow">Manual del MCC</div><h2 style="font-size:30px">Cómo se juega</h2></div><button class="btn" id="b-help-back">Volver</button></div>
+  <div class="row" style="justify-content:space-between"><div><div class="eyebrow">Manual del MCC</div><h2 style="font-size:30px">Cómo se juega</h2></div><span class="row" style="gap:8px"><button class="btn" id="b-tut" hidden title="Repite los niveles 1, 2 y 3">Repetir la formación</button><button class="btn" id="b-help-back">Volver</button></span></div>
   <div class="panel"><div class="rules">
     <div><b>La partida.</b> Doce meses, de octubre de 2031 a las elecciones generales. Siete minutos si no dudas. Cada mes tienes una cuota de habla: si no llegas, se acabó. En el mes de las elecciones la cuota es secreta: solo ves encuestas, y el resultado se sabe en el escrutinio.</div>
     <div><b>Jugar un meme.</b> Toca una carta y después un distrito. Hasta 3 cartas al mes. Cuando lo tengas, Lanzar. Puedes cambiar la mano una vez al mes.</div>
@@ -1056,6 +1055,7 @@ function netEndLine(){
   const line=document.createElement('div');line.className='netline';line.innerHTML='<span class="hint">Guardando en el ranking…</span>';box.prepend(line);
   NET.submitRun(row).then(st=>{
     if(st==='ok')line.innerHTML=`<span class="c-ok">✓ Partida guardada en el ranking como <b>${esc(NET.alias()||'tú')}</b></span>`;
+    else if(st==='anon')line.innerHTML='<span class="c-ok">✓ En el ranking como <b>Anónimo</b></span><button class="btn" data-acct data-auth="register">Ponle tu nombre ▸</button><span class="hint">Crea tu cuenta y tus partidas pasan a ella.</span>';
     else if(st==='dup')line.innerHTML='<span class="c-warn">El reto de hoy ya estaba registrado en tu cuenta.</span>';
     else if(st==='pending')line.innerHTML='<button class="btn primary" data-acct>Guarda esta partida en el ranking ▸</button><span class="hint">Crea tu cuenta en un minuto. La partida te espera.</span>';
     else line.innerHTML='<span class="c-odio">No se pudo guardar en el ranking ahora. Se reintentará al volver.</span>';
@@ -1853,7 +1853,7 @@ async function openRanking(tab){
     }catch(e){rows=(S.log||[]).slice().sort((a,b)=>b.puntos-a.puntos);note='No se pudo leer el ranking compartido. Te muestro tus partidas.'}
   }
   const me=window.NET&&NET.userId?NET.userId():null;
-  $('#rk-note').textContent=note+(rows.length?'':' Todavía no hay partidas aquí.')+(NET_ON()&&!NET.userId()&&RK_TAB!=='me'?' Entra con tu cuenta para aparecer.':'');
+  $('#rk-note').textContent=note+(rows.length?'':' Todavía no hay partidas aquí.')+(NET_ON()&&NET.anonimo&&NET.anonimo()&&RK_TAB!=='me'?' Sales como «Anónimo»: crea tu cuenta para poner tu nombre.':'')+(NET_ON()&&!NET.userId()&&RK_TAB!=='me'?' Entra con tu cuenta para aparecer.':'');
   $('#rk-table').innerHTML=`<tr><th>#</th><th>Jugador</th><th>Candidato</th><th>Resultado</th><th>Puntos</th><th class="hide-p">Habla</th><th class="hide-p">Jefe</th><th class="hide-p">Memes más usados</th></tr>`+
     rows.slice(0,14).map((r,i)=>{const nm=r.alias||(r.user_id?'Anónimo':'Tú');const col=r.win?(r.clean?'c-ok':'c-warn'):r.purpura?'':'c-odio';
       return `<tr class="${me&&r.user_id===me?'me':''}"><td class="num">${i+1}</td><td>${esc(nm)}</td><td>${esc(r.cand||'')}</td><td class="${col}" style="${r.purpura?'color:#c98bff':''}">${esc(r.verdict||'')}</td><td class="num c-sod">${Number(r.puntos||0).toLocaleString('es-ES')}</td><td class="num hide-p">${Number(r.total||0).toLocaleString('es-ES')}</td><td class="hide-p">${esc(r.jefe||'')}</td><td class="wrap hide-p">${esc((r.memes||[]).join(', '))}</td></tr>`}).join('');
@@ -1894,7 +1894,7 @@ function casaTiles(){
 
 function renderCasa(){
   $('#casa-lvl').innerHTML=lvlBoxHTML();
-  buildCasaBg();casaTiles();const bt=$('#b-tut');bt.hidden=!campDone();bt.className='mbtn';bt.innerHTML=`<span><span class="ml">Formación</span><span class="ms">Repite los niveles 1, 2 y 3</span></span><span class="mk">▸</span>`;$('#b-new').innerHTML=campDone()?'<span class="ml">Jugar</span><span class="mk">ENTER ▸</span>':`<span class="ml">Jugar</span><span class="mk">NIVEL ${(S.camp|0)+1} DE 3 ▸</span>`;
+  buildCasaBg();casaTiles();const bt=$('#b-tut');if(bt)bt.hidden=!campDone();$('#b-new').innerHTML=campDone()?'<span class="ml">Jugar</span><span class="mk">ENTER ▸</span>':`<span class="ml">Jugar</span><span class="mk">NIVEL ${(S.camp|0)+1} DE 3 ▸</span>`;
   const n=dayNum(),rec=S.daily&&S.daily[n];
   $('#daily').innerHTML=rec&&rec.verdict?`<button class="mbtn daily" id="b-daily-copy"><span><span class="ml">Reto del día #${n}</span><span class="ms">${esc(rec.verdict)} · ${rec.grid||''}</span><span class="ms" id="daily-board"></span></span><span class="mk">COPIAR ▸</span></button>`
     :rec&&rec.started?`<div class="mbtn daily off"><span><span class="ml">Reto del día #${n}</span><span class="ms">Abandonado. El reto se juega una sola vez; mañana hay otro.</span><span class="ms" id="daily-board"></span></span><span class="mk">✕</span></div>`
@@ -1937,7 +1937,7 @@ $('#b-home').onclick=()=>{music.stop();renderCasa();show('casa')};
 $('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;G=null;music.stop();renderCasa();show('casa')};
 $('#b-cand-back').onclick=()=>{renderCasa();show('casa')};
 $('#b-help').onclick=()=>show('help');
-$('#b-tut').onclick=openLvPick;
+$('#b-tut').onclick=()=>{show('casa');openLvPick()};
 $('#lvpick').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){$('#lvpick').hidden=true;startLevel(+b.dataset.lv);return}if(e.target.id==='lvpick'||e.target.closest('[data-lvclose]'))$('#lvpick').hidden=true});
 $('#portada').addEventListener('click',hidePortada);
 $('#b-col').onclick=()=>{COL.sel=null;show('col');renderCol()};
@@ -2005,7 +2005,7 @@ if(window.claude?.hot?.snapshot)try{window.claude.hot.snapshot(()=>({G,screen:cu
 window.GAME={getS:()=>S,setS:v=>{S=normCamp(Object.assign(blank(),v));try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}},refresh:()=>{if(curScreen==='casa')renderCasa()},dayNum:()=>dayNum(),screen:()=>curScreen,busy:()=>BUSY};
 function friendSeed(){
   try{const p=new URLSearchParams(location.search);const sd=(p.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!sd)return;
-    $('#v-seed').value=sd;const f=$('#friend');f.innerHTML=`Te han retado a la partida <b>${esc(sd)}</b>: mismos candidatos, mismo jefe, misma ciudad. Pulsa JUGAR.`;f.hidden=false;
+    $('#v-seed').value=sd;const f=$('#friend');f.innerHTML=`Te han retado a la partida <b>${esc(sd)}</b>: mismos candidatos, mismo jefe, misma ciudad. ${typeof campDone==='function'&&!campDone()?'Antes, la formación: tres partidas guiadas. Después, pulsa JUGAR con esta semilla.':'Pulsa JUGAR.'}`;f.hidden=false;
     history.replaceState(null,'',location.pathname)}catch(e){}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-acct]');if(b&&window.NET){e.preventDefault();NET.openAccount(b.dataset.auth)}});
