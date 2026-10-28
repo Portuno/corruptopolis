@@ -44,7 +44,7 @@ function interno(handler, req, path, q) {
   return new Promise((resolve, reject) => {
     const qs = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => [k, String(v)]));
     const fake = { url: path + '?' + qs, headers: req.headers, socket: req.socket, method: 'GET' };
-    let status = 200; const out = { statusCode: 200, headersSent: false, setHeader() {}, end(b) { resolve({ status: this.statusCode || status, body: String(b || '') }); } };
+    const out = { statusCode: 200, estado: 0, headersSent: false, setHeader(k, v) { if (k === 'X-Corruptopolis-Estado') this.estado = +v; }, end(b) { resolve({ status: this.estado || this.statusCode || 200, body: String(b || '') }); } };
     Promise.resolve(handler(fake, out)).catch(reject);
   });
 }

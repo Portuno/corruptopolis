@@ -20,7 +20,11 @@ export function baseUrl(req) {
 }
 const ipOf = req => String(req.headers['x-real-ip'] || req.socket?.remoteAddress || '?').split(',')[0].trim();
 export function responder(res, status, { md, json }, formato) {
-  res.statusCode = status;
+  // Muchas herramientas de los agentes (fetch de los asistentes) descartan el texto de una respuesta 4xx.
+  // Por eso todo sale con 200 y el estado real va en la cabecera X-Corruptopolis-Estado y en el JSON.
+  res.statusCode = 200;
+  res.setHeader('X-Corruptopolis-Estado', String(status));
+  if (json && typeof json === 'object' && status !== 200) json = { estadoHttp: status, ...json };
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -585,8 +589,8 @@ export function envolver(fn) {
     try { await fn(req, res); }
     catch (e) {
       console.error('agente', e && e.message);
-      if (!res.headersSent) { res.statusCode = 500; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); }
-      res.end('Error del servidor. Reintenta en un momento: los enlaces con paso=N no repiten nada.');
+      if (!res.headersSent) { res.statusCode = 200; res.setHeader('X-Corruptopolis-Estado', '500'); res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); }
+      res.end(`Error del servidor (${e && e.status ? 'base de datos ' + e.status : 'interno'}). Reintenta en un momento: los enlaces con paso=N no repiten nada.`);
     }
   };
 }
