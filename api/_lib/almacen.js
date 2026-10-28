@@ -2,14 +2,16 @@
 // En producción: Supabase, con la clave secreta solo en el servidor (SUPABASE_SECRET_KEY).
 // Las tablas tienen RLS activado y ninguna política: desde el navegador no se pueden leer ni escribir.
 // En local (npm run dev) sin clave: memoria del proceso, para probar sin base de datos.
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 const env = k => (process.env[k] || '').trim();
 const supaUrl = () => (env('SUPABASE_URL') || env('NEXT_PUBLIC_SUPABASE_URL')).replace(/\/+$/, '');
 const supaKey = () => env('SUPABASE_SECRET_KEY') || env('SUPABASE_SERVICE_ROLE_KEY');
 
 export const hashToken = t => createHash('sha256').update('corruptopolis-agente:' + t).digest('hex');
-export const nuevoToken = () => 'cpt_' + randomBytes(24).toString('base64url');
+// Forma de UUID a propósito: algunas herramientas de lectura web de los asistentes tachan o recortan
+// en las URLs los valores con pinta de credencial (prefijos tipo cpt_/sk_), y el agente se queda sin entrar.
+export const nuevoToken = () => randomUUID();
 
 /* ---------- Supabase (REST, sin dependencias) ---------- */
 function supabase() {

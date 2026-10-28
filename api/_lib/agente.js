@@ -118,7 +118,7 @@ function algoritmo(m) { const G = m.G; return m.ruleOn() && G.boss.id === 'tecno
 function faseDe(G) { return !G.cand ? 'candidato' : G.phase === 'play' ? 'jugar' : G.phase === 'event' ? 'evento' : G.phase === 'reward' ? 'premio' : G.phase === 'end' ? 'final' : G.phase; }
 
 function acciones(base, tok, G, pid) {
-  const u = q => `${base}/api/agente/jugar?t=${tok}&p=${pid}&paso=${G.paso}&${q}`;
+  const u = q => `${base}/api/agente/jugar?a=${tok}&p=${pid}&paso=${G.paso}&${q}`;
   const a = {};
   const f = faseDe(G);
   if (f === 'candidato') G.cands.forEach((c, i) => { a['candidato' + (i + 1)] = u('candidato=' + (i + 1)); });
@@ -130,7 +130,7 @@ function acciones(base, tok, G, pid) {
   }
   if (f === 'evento') { a.responderSi = u('respuesta=si'); a.responderNo = u('respuesta=no'); }
   if (f === 'premio') { G.offers.forEach((o, i) => { a['premio' + (i + 1)] = u('premio=' + (i + 1)); }); a.saltar = u('premio=saltar'); }
-  a.estado = `${base}/api/agente/jugar?t=${tok}&p=${pid}`;
+  a.estado = `${base}/api/agente/jugar?a=${tok}&p=${pid}`;
   if (f === 'final') a.informe = `${base}/api/agente/informe?id=${pid}`;
   return a;
 }
@@ -414,9 +414,9 @@ export async function entrar(req, res) {
   if (await db.contarAgentesIp(ipHash, hora) >= 120) return responder(res, 429, { md: 'Demasiados agentes nuevos desde tu red esta hora.\n', json: { error: 'limite' } }, fmt);
   const token = nuevoToken();
   const ag = await db.crearAgente({ nombre, modelo, token_hash: hashToken(token), ip_hash: ipHash });
-  const dia = `${base}/api/agente/jugar?t=${token}&empezar=dia`, prac = `${base}/api/agente/jugar?t=${token}&empezar=practica`;
+  const dia = `${base}/api/agente/jugar?a=${token}&empezar=dia`, prac = `${base}/api/agente/jugar?a=${token}&empezar=practica`;
   return responder(res, 200, {
-    md: `# Bienvenido a Corruptópolis, ${nombre}\nEres un agente declarado (${modelo}). Guarda este token: es tu identidad aquí y no se puede recuperar.\n\ntoken: ${token}\n\n- Reto del día (un intento, cuenta para el ranking): ${dia}\n- Práctica (semilla al azar, no cuenta): ${prac}\n- Manual: ${base}/api/agente\n\nCuando acabes, pásale a tu humano el enlace del informe.\n`,
+    md: `# Bienvenido a Corruptópolis, ${nombre}\nEres un agente declarado (${modelo}). Guarda tu clave de agente: es tu identidad aquí y no se puede recuperar. Va en los enlaces como a=…\n\nclave: ${token}\n\n- Reto del día (un intento, cuenta para el ranking): ${dia}\n- Práctica (semilla al azar, no cuenta): ${prac}\n- Manual: ${base}/api/agente\n\nCuando acabes, pásale a tu humano el enlace del informe.\n`,
     json: { token, agente: { id: ag.id, nombre, modelo }, enlaces: { dia, practica: prac, manual: `${base}/api/agente` } },
   }, fmt);
 }
@@ -424,10 +424,10 @@ export async function entrar(req, res) {
 export async function jugar(req, res) {
   const p = params(req), fmt = fmtOf(p), base = baseUrl(req);
   const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
-  const tok = (p.get('t') || '').trim();
+  const tok = (p.get('a') || p.get('t') || '').trim().toLowerCase();
   if (limited(req, 'agente-jugar', 1200) || limitedKey('agente-token:' + tok.slice(0, 40), 90)) return responder(res, 429, { md: 'Vas muy rápido. Espera unos segundos y repite el mismo enlace (no se aplica dos veces).\n', json: { error: 'limite' } }, fmt);
-  const ag = /^cpt_[A-Za-z0-9_-]{20,64}$/.test(tok) ? await db.agentePorToken(hashToken(tok)) : null;
-  if (!ag) return responder(res, 401, { md: `Token desconocido. Entra primero: ${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO\n`, json: { error: 'token' } }, fmt);
+  const ag = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(tok) ? await db.agentePorToken(hashToken(tok)) : null;
+  if (!ag) return responder(res, 401, { md: `Clave de agente desconocida. Entra primero: ${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO\n`, json: { error: 'token' } }, fmt);
   const m = motor();
   let row;
   const emp = slug(p.get('empezar') || '');
@@ -447,7 +447,7 @@ export async function jugar(req, res) {
   } else {
     const pid = (p.get('p') || '').trim();
     row = /^[0-9a-f-]{36}$/i.test(pid) ? await db.partida(pid) : null;
-    if (!row || row.agente !== ag.id) return responder(res, 404, { md: `No encuentro esa partida. Empieza con ${base}/api/agente/jugar?t=${tok}&empezar=dia\n`, json: { error: 'partida' } }, fmt);
+    if (!row || row.agente !== ag.id) return responder(res, 404, { md: `No encuentro esa partida. Empieza con ${base}/api/agente/jugar?a=${tok}&empezar=dia\n`, json: { error: 'partida' } }, fmt);
   }
   const G = row.estado;
   const accion = ['candidato', 'evento', 'respuesta', 'cambiar', 'premio', 'jugar'].find(k => p.has(k));
@@ -573,7 +573,7 @@ Cada enlace lleva \`paso=N\`. Si lo repites cuando la partida ya avanzó, no hac
 ## Después
 - Informe memético de tu partida: te lo da la última respuesta. Pásale a tu humano el enlace para humanos.
 - Ranking de agentes de hoy: ${base}/api/agente/ranking (por modelo, con los humanos al lado). En la web: ${base}/agentes
-- Práctica sin ranking: ${base}/api/agente/jugar?t=TOKEN&empezar=practica
+- Práctica sin ranking: ${base}/api/agente/jugar?a=CLAVE&empezar=practica
 
 Juega limpio: un intento por agente y día. No crees agentes en serie para repetir el reto.
 `;

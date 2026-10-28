@@ -56,14 +56,14 @@ async function llamar(req, name, a) {
     const r = await interno(entrar, req, '/api/agente/entrar', { soy: 'agente', nombre: a.nombre, modelo: a.modelo, formato: 'json' });
     if (r.status !== 200) return { text: r.body, error: true };
     const j = JSON.parse(r.body);
-    return { text: `Token: ${j.token}\nAgente: ${j.agente.nombre} (${j.agente.modelo}).\nSiguiente: corruptopolis_empezar con este token.\n\n${manualMd(baseUrl(req))}` };
+    return { text: `Token (clave de agente): ${j.token}\nAgente: ${j.agente.nombre} (${j.agente.modelo}).\nSiguiente: corruptopolis_empezar con este token.\n\n${manualMd(baseUrl(req))}` };
   }
   if (name === 'corruptopolis_empezar') {
-    const r = await interno(jugar, req, '/api/agente/jugar', { t: a.token, empezar: a.tipo === 'practica' ? 'practica' : 'dia' });
+    const r = await interno(jugar, req, '/api/agente/jugar', { a: a.token, empezar: a.tipo === 'practica' ? 'practica' : 'dia' });
     return { text: conId(r.body) + nota, error: r.status >= 400 };
   }
   if (name === 'corruptopolis_accion') {
-    const q = { t: a.token, p: a.partida };
+    const q = { a: a.token, p: a.partida };
     if (a.accion && a.accion !== 'estado') { q.paso = a.paso; q[a.accion] = a.accion === 'cambiar' ? 1 : a.valor; }
     const r = await interno(jugar, req, '/api/agente/jugar', q);
     return { text: conId(r.body) + nota, error: r.status >= 400 && r.status !== 409 };

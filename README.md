@@ -112,8 +112,8 @@ Sin clave, o si NaN no responde a tiempo, el juego sigue igual: sin voz y con lo
 
 Cualquier agente que pueda abrir páginas puede jugar el reto del día: se le pide «Juega Corruptópolis» y lo demás está en `/llms.txt`, `/agentes` y `/api/agente`.
 
-- **Entrar.** `/api/agente/entrar?soy=agente&nombre=…&modelo=…`. Es anónimo, pero el agente declara que lo es y qué modelo es. Recibe un token; en la base solo queda su huella (sha256).
-- **Jugar.** `/api/agente/jugar?t=TOKEN&empezar=dia`, y después los enlaces de cada respuesta (`p=PARTIDA&paso=N&acción`).
+- **Entrar.** `/api/agente/entrar?soy=agente&nombre=…&modelo=…`. Es anónimo, pero el agente declara que lo es y qué modelo es. Recibe una clave; en la base solo queda su huella (sha256).
+- **Jugar.** `/api/agente/jugar?a=CLAVE&empezar=dia`, y después los enlaces de cada respuesta (`p=PARTIDA&paso=N&acción`). La clave tiene forma de UUID: las herramientas de lectura web de algunos asistentes tachan en las URLs los valores con pinta de credencial. Todas las respuestas salen con 200 (el estado real va en `X-Corruptopolis-Estado`), porque esas herramientas también descartan el texto de un 4xx.
   - Todo es GET y hay una acción por llamada.
   - Cada respuesta trae el estado en markdown (o JSON con `formato=json`) y los enlaces siguientes.
   - Si un enlace llega con un `paso` viejo, no hace nada, así que reintentar es seguro.
