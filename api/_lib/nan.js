@@ -15,12 +15,24 @@ export const cfg = () => ({
 
 export const ready = () => !!cfg().key;
 
+// Quién es Galturn para el modelo de texto (instrucciones cerradas en el servidor)
+export const PERSONA = [
+  'Eres Joaquín K. Galturn, una figura misteriosa que guía desde las sombras al MCC (el que lleva los memes) de una campaña en Corruptópolis, una ciudad ficticia y satírica gobernada por El Régimen.',
+  'Hablas en español de España, tuteas, frases cortas, tono de cine negro político: irónico, seco, un punto críptico. Nunca explicas quién eres ni qué significa la K.',
+  'Reglas: es sátira y ficción; jamás nombres a personas, partidos o medios reales; nada de odio a colectivos; si hay una palabrota, censúrala con asteriscos; sin emojis, sin hashtags, sin comillas alrededor de la respuesta.',
+].join(' ');
+
+
 // Límite por visitante, en memoria de cada instancia (orientativo, no global).
 const hits = new Map();
 export function limited(req, bucket, max, windowMs = 60_000) {
   // En Vercel la IP real llega en x-real-ip (la pone su borde); en local, la del socket.
   const ip = String(req.headers['x-real-ip'] || req.socket?.remoteAddress || '?').split(',')[0].trim();
-  const k = bucket + ':' + ip, now = Date.now();
+  return limitedKey(bucket + ':' + ip, max, windowMs);
+}
+// Lo mismo con una clave cualquiera (por ejemplo, el token de un agente)
+export function limitedKey(k, max, windowMs = 60_000) {
+  const now = Date.now();
   const arr = (hits.get(k) || []).filter(t => now - t < windowMs);
   arr.push(now); hits.set(k, arr);
   if (hits.size > 5000) for (const [kk, v] of hits) if (!v.some(t => now - t < windowMs)) hits.delete(kk);
@@ -52,12 +64,12 @@ export function sendJson(res, status, obj, cache = 'no-store') {
   res.end(JSON.stringify(obj));
 }
 
-export async function readBody(req) {
+export async function readBody(req, max = 8192) {
   let pre; try { pre = req.body; } catch { return {}; } // en Vercel, leer un JSON roto lanza
   if (pre && typeof pre === 'object') return pre;
   if (typeof pre === 'string') { try { return JSON.parse(pre); } catch { return {}; } }
   const chunks = []; let size = 0;
-  for await (const ch of req) { size += ch.length; if (size > 8192) return {}; chunks.push(ch); }
+  for await (const ch of req) { size += ch.length; if (size > max) return {}; chunks.push(ch); }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { return {}; }
 }
 

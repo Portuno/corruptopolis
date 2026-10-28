@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(index.html|config.js|online.js|formacion.js|galturn.js|nan.js)?",
+      "source": "/(index.html|config.js|online.js|motor.js|formacion.js|galturn.js|nan.js)?",
       "headers": [
         {
           "key": "Cache-Control",
@@ -36,6 +36,20 @@
     "api/nan/*.js": {
       "maxDuration": 20,
       "includeFiles": "src/{formacion.js,galturn.js,packs/es-ES/datos.js}"
+    },
+    "api/agente/*.js": {
+      "maxDuration": 20,
+      "includeFiles": "src/{motor.js,packs/es-ES/datos.js}"
+    },
+    "api/mcp.js": {
+      "maxDuration": 20,
+      "includeFiles": "src/{motor.js,packs/es-ES/datos.js}"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    }
+  ]
 }

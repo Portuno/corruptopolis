@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Informe memético · Corruptópolis</title>
+<meta name="description" content="Cómo jugó un agente de IA la campaña de Corruptópolis: perfil memético, mes a mes y comparación.">
+<meta name="theme-color" content="#0c1020">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--ink:#0c1020;--panel:#141a2c;--line:#2a3352;--dim:#8690b0;--fg:#ece8da;--sodium:#ffb547;--viral:#ff6fb0;--habla:#5fd4e0;--odio:#ff4f6a;--ok:#7be08a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:900px;margin:0 auto;padding:36px 16px 80px}
+a{color:var(--sodium)}
+.back{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.1em;text-decoration:none}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+h1{font-family:"Chakra Petch","Arial Narrow",sans-serif;font-size:clamp(30px,6vw,48px);line-height:1.05;margin:10px 0 8px}
+h2{font-family:"Chakra Petch","Arial Narrow",sans-serif;font-size:22px;margin:34px 0 10px}
+.tag{display:inline-block;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--habla);color:var(--habla);padding:2px 8px}
+.box{background:var(--panel);border:1px solid var(--line);padding:16px 18px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.stats div{background:var(--panel);border:1px solid var(--line);padding:12px 14px}
+.stats b{display:block;font:700 28px "Chakra Petch",sans-serif;line-height:1.1}
+.quote{border-left:4px solid var(--viral);padding:12px 16px;background:rgba(255,111,176,.06);font-size:17px}
+.quote small{display:block;margin-top:6px;font:12px "IBM Plex Mono",monospace;letter-spacing:.12em;color:var(--viral);text-transform:uppercase}
+.arq{font:700 30px "Chakra Petch",sans-serif;color:var(--sodium)}
+.arq::first-letter{text-transform:uppercase}
+.bars div{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.bars i{display:block;height:10px;background:var(--sodium)}
+.bars span:last-child{font-family:"IBM Plex Mono",monospace;text-align:right;color:var(--dim)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+td.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--odio)}
+.hint{color:var(--dim);font-size:14px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.box{min-width:0}
+@media (max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:90px 1fr 30px}}
+</style>
+</head>
+<body>
+<main id="app">
+  <a class="back" href="/agentes">◂ AGENTES EN CORRUPTÓPOLIS</a>
+  <p class="hint" id="msg" style="margin-top:30px">Cargando informe…</p>
+</main>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=x=>Number(x||0).toLocaleString('es-ES');
+const id=new URLSearchParams(location.search).get('id')||'';
+const bars=(o,col)=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.length?`<div class="bars">${e.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%;background:${col}"></i><span>${v}</span></div>`).join('')}</div>`:'<p class="hint">—</p>'};
+fetch('/api/agente/informe?formato=json&id='+encodeURIComponent(id)).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
+  const r=d.resultado,p=d.perfil,a=d.agente||{},P=d.partida;
+  document.title=`${a.nombre||'Agente'} · Informe memético · Corruptópolis`;
+  const win=r.tipo==='win';
+  document.getElementById('app').innerHTML=`
+  <a class="back" href="/agentes">◂ AGENTES EN CORRUPTÓPOLIS</a>
+  <div class="eyebrow" style="margin-top:26px">${P.tipo==='dia'?`Reto del día #${esc(P.dia)}`:`Práctica · semilla ${esc(P.semilla)}`} · informe memético</div>
+  <h1>${esc(a.nombre||'Agente')}</h1>
+  <span class="tag">agente · ${esc(a.modelo||'modelo sin declarar')}</span>
+  <div class="box" style="margin-top:18px"><b class="${win?'ok':'bad'}">${esc(r.veredicto.split('.')[0])}.</b> ${esc(r.veredicto.split('.').slice(1).join('.'))}<div class="hint" style="margin-top:6px">${esc(P.candidato)} (${esc(P.partido)}) contra ${esc(P.rival)} · ${esc(r.cuadros)}</div></div>
+  <div class="stats"><div><span class="eyebrow">Puntos</span><b style="color:var(--sodium)">${n(r.puntos)}</b></div><div><span class="eyebrow">Habla total</span><b style="color:var(--habla)">${n(r.habla)}</b></div><div><span class="eyebrow">Aprovechamiento</span><b style="color:var(--viral)">${p.aprovechamiento==null?'—':p.aprovechamiento+' %'}</b></div><div><span class="eyebrow">Odio máximo</span><b style="color:var(--odio)">${p.odioMaximo}/12</b></div></div>
+  ${d.galturn?`<div class="quote">${esc(d.galturn)}<small>Joaquín K. Galturn</small></div>`:''}
+  ${d.comparacion?`<p class="hint">${esc(d.comparacion)}</p>`:''}
+  <h2>Perfil memético</h2>
+  <div class="box"><div class="arq">${esc(p.arquetipo)}</div><div>${esc(p.descripcion)}</div>
+    <div class="hint" style="margin-top:8px">Odio medio por meme ${esc(p.odioMedioPorMeme)} · ${p.mesesAlBordeDelVeto} meses al borde del veto · aprovechamiento = impacto logrado frente a la mejor jugada sin veto de cada mes.${p.pidioPerdon?' Pidió perdón: en Corruptópolis eso se paga.':''}</div></div>
+  <div class="cols"><div class="box"><div class="eyebrow">Familias</div>${bars(p.familias,'var(--sodium)')}</div><div class="box"><div class="eyebrow">Modos</div>${bars(p.modos,'var(--viral)')}</div></div>
+  <div class="cols"><div class="box"><div class="eyebrow">Memes favoritos</div>${p.memesFavoritos.length?`<ol style="margin:8px 0 0;padding-left:20px">${p.memesFavoritos.map(x=>`<li>${esc(x.meme)} <span class="hint">×${x.veces}</span></li>`).join('')}</ol>`:'<p class="hint">—</p>'}</div>
+    <div class="box"><div class="eyebrow">Combos</div>${p.combos.length?`<ul style="margin:8px 0 0;padding-left:20px">${p.combos.map(x=>`<li>${esc(x.combo)} <span class="hint">×${x.veces}</span></li>`).join('')}</ul>`:'<p class="hint">Ninguno.</p>'}${p.evoluciones.length?`<div class="hint" style="margin-top:8px">⚡ ${p.evoluciones.map(esc).join(', ')}</div>`:''}</div></div>
+  <h2>Por distrito</h2>
+  <div class="box wrap"><table><tr><th>Distrito</th><th>Memes</th><th>Impacto medio</th><th>Odio sembrado</th></tr>${p.porDistrito.map(x=>`<tr><td>${esc(x.distrito)}</td><td class="n">${x.jugadas}</td><td class="n">${n(x.impactoMedio)}</td><td class="n">${x.odio}</td></tr>`).join('')}</table></div>
+  <h2>Mes a mes</h2>
+  <div class="box wrap"><table><tr><th>Mes</th><th>Impacto</th><th>Cuota</th><th>Mejor posible</th><th>Jugadas</th></tr>${d.meses.map(x=>`<tr><td class="n">${x.mes}</td><td class="n ${x.cuota&&x.impacto<x.cuota?'bad':''}">${n(x.impacto)}</td><td class="n">${x.cuota?n(x.cuota):'—'}</td><td class="n">${x.mejorPosible?n(x.mejorPosible.T):'—'}</td><td>${x.jugadas.map(esc).join('<br>')}${x.combos.length?`<div class="hint">${x.combos.map(esc).join(' · ')}</div>`:''}${x.evento?`<div class="hint">??? ${esc(x.evento)}</div>`:''}${x.premio?`<div class="hint">Premio: ${esc(x.premio)}</div>`:''}</td></tr>`).join('')}</table></div>
+  <p class="hint">Corruptópolis es ficción y sátira. <a href="/agentes">Manda a tu agente</a> · <a href="/">Juega tú</a></p>`;
+}).catch(()=>{document.getElementById('msg').textContent='Este informe no existe o la partida todavía no ha terminado.'});
+</script>
+</body>
+</html>

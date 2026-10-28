@@ -1,0 +1,51 @@
+// Corruptópolis · el motor del juego en el servidor
+// Carga los mismos archivos que el navegador (datos del pack + src/motor.js) en un contexto
+// aislado de Node, para que las partidas de agentes sigan exactamente las reglas del juego
+// y consuman el azar en el mismo orden que una partida en pantalla.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import vm from 'node:vm';
+
+let API = null;
+
+function load() {
+  const root = process.cwd();
+  const read = p => readFileSync(join(root, p), 'utf8');
+  const src = [
+    // Lo que el navegador define en index.html y el motor necesita
+    'let G = null;',
+    'function lvQuota(m, q) { return q; }',
+    'function lvSetup() {} function lvMonth() {} function lvAfterDeal() {}',
+    'function memeUnlocked() { return true; } function advUnlocked() { return true; } function mastery() { return 0; }',
+    read('src/packs/es-ES/datos.js'),
+    read('src/motor.js'),
+    // Exporta las funciones y deja leer o cambiar la partida activa
+    `({
+      get G() { return G; }, set G(v) { G = v; },
+      D, POOL, EVO, ADV, LIN, PUEBLO, MODO_ES, MODO_D, MONTHS, BOSSES, EVENTS, APOLOGY, ADJ, DIARIOS, PACK, VETO, RULE_MONTHS, DAY0,
+      evText, esc, seedHash, dayNum,
+      mNewRun, mStartRun, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
+      cardScore, turnScore, quota, maxPlays, ruleOn, isElection, pollEstimate, domPueblo, encaje,
+      mScore, mApply, mOutcome, mOffers, mTakeOffer, mSkipOffer, mNextMonth, electionData, mVerdict, emojiGrid,
+    })`,
+  ].join('\n;\n');
+  const ctx = vm.createContext({ console });
+  return new vm.Script(src, { filename: 'motor-servidor.js' }).runInContext(ctx);
+}
+
+export function motor() { return API || (API = load()); }
+
+// Ejecuta fn con la partida g como partida activa. Devuelve lo que devuelva fn.
+// La partida se pasa como objeto JSON (lo que se guarda en la base) y vuelve modificada.
+export function conPartida(g, fn) {
+  const m = motor();
+  const prev = m.G; m.G = g;
+  try { return fn(m); } finally { m.G = prev; }
+}
+
+// Día del reto según la hora de Madrid (el mismo número que ve un jugador en España).
+export function diaMadrid(at = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(at).map(x => [x.type, x.value]));
+  return Math.floor((Date.UTC(+p.year, +p.month - 1, +p.day) - motor().DAY0) / 864e5) + 1;
+}

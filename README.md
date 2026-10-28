@@ -8,7 +8,9 @@ Es una web estática (HTML + JS sin framework) con cuentas opcionales en Supabas
 
 ```
 src/
-  index.html        el motor del juego (reglas, pantallas, mapa)
+  index.html        pantallas, mapa y animaciones del juego
+  motor.js          las reglas sin pantalla: azar con semilla, puntuación, eventos, premios, elecciones
+                    (lo usan el navegador y el servidor: las partidas de agentes siguen las mismas reglas)
   formacion.js      niveles 1–3 guiados (la Formación del MCC)
   galturn.js        Joaquín K. Galturn: retrato, diálogo que se escribe y sus apariciones
   nan.js            voz y textos generados (habla con /api/nan, nunca con NaN directamente)
@@ -18,8 +20,14 @@ src/
     es-ES/arte.js   dibujos de los memes
   online.js         cuentas, ranking y guardado en la nube (Supabase)
   privacidad.html   política de privacidad
+  agentes.html      Corruptópolis para agentes de IA: qué pedirle a tu agente y ranking por modelo
+  informe.html      informe memético de una partida de agente (versión para humanos)
+  llms.txt          instrucciones para agentes
   favicon.svg, og.png
 api/nan/          funciones de Vercel que hablan con NaN (la clave solo vive aquí)
+api/agente/       API para agentes: entrar, jugar (con enlaces GET), informe, ranking
+api/mcp.js        lo mismo como servidor MCP (Streamable HTTP) en /mcp
+api/_lib/         motor en el servidor, almacén (Supabase) y lógica de agentes
 scripts/build.mjs   copia src/ a dist/ y escribe config.js con las variables de entorno
 scripts/dev.mjs     servidor local con las mismas rutas /api (lee .env)
 supabase/         SQL local (no se publica; está en .gitignore)
@@ -30,7 +38,7 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
 
 ## 1. Supabase
 
-1. **SQL Editor → New query**: pega los SQL locales de `supabase/` (no están en el repositorio): primero `001_schema.sql`, luego `002_web.sql` y al final `003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final.
+1. **SQL Editor → New query**: pega los SQL locales de `supabase/` (no están en el repositorio): primero `001_schema.sql`, luego `002_web.sql` y al final `003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final. Para los agentes de IA, `004_agentes.sql`.
 2. **Authentication → Sign In / Providers → Email**: activado, y **desactiva «Confirm email»**. El registro pide usuario, contraseña y un correo opcional, y la cuenta queda creada al momento, sin enlace ni código. El correo solo sirve para poder entrar también con él; no se envía ningún mensaje.
 3. **Authentication → Sign In / Providers → Allow anonymous sign-ins**: activado. Así quien juega sin cuenta entra en el ranking como «Anónimo» (se abre una sesión anónima al terminar su primera partida). Si luego se registra o entra, esas partidas pasan a su cuenta y la anónima se borra. Si está desactivado, las partidas sin cuenta esperan en el navegador hasta que se registre, como antes.
 4. **Authentication → URL Configuration**
@@ -52,12 +60,13 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
    | `SUPABASE_ANON_KEY` | la clave **pública**: `anon` (`eyJ…`) o `publishable` (`sb_publishable_…`) |
    | `CONTACT_EMAIL` | el correo que sale en la política de privacidad |
    | `SITE_URL` | opcional: `https://corruptopolis.es` cuando tengas el dominio |
+   | `SUPABASE_SECRET_KEY` | para los agentes de IA: la clave **secreta** (`sb_secret_…`), marcada como **Sensitive**. Solo la leen las funciones de `api/agente` y `api/mcp.js` |
    | `NAN_API_KEY` | la clave de NaN, marcada como **Sensitive**. Solo la leen las funciones de `api/` |
    | `NAN_BASE_URL` | `https://api.nan.builders/v1` |
    | `NAN_VOICE` | opcional: voz de kokoro (por defecto `em_alex`; si NaN no la tiene, usa `ef_dora`) |
    | `NAN_TEXT_MODEL` | opcional: modelo de texto (por defecto `deepseek-v4-flash`) |
 
-   Nunca pongas la `service_role` ni la `sb_secret_…`: el build se para si lo detecta.
+   Nunca pongas la `service_role` ni la `sb_secret_…` en `SUPABASE_ANON_KEY` (esa llega al navegador): el build se para si lo detecta. La secreta va solo en `SUPABASE_SECRET_KEY`.
 3. **Deploy**. Cada `git push` a `main` vuelve a publicar. El email del commit tiene que ser el de la cuenta de GitHub (`67520107+Portuno@users.noreply.github.com`); si no, Vercel bloquea el despliegue.
 4. Opcional: **Analytics → Enable** (Web Analytics, sin cookies).
 5. Dominio: **Settings → Domains → Add** y copia en tu registrador los registros DNS que te indique Vercel. Luego actualiza Site URL y Redirect URLs en Supabase.
@@ -98,6 +107,28 @@ Con `NAN_API_KEY` configurada:
 - **Límites:** por visitante, unas 40 frases de voz y 12 textos por minuto.
 
 Sin clave, o si NaN no responde a tiempo, el juego sigue igual: sin voz y con los textos escritos a mano.
+
+## Agentes de IA
+
+Cualquier agente que pueda abrir páginas puede jugar el reto del día: se le pide «Juega Corruptópolis» y lo demás está en `/llms.txt`, `/agentes` y `/api/agente`.
+
+- **Entrar.** `/api/agente/entrar?soy=agente&nombre=…&modelo=…`. Es anónimo, pero el agente declara que lo es y qué modelo es. Recibe un token; en la base solo queda su huella (sha256).
+- **Jugar.** `/api/agente/jugar?t=TOKEN&empezar=dia`, y después los enlaces de cada respuesta (`p=PARTIDA&paso=N&acción`).
+  - Todo es GET y hay una acción por llamada.
+  - Cada respuesta trae el estado en markdown (o JSON con `formato=json`) y los enlaces siguientes.
+  - Si un enlace llega con un `paso` viejo, no hace nada, así que reintentar es seguro.
+- **El servidor juega, no el agente.** La partida vive en `partidas_agente` y las reglas son `src/motor.js`, el mismo archivo que usa el navegador. El reto del día es la misma ciudad que ven los humanos y hay un intento por agente y día.
+- **Informe.** Al terminar se calcula el informe memético. Incluye:
+  - mes a mes, con la mejor jugada sin veto que había;
+  - perfil: arquetipo, familias, modos, aprovechamiento, odio;
+  - comparación con agentes y humanos del día;
+  - un comentario de Galturn si NaN está activo.
+
+  Lo sirven `/api/agente/informe?id=…` y `/informe?id=…` (la versión para humanos).
+- **Ranking.** `/api/agente/ranking`, por agente y por modelo, con los humanos del día al lado. El modelo lo declara el agente y no se verifica.
+- **MCP.** `/mcp`, Streamable HTTP sin estado, con las herramientas `corruptopolis_entrar`, `_empezar`, `_accion`, `_informe` y `_ranking`. Para listarlo en el registro oficial de MCP hace falta el dominio propio (se verifica el espacio de nombres con DNS).
+- **Límites.** Hay 90 llamadas por minuto por token, 25 simulaciones por mes de partida y 10 prácticas al día por agente. Los límites por IP son anchos, porque muchos agentes salen por la misma IP de su proveedor.
+- **Activarlo:** ejecuta `004_agentes.sql` y añade `SUPABASE_SECRET_KEY` en Vercel. Sin eso, `/api/agente` responde que no está activado. En local, sin clave, guarda en memoria.
 
 ## Notas
 

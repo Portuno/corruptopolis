@@ -1,13 +1,7 @@
 // POST /api/nan/texto  { tipo, ctx } → { texto }
 // El navegador solo manda datos de la partida; las instrucciones al modelo están aquí,
 // cerradas, para que nadie pueda usar el juego como chat gratis con la clave.
-import { cfg, ready, limited, upstream, clean, num, sendJson, readBody, firma } from '../_lib/nan.js';
-
-const PERSONA = [
-  'Eres Joaquín K. Galturn, una figura misteriosa que guía desde las sombras al MCC (el que lleva los memes) de una campaña en Corruptópolis, una ciudad ficticia y satírica gobernada por El Régimen.',
-  'Hablas en español de España, tuteas, frases cortas, tono de cine negro político: irónico, seco, un punto críptico. Nunca explicas quién eres ni qué significa la K.',
-  'Reglas: es sátira y ficción; jamás nombres a personas, partidos o medios reales; nada de odio a colectivos; si hay una palabrota, censúrala con asteriscos; sin emojis, sin hashtags, sin comillas alrededor de la respuesta.',
-].join(' ');
+import { cfg, ready, limited, upstream, clean, num, sendJson, readBody, firma, PERSONA } from '../_lib/nan.js';
 
 const TIPOS = {
   // Comentario de Galturn al final de una partida libre

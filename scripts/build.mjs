@@ -61,6 +61,15 @@ for (const f of ['index.html', 'privacidad.html']) {
   writeFileSync(p, html);
 }
 
+// Páginas y texto para agentes: con SITE_URL, enlaces absolutos; sin él, rutas relativas
+// (agentes.html completa la dirección en el navegador).
+for (const f of ['agentes.html', 'llms.txt']) {
+  const p = 'dist/' + f;
+  if (!existsSync(p)) continue;
+  const txt = readFileSync(p, 'utf8');
+  writeFileSync(p, site || f.endsWith('.txt') ? txt.replaceAll('%SITE_URL%', site) : txt);
+}
+
 const cfg = { supabaseUrl, supabaseAnonKey };
 writeFileSync('dist/config.js', `window.CORRUPTO_CONFIG=${JSON.stringify(cfg)};\n`);
 

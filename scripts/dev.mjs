@@ -16,14 +16,20 @@ const b = spawnSync(process.execPath, ['scripts/build.mjs'], { stdio: 'inherit',
 if (b.status) process.exit(b.status);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.mp3': 'audio/mpeg' };
-const ROUTES = { '/api/nan/estado': 'api/nan/estado.js', '/api/nan/voz': 'api/nan/voz.js', '/api/nan/texto': 'api/nan/texto.js' };
+// /api/x/y → api/x/y.js (o api/x/y/index.js), igual que en Vercel
+function route(path) {
+  if (!/^\/api\/[a-z0-9/_-]+$/i.test(path) || path.includes('_lib')) return null;
+  for (const f of [path.slice(1) + '.js', path.slice(1) + '/index.js']) if (existsSync(f)) return f;
+  return null;
+}
 const port = +process.env.PORT || 3000;
 
 createServer(async (req, res) => {
   let path;
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.statusCode = 400; return res.end(); }
-  if (ROUTES[path]) {
-    try { const mod = await import(pathToFileURL(ROUTES[path]).href); return await mod.default(req, res); }
+  const fn = route(path === '/mcp' ? '/api/mcp' : path.replace(/\/+$/, ''));
+  if (fn) {
+    try { const mod = await import(pathToFileURL(resolve(fn)).href); return await mod.default(req, res); }
     catch (e) { console.error(e); res.statusCode = 500; return res.end('error'); }
   }
   const root = resolve('dist');
