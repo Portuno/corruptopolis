@@ -85,6 +85,13 @@ Si cambias memes, cuotas o reglas, vuelve a comprobar el nivel 1: pega `scripts/
 
 Galturn guía los niveles 1–3 (retrato 2D, texto que se escribe solo y voz) y aparece en las partidas libres: al empezar, en el primer ??? de la partida, en los meses de jefe, en las elecciones y al final.
 
+Cuando habla, sale en primer plano: la ciudad se oscurece, su retrato entra por un costado y el cuadro de texto ocupa la parte baja (o se sube encima de la mano si lo que señala está abajo).
+
+- **Mientras habla**, solo se lee: tocar en cualquier sitio, Enter o Espacio completan el texto y después avanzan.
+- **Cuando pide algo** (una carta, un distrito, un ???, LANZAR, un premio), solo eso queda iluminado y se puede tocar. El resto está bloqueado en captura (`galturn.js`, `VN`), así que el motor no recibe el toque, y Galturn repite la indicación.
+- **En el juego libre** de la formación, tras «Vamos», vuelve al cuadro pequeño y no bloquea nada.
+- Música, pantalla completa y Salir funcionan siempre.
+
 Con `NAN_API_KEY` configurada:
 - **Voz:** cada frase de Galturn se pide a `/api/nan/voz` (kokoro). La misma frase queda en la caché de Vercel, así que se genera una sola vez. Los jugadores pueden apagarla con la casilla «Voz» de la portada.
 - **Textos:** el comentario final de cada partida libre y el titular de la portada entre meses se piden a `/api/nan/texto`. Las instrucciones al modelo están cerradas en el servidor; el navegador solo manda datos de la partida.

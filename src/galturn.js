@@ -62,7 +62,8 @@ function galType(box) {
   const total = nodes.reduce((a, x) => a + x[1].length, 0);
   box.classList.remove('typed'); box.classList.add('talking');
   const finish = () => { if (box._galAnim) cancelAnimationFrame(box._galAnim); box._galAnim = null; nodes.forEach(([nd, v]) => { nd.nodeValue = v; }); box.classList.add('typed'); setTimeout(() => box.classList.remove('talking'), 600); };
-  body.onclick = finish;
+  body.onclick = ev => { if (!box.classList.contains('typed')) { finish(); ev.stopPropagation(); } };
+  box._galFinish = finish;
   let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   if (window.NAN) NAN.hablar(plain);
   if (reduce || !total) return finish();
@@ -75,6 +76,126 @@ function galType(box) {
   };
   box._galAnim = requestAnimationFrame(step);
 }
+
+/* ---------- primer plano (estilo novela visual) ----------
+ * Cuando Galturn habla, la ciudad se apaga: un velo oscuro cubre todo salvo lo que él señala.
+ * - modo 'talk': solo se lee. Tocar en cualquier sitio completa el texto y después avanza.
+ * - modo 'act' : solo se puede tocar lo señalado (carta, distrito, ???, LANZAR, premio).
+ * Los clics fuera se paran en captura, antes de que lleguen al motor.
+ */
+const VN = { on: false, owner: null, el: null, mode: '', allow: [], marks: [], onBlocked: null, downOk: false };
+function vnFrame() {
+  const fr = document.getElementById('frame'), port = fr.classList.contains('port');
+  return { fr, port, W: port ? 600 : 1600, H: port ? (fr.offsetHeight || 1150) : 900 };
+}
+function vnRects(els) { return (els || []).filter(e => e && e.isConnected && e.getClientRects().length).map(frameRect).filter(r => r.w && r.h); }
+// opts: { el, mode, marks: [elementos a iluminar], allow: [elementos tocables], tag, onBlocked }
+function vnShow(owner, opts) {
+  Object.assign(VN, { on: true, owner, el: opts.el, mode: opts.mode, allow: opts.allow || [], marks: opts.marks || [], tag: opts.tag || '', onBlocked: opts.onBlocked || null });
+  vnPaint();
+}
+function vnHide(owner) {
+  if (owner && VN.owner !== owner) return;
+  VN.on = false; VN.owner = null; VN.el = null; VN.allow = []; VN.marks = [];
+  const v = document.getElementById('veil'), m = document.getElementById('marks');
+  if (v) v.hidden = true; if (m) { m.hidden = true; m.innerHTML = ''; }
+}
+function vnPaint() {
+  const v = document.getElementById('veil'), m = document.getElementById('marks'); if (!v || !m) return;
+  const { W, H } = vnFrame(), pad = 9, rs = vnRects(VN.marks);
+  const holes = rs.map(r => `<rect x="${r.x - pad}" y="${r.y - pad}" width="${r.w + pad * 2}" height="${r.h + pad * 2}" rx="12" fill="#000"/>`).join('');
+  const wasHidden = v.hidden;
+  v.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs><mask id="veilM" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${holes}</mask>
+    <radialGradient id="veilG" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#05070e" stop-opacity=".66"/><stop offset="1" stop-color="#020308" stop-opacity=".86"/></radialGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#veilG)" mask="url(#veilM)"/></svg>`;
+  v.hidden = false;
+  v.style.animation = wasHidden ? '' : 'none';
+  m.className = VN.mode === 'act' ? 'act' : '';
+  m.innerHTML = rs.map(r => `<div class="ring" style="left:${r.x - pad}px;top:${r.y - pad}px;width:${r.w + pad * 2}px;height:${r.h + pad * 2}px"></div>`).join('');
+  if (VN.mode === 'act' && VN.tag && rs.length) {
+    const r = rs[0], up = r.y - pad - 52 < 8;
+    const t = document.createElement('div');
+    t.className = 'tag ' + (up ? 'up' : 'dn'); t.textContent = VN.tag;
+    t.style.left = (rs.length > 1 ? rs.reduce((a, x) => a + x.x + x.w / 2, 0) / rs.length : r.x + r.w / 2) + 'px';
+    t.style.top = (up ? r.y + r.h + pad + 14 : r.y - pad - 48) + 'px';
+    m.appendChild(t);
+  }
+  m.hidden = false;
+}
+function vnNudge() {
+  const m = document.getElementById('marks'); if (!m) return;
+  m.classList.remove('nudge'); void m.offsetWidth; m.classList.add('nudge');
+  setTimeout(() => m.classList.remove('nudge'), 1000);
+}
+// Coloca el cuadro grande (retrato + texto) abajo, o encima de la mano, a izquierda o derecha:
+// donde menos tape lo que señala. Arriba solo si no queda otra.
+function vnDock(el, marks) {
+  const { fr, port, W, H } = vnFrame();
+  const ts = vnRects(marks);
+  const R = s => { const e = document.querySelector(s); return e && e.offsetParent ? frameRect(e) : null; };
+  const hand = R('#s-run .hand'), side = port ? R('#s-run .side') : null, run = curScreen === 'run';
+  const bottoms = [[H - 14, 0]];
+  if (run && hand) bottoms.push([hand.y - 12, 900]);
+  if (run && side) bottoms.push([side.y - 12, 1400]);
+  const ov = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  let best = null;
+  for (const sideK of ['l', 'r']) {
+    el.classList.toggle('r', sideK === 'r'); el.classList.remove('top');
+    el.style.left = '0px'; el.style.top = '0px';
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const pic = el.querySelector('.gal-pic'), box = el.querySelector('.gal-box');
+    const parts = [pic, box].map(p => ({ x: p.offsetLeft, y: p.offsetTop, w: p.offsetWidth, h: p.offsetHeight }));
+    const x = sideK === 'l' ? 14 : W - w - 14;
+    const tries = bottoms.map(([yb, pen]) => [yb - h, pen, false]);
+    tries.push([14, 6000, true]);
+    for (const [y0, pen, top] of tries) {
+      const y = Math.max(8, Math.min(H - h - 8, y0));
+      let cost = pen + (sideK === 'r' ? 150 : 0);
+      for (const p of parts) {
+        const r = { x: x + p.x, y: y + p.y, w: p.w, h: p.h };
+        for (const t of ts) cost += 4 * ov(r, { x: t.x - 12, y: t.y - 12, w: t.w + 24, h: t.h + 24 });
+      }
+      if (!best || cost < best.cost) best = { x, y, sideK, top, cost };
+    }
+  }
+  el.classList.toggle('r', best.sideK === 'r'); el.classList.toggle('top', best.top);
+  el.style.left = best.x + 'px'; el.style.top = best.y + 'px'; el.style.right = el.style.bottom = '';
+  if (fr) void fr.offsetWidth;
+}
+function vnTyped() { return !VN.el || VN.el.classList.contains('typed'); }
+function vnFinishTyping() { if (VN.el && VN.el._galFinish) VN.el._galFinish(); }
+function vnAllowed(t) {
+  if (!t || !t.closest) return true;
+  if (VN.el && VN.el.contains(t)) return true;
+  if (!t.closest('#s-run, #s-end')) return true;          // otras capas (portada, cuenta, compartir…)
+  if (t.closest('#b-mus, #b-fs2, #b-quit')) return true;   // música, pantalla completa y salir siempre
+  return VN.mode === 'act' && VN.allow.some(a => a && a.contains(t));
+}
+// Bloqueo en captura: el motor nunca recibe el toque si no es lo señalado
+['pointerdown', 'mousedown', 'touchstart'].forEach(type => document.addEventListener(type, e => {
+  if (!VN.on) return;
+  const ok = vnAllowed(e.target);
+  if (type === 'pointerdown') VN.downOk = ok;
+  if (!ok) e.stopPropagation();
+}, { capture: true, passive: true }));
+document.addEventListener('click', e => {
+  if (!VN.on || vnAllowed(e.target)) return;
+  e.stopPropagation(); e.preventDefault();
+  if (VN.downOk) { VN.downOk = false; return; } // el toque empezó en algo permitido que ya no lo es (el paso avanzó)
+  if (VN.onBlocked) VN.onBlocked();
+}, true);
+// Teclado: con Galturn hablando, Enter/Espacio avanzan y el resto no toca la partida
+function vnKey(e) {
+  if (!VN.on) return false;
+  if (VN.mode === 'act') return false; // el motor y la guía deciden (1–7, QWEASD, Espacio)
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); if (VN.onBlocked) VN.onBlocked(true); }
+  return true;
+}
+window.addEventListener('resize', () => setTimeout(() => {
+  if (!VN.on) return;
+  if (VN.owner === 'coach' && G && G.gd) { G.gd.key = ''; renderCoach(); }
+  else if (VN.el && !VN.el.hidden) { vnPaint(); vnDock(VN.el, VN.marks); }
+}, 80));
 
 /* ---------- apariciones en partidas libres ---------- */
 const GAL = {
@@ -121,29 +242,20 @@ let galQ = [], galTimer = null;
 function galEl() { return document.getElementById('gal'); }
 function galHide() {
   const el = galEl(); if (!el || el.hidden) return;
-  el.hidden = true; clearTimeout(galTimer); if (window.NAN) NAN.callar();
+  el.hidden = true; clearTimeout(galTimer); vnHide('gal'); if (window.NAN) NAN.callar();
+  setTimeout(galFlush, 400);
 }
-// Muestra a Galturn fuera de la guía. anchor: 'side' (partida), 'end' (pantalla final)
-function galSay(text, anchor) {
+// Muestra a Galturn fuera de la guía, en primer plano. marks: lo que señala mientras habla.
+function galSay(text, anchor, marks) {
   const el = galEl(); if (!el || !text) return;
-  el.className = 'coach gal free';
-  el.innerHTML = galDialog(anchor === 'end' ? 'tras el recuento' : 'desde las sombras', { txt: text }, '<button data-galx>Cerrar</button>');
+  el.className = 'coach gal vn free';
+  el.innerHTML = galDialog(anchor === 'end' ? 'tras el recuento' : 'desde las sombras', { txt: text }, '<span class="more">▼ toca para seguir</span><button class="go" data-galx>Seguir ▸</button>');
   el._galLast = null; el.hidden = false;
-  const fr = document.getElementById('frame'), port = fr.classList.contains('port');
-  const W = port ? 600 : 1600, H = port ? (fr.offsetHeight || 1100) : 900, w = el.offsetWidth, h = el.offsetHeight;
-  let x = (W - w) / 2, y = 20;
-  const R = s => { const e = document.querySelector(s); return e && e.offsetParent ? frameRect(e) : null; };
-  if (anchor === 'end') {
-    const r = R(port ? '#b-again' : '#e-file');
-    if (r) { x = port ? 8 : r.x + r.w - w - 12; y = port ? r.y - h - 12 : r.y + r.h - h - 12; }
-  } else if (!port) {
-    const r = R('#rivalpanel'); if (r) { x = r.x + r.w - w; y = r.y; }
-  } else { x = 8; y = 8; }
-  el.style.left = Math.max(8, Math.min(W - w - 8, x)) + 'px'; el.style.top = Math.max(8, Math.min(H - h - 8, y)) + 'px';
-  el.style.right = el.style.bottom = '';
+  const mk = (marks || []).filter(Boolean);
+  vnShow('gal', { el, mode: 'talk', marks: mk, onBlocked: () => { if (!vnTyped()) vnFinishTyping(); else galHide(); } });
+  vnDock(el, mk);
   galType(el);
   clearTimeout(galTimer);
-  galTimer = setTimeout(galHide, Math.min(16000, 5000 + text.length * 70));
 }
 // Cola: los avisos de la partida esperan a que no haya portada, jefe ni animación delante.
 function galLater(kind) { if (!G || G.lv) return; galQ.push(kind); }
@@ -153,7 +265,8 @@ function galFlush() {
   if ((sp && !sp.hidden) || (pp && !pp.hidden) || (el && !el.hidden)) return;
   const kind = galQ.shift(), c = galCtx();
   const t = kind === 'primera' ? galPick(GAL.primera)(c) : GAL[kind] ? galPick(GAL[kind])(c) : '';
-  if (t) galSay(t, 'side');
+  const mk = kind === 'jefe' ? [document.getElementById('rivalpanel')] : kind === 'qq' ? Array.from(document.querySelectorAll('#city .qq')) : kind === 'elec' ? [document.querySelector('#s-run .tb.quota')] : [];
+  if (t) galSay(t, 'side', mk);
 }
 // Momentos de la partida libre (llamados desde el motor)
 function galRunStart() {
@@ -195,5 +308,6 @@ function galAskTitular(T, q) {
 }
 
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-galx]')) { e.preventDefault(); galHide(); }
+  if (e.target.closest('[data-galx]')) { e.preventDefault(); galHide(); return; }
+  if (e.target.closest('#gal .gal-box') && !e.target.closest('button')) { if (!vnTyped()) vnFinishTyping(); else galHide(); } // tocar el cuadro: completa y después sigue
 });

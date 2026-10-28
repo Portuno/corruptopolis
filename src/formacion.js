@@ -382,6 +382,7 @@ function tutHit(kind, arg) {
   if (kind === 'unplace') G.gd.note = '';
   if (kind === 'event') {
     const ev = G.ev, d = G.evD, opt = ev ? (arg ? ev.si : ev.no) : null;
+    G.gd.noteTalk = true; G.gd.ack = -1; G.gd.idle = 0; // la explicación del evento se cuenta en primer plano
     G.gd.note = opt ? `Elegiste <b>«${esc(opt[0])}»</b> en ${D[d].n}: ${esc(evText(opt[1], d))}.` : 'Hecho.';
     if (arg && ev && APOLOGY[ev.id]) G.gd.note += ' Has pedido perdón. En esta ciudad eso se apunta en algún sitio.';
     else if (opt && !/nada cambia/i.test(opt[1])) G.gd.note += ' Míralo en el mapa antes de jugar.';
@@ -402,20 +403,38 @@ function frameRect(el) {
   const fr = $('#frame'), k = +fr.dataset.k || 1, f0 = fr.getBoundingClientRect(), r = el.getBoundingClientRect();
   return { x: (r.left - f0.left) / k, y: (r.top - f0.top) / k, w: r.width / k, h: r.height / k };
 }
-function lvTarget(at) {
-  if (!at) return null;
-  if (at === 'quota') return $('#s-run .tb.quota');
-  if (at === 'map') return $('#map');
-  if (at === 'launch') return $('#b-launch');
-  if (at === 'swap') return $('#b-swap');
-  if (at === 'rival') return $('#rivalpanel');
-  if (at === 'offers') return $('#offers');
-  if (at === 'qq') return $('#city .qq');
-  if (at.startsWith('card:')) { const id = at.slice(5); const i = G.hand.findIndex(c => c.id === id); return i >= 0 ? $(`.card[data-i="${i}"]`) : null; }
-  if (at.startsWith('dist:')) return $(`#city [data-d="${at.slice(5)}"] .shape`);
-  return null;
+// Lo que señala un paso (para iluminar) y lo que se puede tocar en él
+function lvTargets(at) {
+  if (!at) return [];
+  const one = e => (e ? [e] : []);
+  if (at === 'quota') return one($('#s-run .tb.quota'));
+  if (at === 'map') return one($('#map'));
+  if (at === 'launch') return one($('#b-launch'));
+  if (at === 'swap') return one($('#b-swap'));
+  if (at === 'rival') return one($('#rivalpanel'));
+  if (at === 'offers') return one($('#offers'));
+  if (at === 'qq') return Array.from(document.querySelectorAll('#city .qq'));
+  if (at.startsWith('card:')) { const id = at.slice(5); const i = G.hand.findIndex(c => c.id === id); return i >= 0 ? one($(`.card[data-i="${i}"]`)) : []; }
+  if (at.startsWith('dist:')) return one($(`#city [data-d="${at.slice(5)}"] .shape`));
+  return [];
 }
-function lvHide() { const c = $('#coach'), s = $('#spot'); if (c && !c.hidden) { c.hidden = true; c._galLast = null; if (window.NAN) NAN.callar(); } if (s) s.hidden = true; }
+function lvAllowEls(st) {
+  if (st.k === 'place') return [$(`#city [data-d="${st.d}"]`)];
+  if (st.k === 'event') return Array.from(document.querySelectorAll('#city [data-qq]'));
+  return lvTargets(st.at);
+}
+const LV_TAG = { sel: 'Toca esta', place: 'Aquí', launch: 'Lanza', event: 'Elige uno', reward: 'Elige uno' };
+function lvHide() {
+  const c = $('#coach');
+  if (c && !c.hidden) { c.hidden = true; c._galLast = null; if (window.NAN) NAN.callar(); }
+  vnHide('coach');
+}
+// Modo del cuadro: 'talk' (primer plano, solo leer), 'act' (primer plano, solo lo marcado) o 'mini' (juego libre)
+function lvMode(st, gd, txt) {
+  if (st.k === 'next') return 'talk';
+  if (st.k === 'free') return (txt || gd.noteTalk) && gd.ack !== gd.i && !gd.idle ? 'talk' : 'mini';
+  return 'act';
+}
 function renderCoach() {
   const el = $('#coach'); if (!el) return;
   if (!G || !G.lv || curScreen !== 'run') { lvHide(); return; }
@@ -426,31 +445,41 @@ function renderCoach() {
   let txt = st.t ? st.t() : '';
   if (gd.idle >= 1 && st.h) txt = st.h;
   if (st.k === 'free' && gd.idle >= 1) { const hint = lvHintFree(); if (hint) txt = hint; }
-  const warn = gd.warn;
-  if (st.k === 'free' && !txt && !warn && !gd.note) { lvHide(); return; }
+  const warn = gd.warn, mode = lvMode(st, gd, txt);
+  // en juego libre, tras «Vamos», el cuadro solo vuelve para avisos, notas o pistas
+  if (mode === 'mini' && st.k === 'free' && gd.ack === gd.i && !gd.idle) txt = '';
+  if (mode === 'mini' && !txt && !warn && !gd.note) { lvHide(); return; }
   const at = (warn && gd.warnAt) || st.at;
-  const key = [gd.i, G.month, warn, gd.note, gd.idle, at, G.phase, G.placed.length, gd.quit].join('|');
-  const tgt = lvTarget(at);
-  const sp = $('#spot');
-  if (tgt && st.k !== 'free' || (tgt && warn)) {
-    const r = frameRect(tgt), pad = 8;
-    Object.assign(sp.style, { left: r.x - pad + 'px', top: r.y - pad + 'px', width: r.w + pad * 2 + 'px', height: r.h + pad * 2 + 'px' });
-    sp.classList.toggle('dim', st.k !== 'free' && !warn);
-    sp.classList.toggle('nudge', gd.idle >= 1);
-    sp.hidden = false;
-  } else sp.hidden = true;
+  const marks = mode === 'mini' ? [] : lvTargets(at);
+  const key = [gd.i, G.month, warn, gd.note, gd.idle, at, G.phase, G.placed.length, gd.quit, mode, txt].join('|');
+  if (mode === 'mini') vnHide('coach');
+  else vnShow('coach', { el, mode, marks, allow: mode === 'act' ? lvAllowEls(st) : [], tag: LV_TAG[st.k] || '', onBlocked: k => lvBlocked(k) });
   if (key === gd.key && !el.hidden) return;
   gd.key = key;
-  const btn = st.k === 'next' ? '<button class="go" data-tn>Seguir ▸</button>' : '';
-  const note = gd.note && st.k !== 'free' || gd.note && st.k === 'free' ? `<div class="note">${gd.note}</div>` : '';
-  el.className = 'coach gal' + (warn ? ' ' + (gd.warnKind || 'warn') : '');
+  let btn = '';
+  if (mode === 'talk') btn = `<span class="more">▼ toca para seguir</span><button class="go" data-tn>${st.k === 'free' ? 'Vamos ▸' : 'Seguir ▸'}</button>`;
+  el.className = 'coach gal' + (mode === 'mini' ? '' : ' vn') + (warn ? ' ' + (gd.warnKind || 'warn') : '');
   el.innerHTML = galDialog(`nivel ${G.lv} · mes ${G.month}`, { note: gd.note || '', warn, txt },
     `${btn}<button data-tend="casa">${gd.quit ? '¿Salir? Toca otra vez' : 'Salir'}</button>`);
   el.hidden = false;
-  placeCoach(el, tgt);
+  if (mode === 'mini') placeCoach(el, null); else vnDock(el, marks);
   galType(el);
   clearTimeout(gd.timer);
-  if (gd.idle < 2 && (st.k !== 'next')) gd.timer = setTimeout(() => { if (G && G.gd === gd && lvStep() === st && !BUSY) { gd.idle++; gd.key = ''; renderCoach(); } }, gd.idle ? 9000 : 8000);
+  if (gd.idle < 2 && mode !== 'talk') gd.timer = setTimeout(() => { if (G && G.gd === gd && lvStep() === st && !BUSY) { gd.idle++; gd.key = ''; renderCoach(); } }, gd.idle ? 9000 : 8000);
+}
+// Toque fuera de lo permitido (o Enter/Espacio mientras habla)
+function lvBlocked(fromKey) {
+  if (!G || !G.lv) return;
+  const st = lvStep(), gd = G.gd; if (!st) return;
+  if (VN.mode === 'talk') { if (!vnTyped()) vnFinishTyping(); else lvTalkNext(); return; }
+  if (fromKey) return;
+  gd.miss++; vnNudge();
+  lvSay(gd.miss > 1 && st.k === 'sel' ? `Esa no. La marcada, <b>«${esc(rowOf(st.id)[1])}»</b>.` : gd.miss > 1 && st.k === 'place' ? `Ese no: <b>${D[st.d].n}</b>, el distrito marcado.` : (st.h || 'Toca lo marcado.'), 'hint');
+}
+function lvTalkNext() {
+  const st = lvStep(), gd = G.gd; if (!st) return;
+  if (st.k === 'free') { gd.ack = gd.i; gd.note = ''; gd.noteTalk = false; gd.key = ''; renderCoach(); return; }
+  gd.note = ''; lvAdvance();
 }
 // Coloca el bocadillo cerca de su objetivo sin tapar lo que hay que tocar:
 // los distritos abiertos, la mano y el botón LANZAR (cada uno con su peso).
@@ -501,7 +530,10 @@ function lvHintFree() {
   return null;
 }
 function lvCoachClick(e) {
-  if (e.target.closest('[data-tn]')) { G.gd.note = ''; lvAdvance(); return; }
+  if (e.target.closest('[data-tn]')) { lvTalkNext(); return; }
+  if (VN.on && VN.owner === 'coach' && VN.mode === 'talk' && !e.target.closest('button') && e.target.closest('.gal-box')) {
+    if (!vnTyped()) vnFinishTyping(); else lvTalkNext(); return;
+  }
   const en = e.target.closest('[data-tend]');
   if (!en) return;
   // salir pide un segundo toque: en el móvil es fácil tocarlo sin querer
