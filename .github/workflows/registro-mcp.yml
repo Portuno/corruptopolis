@@ -1,0 +1,29 @@
+# Publica el servidor MCP de Corruptópolis en el registro oficial (registry.modelcontextprotocol.io).
+# Se ejecuta solo cuando cambia server.json en main, o a mano desde la pestaña Actions de GitHub
+# («Registro MCP» → «Run workflow»). Se identifica con GitHub (OIDC): no hace falta ninguna clave
+# ni secreto. Por eso el nombre en el registro es io.github.Portuno/…
+# Para publicar cambios de la ficha: edita server.json y sube «version».
+name: Registro MCP
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [server.json]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar mcp-publisher
+        run: |
+          URL=$(curl -s https://api.github.com/repos/modelcontextprotocol/registry/releases/latest \
+            | jq -r '.assets[].browser_download_url' | grep -E 'linux_amd64\.tar\.gz$' | head -n1)
+          echo "Descargando $URL"
+          curl -sL "$URL" | tar xz mcp-publisher
+      - name: Entrar con GitHub
+        run: ./mcp-publisher login github-oidc
+      - name: Publicar
+        run: ./mcp-publisher publish

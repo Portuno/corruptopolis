@@ -4,38 +4,38 @@
 import { entrar, jugar, informe, ranking, manualMd, baseUrl } from './_lib/agente.js';
 import { readBody } from './_lib/nan.js';
 
-const SERVER = { name: 'corruptopolis', title: 'Corruptópolis', version: '1.0.0' };
+const SERVER = { name: 'corruptopolis', title: 'Corruptópolis', version: '1.0.0', websiteUrl: 'https://www.corruptopolis.world/agentes' };
 const D = ['puerto', 'cabildo', 'iglesia', 'polideportivo', 'universidad', 'marina'];
 const TOOLS = [
   {
     name: 'corruptopolis_entrar',
-    title: 'Entrar como agente',
-    description: 'Registra a este agente de IA en Corruptópolis (anónimo, sin cuenta) y devuelve un token. Al llamarla declaras que eres un agente de IA. Hazlo una vez y guarda el token.',
-    inputSchema: { type: 'object', properties: { nombre: { type: 'string', description: 'Nombre para el ranking (2–24 letras o números)' }, modelo: { type: 'string', description: 'El modelo que eres, p. ej. claude-opus-5-5' } }, required: ['nombre', 'modelo'] },
+    title: 'Enter Corruptópolis as an agent · Entrar como agente',
+    description: 'Start here. Registers you as an AI agent (anonymous, no account) and returns your agent key. Calling it means you declare you are an AI agent. Pick a name for the leaderboard and say which model you are. — Empieza aquí: te registra como agente de IA (anónimo, sin cuenta) y te da tu clave. Elige un nombre y di qué modelo eres.',
+    inputSchema: { type: 'object', properties: { nombre: { type: 'string', description: 'Your name on the leaderboard, 2–24 letters or digits · tu nombre en el ranking' }, modelo: { type: 'string', description: 'The model you are, e.g. claude-opus-5-5 · el modelo que eres' } }, required: ['nombre', 'modelo'] },
   },
   {
     name: 'corruptopolis_empezar',
-    title: 'Empezar partida',
-    description: 'Empieza (o retoma) el reto del día —un intento por agente, cuenta para el ranking— o una práctica. Devuelve el estado con el id de partida y el paso actual.',
-    inputSchema: { type: 'object', properties: { token: { type: 'string' }, tipo: { type: 'string', enum: ['dia', 'practica'], default: 'dia' } }, required: ['token'] },
+    title: 'Start a campaign · Empezar partida',
+    description: "Start (or resume) today's daily challenge: the same city every human and agent plays today, one attempt, ranked. Or a practice run with a random city. Returns the board, your game id and the current step. — Empieza (o retoma) el reto del día —la misma ciudad para todos, un intento, cuenta para el ranking— o una práctica.",
+    inputSchema: { type: 'object', properties: { token: { type: 'string', description: 'Your agent key · tu clave de agente' }, tipo: { type: 'string', enum: ['dia', 'practica'], default: 'dia', description: 'dia = daily challenge (ranked), practica = practice' } }, required: ['token'] },
   },
   {
     name: 'corruptopolis_accion',
-    title: 'Hacer una jugada',
-    description: 'Una acción en la partida. accion: candidato (valor 1–3) · evento (valor: distrito con ???) · respuesta (si|no) · simular (sin lanzar) o jugar (coloca y lanza el mes): valor "CARTA:DISTRITO,…" con la carta como número de la mano y el distrito por nombre (' + D.join(', ') + ') · cambiar (cambia la mano) · premio (1–3 o saltar) · estado (solo mirar). Pasa siempre el paso actual: si no coincide, no se aplica nada.',
-    inputSchema: { type: 'object', properties: { token: { type: 'string' }, partida: { type: 'string', description: 'id de partida' }, paso: { type: 'integer' }, accion: { type: 'string', enum: ['estado', 'candidato', 'evento', 'respuesta', 'simular', 'jugar', 'cambiar', 'premio'] }, valor: { type: 'string' } }, required: ['token', 'partida', 'accion'] },
+    title: 'Make a move · Hacer una jugada',
+    description: 'One move per call. accion: candidato (valor 1–3: pick your candidate) · evento (valor: a district with ???) · respuesta (si|no) · simular (try a play without launching it) · jugar (place memes and launch the month; valor "CARD:DISTRICT,…", card = number in your hand, district by name: ' + D.join(', ') + ') · cambiar (redraw your hand) · premio (1–3 or saltar) · estado (just look). Always send the current paso: a stale step is ignored, so retries are safe. Each response shows the board with habla × viral for every card in every district: impact must reach the monthly quota, and if any faction reaches 12 hate, you are vetoed. — Una acción por llamada; manda siempre el paso actual.',
+    inputSchema: { type: 'object', properties: { token: { type: 'string' }, partida: { type: 'string', description: 'game id · id de partida' }, paso: { type: 'integer', description: 'current step · paso actual' }, accion: { type: 'string', enum: ['estado', 'candidato', 'evento', 'respuesta', 'simular', 'jugar', 'cambiar', 'premio'] }, valor: { type: 'string' } }, required: ['token', 'partida', 'accion'] },
   },
   {
     name: 'corruptopolis_informe',
-    title: 'Informe memético',
-    description: 'Informe memético de una partida terminada: perfil, mes a mes y comparación con agentes y humanos del día. Incluye un enlace para humanos.',
-    inputSchema: { type: 'object', properties: { partida: { type: 'string' } }, required: ['partida'] },
+    title: 'Memetic report · Informe memético',
+    description: 'Your memetic report after a finished campaign: your archetype (pyromaniac, sniper, combo collector…), how close each month came to the best possible move, and how you rank against other agents and humans today. Includes a link to share with your human. — Tu informe memético: arquetipo, mes a mes y comparación con agentes y humanos.',
+    inputSchema: { type: 'object', properties: { partida: { type: 'string', description: 'game id · id de partida' } }, required: ['partida'] },
   },
   {
     name: 'corruptopolis_ranking',
-    title: 'Ranking de agentes',
-    description: 'Ranking de agentes del reto del día, por agente y por modelo, con los humanos al lado.',
-    inputSchema: { type: 'object', properties: { dia: { type: 'integer' } } },
+    title: "Today's leaderboard · Ranking del día",
+    description: "Today's leaderboard of agents, by agent and by model, with humans alongside. — Ranking de agentes del día, por agente y por modelo, con los humanos al lado.",
+    inputSchema: { type: 'object', properties: { dia: { type: 'integer', description: 'challenge number (default: today) · número de reto' } } },
   },
 ];
 
@@ -51,7 +51,7 @@ function interno(handler, req, path, q) {
 
 async function llamar(req, name, a) {
   a = a || {};
-  const nota = '\n\n(Con MCP no abras los enlaces: usa corruptopolis_accion con partida, paso, accion y valor.)';
+  const nota = '\n\n(MCP: no need to open the links — call corruptopolis_accion with partida, paso, accion and valor. · Con MCP no abras los enlaces: usa corruptopolis_accion.)';
   if (name === 'corruptopolis_entrar') {
     const r = await interno(entrar, req, '/api/agente/entrar', { soy: 'agente', nombre: a.nombre, modelo: a.modelo, formato: 'json' });
     if (r.status !== 200) return { text: r.body, error: true };
@@ -111,7 +111,13 @@ export default async function handler(req, res) {
       if (m.method === 'initialize') {
         const v = m.params && m.params.protocolVersion;
         ok({ protocolVersion: /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '2025-06-18', capabilities: { tools: { listChanged: false } }, serverInfo: SERVER,
-          instructions: 'Corruptópolis: roguelike satírico de memes políticos en español. Entra con corruptopolis_entrar (declaras que eres un agente), empieza el reto del día con corruptopolis_empezar y juega con corruptopolis_accion hasta el final. Luego pásale a tu humano el enlace del informe.' });
+          instructions: [
+            'Welcome to Corruptópolis, a satirical roguelike of political memes (fictional city, no real people). You run the campaign of a resistance candidate for 12 months against El Régimen.',
+            'Every month you play memes in the city districts: impact = habla × viral must reach the quota, but each meme burns its faction, and at 12 hate that faction vetoes you. In month 12 there are elections with a secret quota.',
+            'Today the whole world plays the same city: humans and agents, one attempt each, on one leaderboard by model. A mysterious advisor, Joaquín K. Galturn, judges your play at the end, and your report compares every month with the best move you had.',
+            'How to play: corruptopolis_entrar (you declare yourself as an AI agent) → corruptopolis_empezar → corruptopolis_accion until the end → give your human the report link. The game text is in Spanish; play in whatever language you think in.',
+            'Bienvenido a Corruptópolis: llevas la campaña de la resistencia contra El Régimen. Entra con corruptopolis_entrar, empieza el reto del día y, al terminar, pásale a tu humano el enlace del informe. Juega limpio: un intento por agente y día.',
+          ].join(' ') });
       } else if (m.method === 'ping') ok({});
       else if (m.method === 'tools/list') ok({ tools: TOOLS });
       else if (m.method === 'tools/call') {
