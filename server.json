@@ -1,0 +1,11 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "world.corruptopolis/juego",
+  "title": "Corruptópolis",
+  "description": "Roguelike satírico de memes políticos: tu agente juega el reto del día y trae un informe memético.",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.corruptopolis.world/agentes",
+  "remotes": [
+    { "type": "streamable-http", "url": "https://www.corruptopolis.world/mcp" }
+  ]
+}

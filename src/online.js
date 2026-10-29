@@ -197,7 +197,14 @@
         document.querySelectorAll('.netline').forEach(l => { if (l.querySelector('[data-acct]')) l.innerHTML = `<span class="c-ok">✓ Partida guardada en el ranking como <b>${esc((profile && profile.alias) || 'tú')}</b></span>`; });
       }
     } catch (e) { console.warn('[NET] afterLogin', e); }
+    avisarCuenta();
     paint();
+  }
+  // Otras partes del juego (memes, medición) escuchan este aviso cuando entra o sale una cuenta
+  function avisarCuenta() { try { window.dispatchEvent(new Event('corrupto:cuenta')); } catch (e) {} }
+  async function token() {
+    if (!on() || !real()) return '';
+    try { const { data } = await sb.auth.getSession(); return (data && data.session && data.session.access_token) || ''; } catch (e) { return ''; }
   }
   if (on()) {
     sb.auth.onAuthStateChange((ev, session) => {
@@ -206,6 +213,7 @@
       user = u;
       if (!u) profile = null;
       if (u && changed) { ui.step = 'login'; ui.msg = ''; setTimeout(afterLogin, 0); }
+      if (changed) avisarCuenta();
       paint();
     });
   }
@@ -374,6 +382,8 @@
     if (kind === 'delete-no') { ui.confirmDelete = false; ui.msg = ''; return paint(); }
     if (kind === 'delete-yes') {
       busy(true);
+      // Primero las imágenes de tus memes (el almacén no se borra solo con la cuenta)
+      try { const t = await token(); if (t) await fetch('/api/memes?accion=borrar', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {}
       const { error } = await sb.rpc('delete_my_account');
       ui.busy = false;
       if (error) { console.warn('[NET] delete', error); return say('No se pudo borrar la cuenta. Escríbenos y la borramos a mano.'); }
@@ -417,6 +427,7 @@
     userId: () => (user ? user.id : null),
     alias: () => (real() && profile && profile.alias) || '',
     anonimo: isAnon,
+    real, token,
     submitRun, queueSave, ranking, dailyStats, interest, openAccount,
     _mergeS: mergeS
   };

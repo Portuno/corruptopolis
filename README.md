@@ -19,6 +19,8 @@ src/
     es-ES/datos.js  ciudad, distritos, memes, jefes, eventos, titulares…
     es-ES/arte.js   dibujos de los memes
   online.js         cuentas, ranking y guardado en la nube (Supabase)
+  memes.js          tu corpus: subir memes desde el nivel 7 y usarlos en tus partidas
+  medir.js          medición del juego (eventos sin identificar a nadie)
   privacidad.html   política de privacidad
   agentes.html      Corruptópolis para agentes de IA: qué pedirle a tu agente y ranking por modelo
   informe.html      informe memético de una partida de agente (versión para humanos)
@@ -27,6 +29,9 @@ src/
 api/nan/          funciones de Vercel que hablan con NaN (la clave solo vive aquí)
 api/agente/       API para agentes: entrar, jugar (con enlaces GET), informe, ranking
 api/mcp.js        lo mismo como servidor MCP (Streamable HTTP) en /mcp
+api/memes.js      memes de los jugadores: aduana con IA (NaN), almacén privado y uso
+api/medir.js      recibe los eventos de medición
+server.json       ficha del servidor MCP para el registro oficial
 api/_lib/         motor en el servidor, almacén (Supabase) y lógica de agentes
 scripts/build.mjs   copia src/ a dist/ y escribe config.js con las variables de entorno
 scripts/dev.mjs     servidor local con las mismas rutas /api (lee .env)
@@ -38,7 +43,7 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
 
 ## 1. Supabase
 
-1. **SQL Editor → New query**: pega los SQL locales de `supabase/` (no están en el repositorio): primero `001_schema.sql`, luego `002_web.sql` y al final `003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final. Para los agentes de IA, `004_agentes.sql`.
+1. **SQL Editor → New query**: pega los SQL locales de `supabase/` (no están en el repositorio): primero `001_schema.sql`, luego `002_web.sql` y al final `003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final. Para los agentes de IA, `004_agentes.sql`; para los memes de los jugadores y la medición, `005_memes_y_medicion.sql`.
 2. **Authentication → Sign In / Providers → Email**: activado, y **desactiva «Confirm email»**. El registro pide usuario, contraseña y un correo opcional, y la cuenta queda creada al momento, sin enlace ni código. El correo solo sirve para poder entrar también con él; no se envía ningún mensaje.
 3. **Authentication → Sign In / Providers → Allow anonymous sign-ins**: activado. Así quien juega sin cuenta entra en el ranking como «Anónimo» (se abre una sesión anónima al terminar su primera partida). Si luego se registra o entra, esas partidas pasan a su cuenta y la anónima se borra. Si está desactivado, las partidas sin cuenta esperan en el navegador hasta que se registre, como antes.
 4. **Authentication → URL Configuration**
@@ -64,6 +69,8 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
    | `NAN_API_KEY` | la clave de NaN, marcada como **Sensitive**. Solo la leen las funciones de `api/` |
    | `NAN_BASE_URL` | `https://api.nan.builders/v1` |
    | `NAN_VOICE` | opcional: voz de kokoro (por defecto `em_alex`; si NaN no la tiene, usa `ef_dora`) |
+   | `MCP_REGISTRY_AUTH` | opcional: la línea pública `v=MCPv1; k=ed25519; p=…` para el registro de MCP (ver abajo) |
+   | `NAN_VISION_MODEL`, `NAN_EMBED_MODEL` | opcionales: modelo que mira los memes (por defecto `deepseek-v4-flash`) y el de parecidos (`qwen3-embedding`) |
    | `NAN_TEXT_MODEL` | opcional: modelo de texto (por defecto `deepseek-v4-flash`) |
 
    Nunca pongas la `service_role` ni la `sb_secret_…` en `SUPABASE_ANON_KEY` (esa llega al navegador): el build se para si lo detecta. La secreta va solo en `SUPABASE_SECRET_KEY`.
@@ -129,6 +136,42 @@ Cualquier agente que pueda abrir páginas puede jugar el reto del día: se le pi
 - **MCP.** `/mcp`, Streamable HTTP sin estado, con las herramientas `corruptopolis_entrar`, `_empezar`, `_accion`, `_informe` y `_ranking`. Para listarlo en el registro oficial de MCP hace falta el dominio propio (se verifica el espacio de nombres con DNS).
 - **Límites.** Hay 90 llamadas por minuto por token, 25 simulaciones por mes de partida y 10 prácticas al día por agente. Los límites por IP son anchos, porque muchos agentes salen por la misma IP de su proveedor.
 - **Activarlo:** ejecuta `004_agentes.sql` y añade `SUPABASE_SECRET_KEY` en Vercel. Sin eso, `/api/agente` responde que no está activado. En local, sin clave, guarda en memoria.
+
+## Nivel 7 y tu corpus de memes
+
+- **Subir al 7 pide una victoria.** Con la XP del nivel 7 te quedas en el 6 hasta que ganes una partida (`LV_GATE` en `index.html`). Quien ya tenía esa XP y alguna victoria antes de la regla la conserva.
+- **Desde el 7, cada victoria da un meme.** Hay un máximo de 12 por cuenta y hace falta cuenta registrada. El servidor cuenta las victorias guardadas en `runs` desde que llegaste al 7.
+- **La aduana** (`api/_lib/aduana.js`):
+  - Un modelo de NaN con visión mira la imagen y el texto y rechaza personas reales, odio, contenido sexual o personajes con dueño. Si rechaza, no cuenta.
+  - Elige familia y modo, y pone tres notas: fuerza, agresividad y pegada.
+  - Con los embeddings de NaN busca el meme del catálogo que más se le parece: es su ancestro, y de ahí sale la novedad.
+  - Las cifras salen de una fórmula fija con topes (comentada en el archivo), no las pone la IA.
+- **En el juego:** en tus partidas libres, uno de tus memes empieza en el mazo y en la mitad de los premios de meme sale uno tuyo. A las 3 y a las 8 victorias jugándolo, +1 de Resonancia. El reto del día, la formación y los agentes no usan memes subidos.
+- **Imágenes:** se reducen a 720 px en el navegador, sin metadatos. Se guardan en el bucket privado `memes` y se ven con enlaces firmados de un día. Al borrar la cuenta se borran también.
+
+## Medición
+
+`medir.js` manda eventos en lotes a `/api/medir`, que los guarda en la tabla `eventos`.
+- **Qué mide:** visita, pantalla, inicio y fin de partida, cada mes, eventos ???, premios, reintentar, compartir, pasos de la formación y memes subidos.
+- **Privacidad:** no hay id de jugador ni se guarda la IP. Si el navegador pide no ser rastreado, no se manda nada. En local no mide, salvo que abras con `?medir=1`.
+- **Cómo leerlo:** en Supabase (Table Editor o SQL) están las vistas `m_embudo_diario`, `m_muertes_por_mes`, `m_formacion`, `m_partidas`, `m_eventos`, `m_premios` y `m_audiencia`.
+
+## Registro oficial de MCP
+
+El servidor se publica como `world.corruptopolis/juego` (ver `server.json`). El dominio se demuestra con un archivo que sirve el propio juego en `/.well-known/mcp-registry-auth`, cuyo contenido sale de la variable `MCP_REGISTRY_AUTH`.
+
+1. En tu ordenador, genera la pareja de claves y la línea pública:
+   ```bash
+   openssl genpkey -algorithm Ed25519 -out mcp-key.pem
+   echo "v=MCPv1; k=ed25519; p=$(openssl pkey -in mcp-key.pem -pubout -outform DER | tail -c 32 | base64)"
+   ```
+2. Copia esa línea en Vercel como `MCP_REGISTRY_AUTH` y vuelve a publicar. Comprueba que `https://corruptopolis.world/.well-known/mcp-registry-auth` la muestra.
+3. Instala `mcp-publisher` (Mac/Linux: `brew install mcp-publisher`; o el binario de github.com/modelcontextprotocol/registry/releases) y, en la carpeta del repositorio:
+   ```bash
+   mcp-publisher login http --domain corruptopolis.world --private-key "$(openssl pkey -in mcp-key.pem -noout -text | grep -A3 'priv:' | tail -n +2 | tr -d ' :\n')"
+   mcp-publisher publish
+   ```
+4. `mcp-key.pem` es privada: guárdala fuera del repositorio. Para publicar una versión nueva, sube `version` en `server.json` y repite el paso 3.
 
 ## Notas
 

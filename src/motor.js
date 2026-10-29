@@ -18,6 +18,10 @@ const RULE_MONTHS = [4,8,12];
 const VETO = 12;
 const PADRON = [.14,.21,.13,.19,.16,.17];
 const DAY0 = Date.UTC(2026,9,1);
+// Corpus del jugador: sus memes subidos (nivel 7+), como filas de carta con id 'u:…'.
+// El navegador lo rellena al entrar con cuenta. Solo cuentan en sus partidas libres:
+// el reto del día, la formación y las partidas de agentes no lo usan (freeAll).
+let UPOOL = [];
 
 /* ---------- azar con semilla (el estado vive en G.rs) ---------- */
 function rnd(){let a=(G.rs=(G.rs+0x6D2B79F5)|0);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
@@ -34,7 +38,7 @@ function freeAll(){return G&&(G.daily||G.tut||G.lv||G.agent)}
 function canMeme(id){return freeAll()||memeUnlocked(id)}
 function canAdv(id){return freeAll()||advUnlocked(id)}
 function mk(row,uid){const mb=(typeof G!=='undefined'&&G&&!freeAll()&&uid>=0)?mastery(row[0]):0;return {uid,id:row[0],name:row[1],lin:row[2],mb,R:row[3]+mb,N:row[4],Q:row[5],terr:row[6],modo:row[7],blurb:row[8]}}
-function rowOf(id){return POOL.find(r=>r[0]===id)||EVO.find(e=>e.c[0]===id)?.c}
+function rowOf(id){return POOL.find(r=>r[0]===id)||UPOOL.find(r=>r[0]===id)||EVO.find(e=>e.c[0]===id)?.c}
 function evoPartner(card){
   for(const e of EVO){if(card.id===e.a&&G.deck.some(c=>c.id===e.b))return e;if(card.id===e.b&&G.deck.some(c=>c.id===e.a))return e}
   return null;
@@ -81,6 +85,8 @@ function mStartRun(ci){
   G.evMonths=[3+ri(2),pick([6,8]),10+ri(2)];
   G.deck=[];
   for(let l=0;l<6;l++){shuffle(POOL.filter(r=>r[2]===l&&canMeme(r[0]))).slice(0,2).forEach(r=>G.deck.push(mk(r,G.uid++)))}
+  // uno de tus memes empieza en el mazo
+  if(!freeAll()&&UPOOL.length)G.deck.push(mk(pick(UPOOL),G.uid++));
   G.famRun=[0,0,0,0,0,0];
   G.mix=D.map(()=>mixRandom(1.2));
   G.blds=D.map((d,i)=>buildings(i));
@@ -298,6 +304,8 @@ function mOffers(){
   let offers=[];
   if(elite&&G.adv.length<5)offers=advPool.slice(0,3).map(a=>({k:'adv',a}));
   else{offers=cardPool.slice(0,2).map(r=>({k:'card',r}));let ai=0;while(offers.length<2&&G.adv.length<5&&advPool[ai+1])offers.push({k:'adv',a:advPool[1+ai++]});if(G.adv.length<5&&advPool.length)offers.push({k:'adv',a:advPool[0]});else if(cardPool[2])offers.push({k:'card',r:cardPool[2]})}
+  // en la mitad de los premios de meme, uno es de tu corpus (si no lo llevas ya)
+  if(!freeAll()&&!(elite&&G.adv.length<5)){const mine=UPOOL.filter(r=>!owned.has(r[0]));if(mine.length&&rnd()<.5){const o={k:'card',r:pick(mine)};const i=offers.findIndex(x=>x.k==='card');if(i>=0)offers[i]=o;else offers.push(o)}}
   G.offers=offers;G.offerElite=elite;
   return offers;
 }

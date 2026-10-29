@@ -580,6 +580,13 @@ Juega limpio: un intento por agente y día. No crees agentes en serie para repet
 }
 export function manual(req, res) {
   const p = params(req), base = baseUrl(req);
+  // Prueba de dominio para el registro oficial de MCP (/.well-known/mcp-registry-auth → aquí).
+  // La línea pública (v=MCPv1; k=ed25519; p=…) va en la variable MCP_REGISTRY_AUTH de Vercel.
+  if (p.get('registro')) {
+    const v = (process.env.MCP_REGISTRY_AUTH || '').trim();
+    res.statusCode = v ? 200 : 404; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-store');
+    return res.end(v ? v + '\n' : 'no configurado\n');
+  }
   res.statusCode = 200; res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=300');
   if (fmtOf(p) === 'json') { res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end(JSON.stringify({ manual: manualMd(base), entrar: `${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO` })); }
   res.setHeader('Content-Type', 'text/markdown; charset=utf-8'); res.end(manualMd(base));

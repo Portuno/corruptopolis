@@ -683,6 +683,31 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .port .coach.gal.vn .gbody{font-size:18.5px;min-height:52px}
 .port .coach.gal.vn .gbody .note,.port .coach.gal.vn .gbody .wtxt{font-size:15.5px}
 @media (prefers-reduced-motion:reduce){.coach.gal.vn .gal-pic,.coach.gal.vn .gal-box,#veil,#marks .ring,#marks .tag{animation:none!important}}
+
+/* ---------- tu corpus de memes (nivel 7+) ---------- */
+#memeup{z-index:35}
+.mu-modal{width:min(1040px,100%);max-height:100%;overflow:auto}
+.mu-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.port .mu-cols{grid-template-columns:minmax(0,1fr)}
+.mu-left,.mu-form{display:flex;flex-direction:column;gap:10px;min-width:0}
+.mu-form input[type=text]{background:var(--ink);border:1px solid var(--line);color:var(--fg);padding:11px 12px;font:15px var(--f-body);width:100%}
+.mu-form input[type=text]:focus{outline:2px solid var(--sodium);outline-offset:1px}
+.mu-file{align-self:flex-start;cursor:pointer}
+.mu-prev{height:210px;border:1px dashed var(--line);background:var(--ink);display:grid;place-items:center;overflow:hidden}
+.mu-prev img{max-width:100%;max-height:100%;object-fit:contain}
+.mu-check{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--dim);cursor:pointer}
+.mu-check input{margin-top:3px;accent-color:var(--sodium)}
+.mu-res{display:flex;flex-direction:column;gap:8px}
+.mu-side{min-width:0;display:flex;flex-direction:column;gap:8px}
+.mu-grid{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow:auto;padding-right:4px}
+.mu-card{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;border:1px solid var(--lc);border-left-width:4px;background:var(--panel2);padding:10px;align-items:start}
+.mu-art{line-height:0}.mu-art svg{width:128px;height:96px}
+.mu-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mu-body b{font-family:var(--f-display);font-size:18px;line-height:1.1}
+.mu-stats{display:flex;gap:6px;flex-wrap:wrap}
+.mu-stats span{font:600 12px var(--f-mono);border:1px solid var(--line);padding:2px 7px}
+.mu-stats em{font-style:normal;color:var(--ok);margin-left:3px}
+.memeline .btn.primary{padding:8px 14px}
 </style>
 
 </head>
@@ -821,6 +846,24 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <div class="splash" id="splash" hidden></div>
 <div class="portada" id="portada" hidden></div>
 <div class="overlay" id="lvpick" hidden><div class="modal" style="width:620px;max-width:100%"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Formación del MCC</div><h2 style="font-size:28px">Repetir un nivel</h2></div><button class="btn" data-lvclose>Cerrar</button></div><div class="mmenu" id="lvpick-list" style="width:100%"></div></div></div>
+<div class="overlay" id="memeup" hidden role="dialog" aria-modal="true" aria-labelledby="mu-title"><div class="modal mu-modal">
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="eyebrow">Tu corpus · <span id="mu-count">0/12</span></div><h2 style="font-size:26px" id="mu-title">Tu corpus</h2></div><button class="btn" data-muclose>Cerrar</button></div>
+  <div class="mu-cols">
+    <div class="mu-left">
+      <div id="mu-form" class="mu-form">
+        <label class="btn mu-file">Elegir imagen<input type="file" id="mu-file" accept="image/jpeg,image/png,image/webp" hidden></label>
+        <div id="mu-prev" class="mu-prev"></div>
+        <input id="mu-titulo" type="text" maxlength="40" placeholder="Título (2 a 40 caracteres)" aria-label="Título del meme">
+        <input id="mu-texto" type="text" maxlength="140" placeholder="Qué dice el meme (opcional)" aria-label="Texto del meme">
+        <label class="mu-check"><input type="checkbox" id="mu-ok"> Es mío o puedo usarlo, y no sale ninguna persona real.</label>
+        <button class="btn primary" id="mu-send">Pasar por la aduana ▸</button>
+        <div class="hint">Una IA lo revisa y decide qué carta es. Si no lo deja pasar, no cuenta.</div>
+      </div>
+      <div id="mu-res" class="mu-res" aria-live="polite"></div>
+    </div>
+    <div class="mu-side"><div class="eyebrow">En tu corpus</div><div id="mu-list"></div></div>
+  </div>
+</div></div>
 <div class="elec" id="elec" hidden role="dialog" aria-label="Escrutinio de la elección">
   <div class="el-head"><div><div class="el-live">EN DIRECTO · ESCRUTINIO PROVISIONAL</div><h2>Elecciones generales · Corruptópolis 2032</h2></div><div id="el-boca"></div></div>
   <div class="el-body"><div class="el-cands" id="el-cands"></div><svg id="el-map" viewBox="0 0 1000 600" role="img" aria-label="Resultados por distrito"></svg></div>
@@ -841,6 +884,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <section id="s-col" class="screen" hidden>
   <div class="topbar"><div><div class="eyebrow">Todo lo que existe en Corruptópolis</div><h2 style="font-size:28px">Colección</h2></div><div class="grow"></div>
     <div class="tabs2"><button class="btn on" data-ct="memes">Memes</button><button class="btn" data-ct="rel">Reliquias</button><button class="btn" data-ct="evo">Evoluciones</button><button class="btn" data-ct="tro">Trofeos 🔒</button></div>
+    <button class="btn" id="b-corpus" data-memever hidden>Tu corpus</button>
     <button class="btn" id="b-col-back">Volver</button></div>
   <div class="filters" id="col-filters"></div>
   <div class="panel" style="gap:10px"><div class="lvlbox" id="col-lvl"></div><div class="colgrid" id="col-grid"></div><div class="pager" id="col-pager"></div></div>
@@ -891,6 +935,8 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <script src="/formacion.js"></script>
 <script src="/nan.js"></script>
 <script src="/galturn.js"></script>
+<script src="/medir.js"></script>
+<script src="/memes.js"></script>
 <script>
 /* =========================================================
    DATOS
@@ -942,7 +988,7 @@ const sfx={
 /* =========================================================
    PANTALLA / ESCALA
    ========================================================= */
-function show(n){curScreen=n;if(window.galHide)galHide();if(n!=='run'){const sp=document.getElementById('splash');if(sp)sp.hidden=true;const el=document.getElementById('elec');if(el)el.hidden=true}['casa','cand','run','end','help','rank','col'].forEach(x=>$('#s-'+x).hidden=x!==n);hideTip()}
+function show(n){if(window.MEDIR&&n!==curScreen&&!['run','end'].includes(n))MEDIR('pantalla',{p:n});curScreen=n;if(window.galHide)galHide();if(n!=='run'){const sp=document.getElementById('splash');if(sp)sp.hidden=true;const el=document.getElementById('elec');if(el)el.hidden=true}['casa','cand','run','end','help','rank','col'].forEach(x=>$('#s-'+x).hidden=x!==n);hideTip()}
 function fit(){const st=$('#stage'),fr=$('#frame');const w=st.clientWidth,h=st.clientHeight;const port=h>w*1.15;fr.classList.toggle('port',port);const fw=port?600:1600,fh=port?Math.round(Math.max(1150,Math.min(1340,600*h/w))):900;fr.style.height=port?fh+'px':'';const k=Math.min(w/fw,h/fh);fr.style.transform=`translate(${(w-fw*k)/2}px,${(h-fh*k)/2}px) scale(${k})`;fr.dataset.k=k}
 window.addEventListener('resize',()=>{const was=$('#frame').classList.contains('port');fit();if(was!==$('#frame').classList.contains('port')){const bg=$('#casa-bg');if(bg)bg.innerHTML=''}if(curScreen==='casa'){buildCasaBg();fitLogo()}});
 function fullscreen(){const el=document.documentElement;try{const p=(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -998,6 +1044,7 @@ function glyph(c){
    (formas y arquetipos; ningún personaje con titular)
    ========================================================= */
 function memeSVG(c){
+  if(window.UIMG&&UIMG[c.id])return `<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#0c1020"/><image href="${esc(UIMG[c.id])}" x="0" y="0" width="160" height="120" preserveAspectRatio="xMidYMid meet"/></svg>`;
   if(MEME_IMG[c.id])return `<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="#fff"/><image href="${MEME_IMG[c.id]}" x="0" y="0" width="160" height="120" preserveAspectRatio="xMidYMid meet"/></svg>`;
   const cap=CAP[c.id]||['',''];
   return `<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="${PAPER}"/>${memeArt(c)}${capText(cap[0],20)}${capText(cap[1],113)}</svg>`;
@@ -1016,7 +1063,9 @@ function openEvent(d){
   $('#event').hidden=false;sfx.boss();renderCoach();
 }
 function answerEvent(yes){
+  const ev=G.ev,evD=G.evD;
   if(!mAnswerEvent(yes))return;
+  if(window.MEDIR)MEDIR('evento',{id:ev.id,respuesta:yes?'si':'no',mes:G.month,distrito:evD,tipo:tipoPartida()});
   $('#event').hidden=true;sfx.buy();
   tutHit('event',yes);renderRun();
 }
@@ -1035,7 +1084,7 @@ async function loadDailyBoard(){
 function netEndLine(){
   const box=$('#e-extra');const row=G&&G.netRow;if(!box||!row||!NET_ON())return;G.netRow=null;
   const line=document.createElement('div');line.className='netline';line.innerHTML='<span class="hint">Guardando en el ranking…</span>';box.prepend(line);
-  NET.submitRun(row).then(st=>{
+  const netP=NET.submitRun(row);G.netP=netP;netP.then(st=>{
     if(st==='ok')line.innerHTML=`<span class="c-ok">✓ Partida guardada en el ranking como <b>${esc(NET.alias()||'tú')}</b></span>`;
     else if(st==='anon')line.innerHTML='<span class="c-ok">✓ En el ranking como <b>Anónimo</b></span><button class="btn" data-acct data-auth="register">Ponle tu nombre ▸</button><span class="hint">Crea tu cuenta y tus partidas pasan a ella.</span>';
     else if(st==='dup')line.innerHTML='<span class="c-warn">El reto de hoy ya estaba registrado en tu cuenta.</span>';
@@ -1060,7 +1109,13 @@ const MAX_LVL=12;
 const LVL_XP=[0,80,190,450,700,1100,1600,2200,2900,3700,4500,5300,6200];
 function lvlFromXp(x){let n=0;while(n<MAX_LVL&&x>=LVL_XP[n+1])n++;return n}
 function lvlBase(n){return n<=0?0:LVL_XP[Math.min(MAX_LVL,n)]}
-function gLevel(){return lvlFromXp(S.xp||0)}
+// Nivel 7 (interno 3) pide, además de la XP, ganar una partida: hasta entonces se queda en el 6.
+const LV_GATE=3;
+function gLevel(){const n=lvlFromXp(S.xp||0);return n>=LV_GATE&&!S.lv7?LV_GATE-1:n}
+function lv7Bloqueado(){return !S.lv7&&lvlFromXp(S.xp||0)>=LV_GATE}
+// Quien ya tenía la XP del nivel 7 y alguna victoria antes de esta regla, la conserva.
+if(!S.lv7&&lvlFromXp(S.xp||0)>=LV_GATE&&(S.wins|0)>0){S.lv7=1;save()}
+if(!S.first){S.first=Date.now();save()}
 function advReq(id){const i=ADV.findIndex(a=>a.id===id);return Math.max(0,i-ADV_START+1)}
 function advUnlocked(id){return gLevel()>=advReq(id)}
 function plays(id){return (S.mp||{})[id]||0}
@@ -1096,8 +1151,10 @@ function renderCand(){
   const b=G.boss;
   $('#rivalbar').innerHTML=`${faceSVG(b.face,90)}<div style="min-width:0"><div class="eyebrow c-odio">Te espera en las urnas</div><h3 style="font-size:22px">${b.n} · ${b.t}</h3><div class="hint" style="margin-top:4px">${esc(b.rule)}</div></div>`;
 }
+function tipoPartida(){return !G?'':G.lv?'nivel':G.daily?'dia':'libre'}
 function startRun(ci){
-  mStartRun(ci);
+  mStartRun(ci);G.t0=Date.now();
+  if(window.MEDIR)MEDIR('partida_inicio',{tipo:tipoPartida(),nivelForm:G.lv||0,nivel:nivelActual(),cand:G.cand.trait.id,defecto:G.cand.flaw.id,jefe:G.boss.id,corpus:UPOOL.length});
   if(G.daily){S.daily=S.daily||{};S.daily[G.daily]={started:true}}
   G.snap0=unlockSnapshot();
   S.seen[G.boss.id]=1;save();
@@ -1305,6 +1362,8 @@ async function launch(){
   if(!isElection()&&T>=q*2){const m=$('#map');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
   // consecuencias
   const A=mApply(R),evoTxt=A.evo&&A.evo.name;
+  R.ev.forEach(e=>{if(String(e.card.id).startsWith('u:'))(G.umemes=G.umemes||{})[e.card.id.slice(2)]=1});
+  if(window.MEDIR)MEDIR('mes_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,mes:G.month,impacto:R.T,cuota:q,odioMax:Math.max(...G.odio),memes:R.ev.length,combos:R.combos.length,salida:mOutcome(R.T,q,A.vetoF),propios:R.ev.filter(e=>String(e.card.id).startsWith('u:')).length});
   if(!G.tut&&!G.lv){S.mp=S.mp||{};R.ev.forEach(e=>{S.mp[e.card.id]=(S.mp[e.card.id]||0)+1})}
   if(A.evos.length){A.evos.forEach(x=>S.evos[x.id]=1);save()}
   await sleep(450);
@@ -1335,12 +1394,13 @@ function openReward(){
   $('#offers').innerHTML=offers.map((o,i)=>{
     if(o.k==='adv')return `<button class="offer" data-o="${i}" style="--lc:var(--warn)"><span class="kind">Asesor · ${G.adv.length}/5</span><h3>${esc(o.a.n)}</h3><span>${esc(o.a.d)}</span></button>`;
     const c=mk(o.r,-1);const partner=EVO.find(e=>(e.a===c.id&&G.deck.some(x=>x.id===e.b))||(e.b===c.id&&G.deck.some(x=>x.id===e.a)));
-    return `<button class="offer" data-o="${i}" style="--lc:${LC[c.lin]}"><span class="kind">${LIN[c.lin]}</span><span class="meme">${memeSVG(c)}</span><h3>${esc(c.name)}</h3><span class="modo-l">${modoIcon(c.modo)} ${MODO_ES[c.modo]}</span>${partner?`<span class="mono c-warn" style="font-size:11px">⚡ evoluciona con algo de tu mazo</span>`:''}</button>`;
+    return `<button class="offer" data-o="${i}" style="--lc:${LC[c.lin]}"><span class="kind">${LIN[c.lin]}${String(c.id).startsWith('u:')?' · de tu corpus':''}</span><span class="meme">${memeSVG(c)}</span><h3>${esc(c.name)}</h3><span class="modo-l">${modoIcon(c.modo)} ${MODO_ES[c.modo]}</span>${partner?`<span class="mono c-warn" style="font-size:11px">⚡ evoluciona con algo de tu mazo</span>`:''}</button>`;
   }).join('');
   $('#reward').hidden=false;
 }
 function takeOffer(i){
-  if(!mTakeOffer(i))return;
+  const o=mTakeOffer(i);if(!o)return;
+  if(window.MEDIR)MEDIR('premio',{tipo:o.k==='adv'?'asesor':String(o.r[0]).startsWith('u:')?'meme_propio':'meme',id:o.k==='adv'?o.a.id:String(o.r[0]).startsWith('u:')?'propio':o.r[0],mes:G.month,tipoPartida:tipoPartida()});
   sfx.buy();afterReward();
 }
 function afterReward(){$('#reward').hidden=true;tutHit('reward');nextMonth()}
@@ -1362,7 +1422,7 @@ function endRun(kind,f){
     const topMemes=Object.entries(G.used).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
     const row={puntos,total:G.total,win,clean,verdict,meses,jefe:G.boss.t,cand:G.cand.name,partido:G.cand.party,memes:topMemes,asesores:G.adv.map(id=>(ADV.find(a=>a.id===id)||{}).n||id),seed:G.seed,daily:!!G.daily,dia:G.daily||dayNum(),purpura:!!G.purpura,ts:Date.now()};
     S.log=S.log||[];S.log.unshift(row);S.log=S.log.slice(0,60);
-    const lv0=gLevel();S.xp=(S.xp||0)+xpGain;S.fam=S.fam||[0,0,0,0,0,0];(G.famRun||[]).forEach((v,i)=>S.fam[i]+=v);
+    const lv0=gLevel();S.xp=(S.xp||0)+xpGain;if(win&&!S.lv7&&lvlFromXp(S.xp)>=LV_GATE)S.lv7=Date.now();S.fam=S.fam||[0,0,0,0,0,0];(G.famRun||[]).forEach((v,i)=>S.fam[i]+=v);
     const s1=unlockSnapshot(),s0=G.snap0||s1;
     G.newUnl={m:s1.m.filter(x=>!s0.m.includes(x)),a:s1.a.filter(x=>!s0.a.includes(x)),lv:s1.lv>lv0?s1.lv:0,xp:xpGain};
     G.netRow=row;
@@ -1383,8 +1443,10 @@ function endRun(kind,f){
   netEndLine();
   const b=G.boss;
   $('#e-file').innerHTML=`<div class="eyebrow">Expediente del régimen</div><div class="mono c-sod" style="font-size:15px">«${esc(kind==='win'?'Esto no queda así. Tengo los servidores… tenía.':b.taunts[(S.runs)%b.taunts.length])}»</div><div class="row" style="flex-wrap:nowrap;gap:14px">${faceSVG(b.face,100)}<div><h3 style="font-size:22px">${b.n}</h3><div class="hint">${b.t}</div></div></div><p style="margin:0;font-size:14px">${esc(b.lore)}</p>${kind==='win'?`<p class="c-ok" style="margin:0;font-size:14px">${esc(b.beat)}</p>`:`<p class="hint" style="margin:0">Gánale las elecciones para cerrar su expediente.</p>`}`;
-  if(G.lv)lvEnd(kind);else lvEndRestore();
+  if(G.lv)lvEnd(kind);else{lvEndRestore();$('#b-again').textContent=win?'Una más ▸':'Reintentar ▸'}
   show('end');
+  if(window.MEDIR)MEDIR('partida_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,resultado:kind,mes:G.month,puntos:G.puntos||0,habla:G.total,seg:G.t0?Math.round((Date.now()-G.t0)/1000):0,nivel:nivelActual(),odioMax:maxO,propios:Object.keys(G.umemes||{}).length});
+  if(window.MEMES&&!G.lv){MEMES.uso(Object.keys(G.umemes||{}),win);MEMES.lineaFinal(win)}
   if(G.lv)lvEndSay(G.lv);else galRunEnd(kind);
 }
 
@@ -1502,6 +1564,7 @@ function shareText0(){
 function svgImg(svg){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))})}
 let SHARE_FMT='post';
 async function openShare(fmt){
+  if(window.MEDIR)MEDIR('compartir',{formato:fmt||'post',tipo:tipoPartida()});
   if(!G||!G.cand)return;SHARE_FMT=fmt||SHARE_FMT;
   try{await document.fonts.ready}catch(e){}
   const story=SHARE_FMT==='story';const W=story?1080:1200,H=story?1920:630,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -1577,7 +1640,7 @@ function lvlBoxHTML(){
   const lv=gLevel(),x=S.xp||0,a=lvlBase(lv),maxed=lv>=MAX_LVL,b=maxed?a:lvlBase(lv+1);
   const pct=maxed?100:Math.min(100,Math.max(0,(x-a)/(b-a)*100));
   const nextRelic=ADV.reduce((m,r)=>{const n=advReq(r.id);return n>lv&&n<m?n:m},99);
-  const hint=maxed?`${x.toLocaleString('es-ES')} XP · nivel máximo`:`${x.toLocaleString('es-ES')} / ${b.toLocaleString('es-ES')} XP${nextRelic<99?` · próxima reliquia en nivel ${dispLv(nextRelic)}`:''}`;
+  const hint=lv7Bloqueado()?`${x.toLocaleString('es-ES')} XP · gana una partida para subir al nivel 7`:maxed?`${x.toLocaleString('es-ES')} XP · nivel máximo`:`${x.toLocaleString('es-ES')} / ${b.toLocaleString('es-ES')} XP${nextRelic<99?` · próxima reliquia en nivel ${dispLv(nextRelic)}`:''}`;
   return `<div><span class="eyebrow">Nivel</span><b style="font-family:var(--f-display);font-size:26px;display:block">${dispLv(lv)}</b></div><div><div class="xp"><i style="width:${pct}%"></i></div><div class="hint mono">${hint}</div></div>
    <div class="famrow" style="flex:1;min-width:300px">${LIN.map((l,i)=>{const p=famPts(i),nx=famOrder(i).map(memeReq).find(t=>t>p);return `<div><span style="color:${LC[i]}">${l}</span> ${p}${nx?`/${nx}`:' ✓'}<div class="b"><i style="width:${nx?Math.min(100,p/nx*100):100}%;background:${LC[i]}"></i></div></div>`}).join('')}</div>`;
 }
@@ -1594,6 +1657,7 @@ function colItems(){
   return [];
 }
 function renderCol(){
+  {const b=$('#b-corpus');if(b)b.hidden=!(window.NET&&NET.real&&NET.real()&&gLevel()>=LV_GATE)}
   document.querySelectorAll('#s-col [data-ct]').forEach(b=>b.classList.toggle('on',b.dataset.ct===COL.tab));
   $('#col-lvl').innerHTML=lvlBoxHTML();
   const est=`<span class="eyebrow">Estado</span>${[['all','Todos'],['un','Desbloqueados'],['lock','Bloqueados']].map(([k,t])=>`<button class="fchip ${COL.est===k?'on':''}" data-fe="${k}">${t}</button>`).join('')}`;
@@ -1710,8 +1774,8 @@ document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]'))hid
    EVENTOS
    ========================================================= */
 $('#b-new').onclick=()=>{playMain();const f=$('#friend');if(f)f.hidden=true};
-$('#b-again').onclick=()=>{if(G&&G.lv)lvNext();else newRun()};
-$('#b-same').onclick=()=>{if(G&&G.daily){toast2('El reto del día se juega una sola vez.');return}newRun(G&&G.seed)};
+$('#b-again').onclick=()=>{if(window.galHide)galHide();if(window.MEDIR)MEDIR('reintentar',{desde:tipoPartida(),resultado:G&&G.endKind||''});if(G&&G.lv)lvNext();else newRun()};
+$('#b-same').onclick=()=>{if(G&&G.daily){toast2('El reto del día se juega una sola vez.');return}if(window.MEDIR)MEDIR('reintentar',{desde:tipoPartida(),misma:true});newRun(G&&G.seed)};
 function toast2(m){$('#e-sub').textContent=m}
 $('#b-share').onclick=()=>openShare('post');
 $('#fmt-post').onclick=()=>openShare('post');
@@ -1724,7 +1788,7 @@ $('#v-voz').checked=S.voz!==false;$('#v-voz').onchange=()=>{S.voz=$('#v-voz').ch
 if(window.NAN)NAN.check().then(e=>{$('#l-voz').hidden=!(e&&e.voz)});
 $('#splash').onclick=closeSplash;$('#el-verdict').onclick=closeElection;
 $('#b-home').onclick=()=>{music.stop();renderCasa();show('casa')};
-$('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;G=null;music.stop();renderCasa();show('casa')};
+$('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;if(window.MEDIR&&G&&G.cand)MEDIR('partida_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,resultado:'abandono',mes:G.month,puntos:0,habla:G.total||0,seg:G.t0?Math.round((Date.now()-G.t0)/1000):0,nivel:nivelActual()});G=null;music.stop();renderCasa();show('casa')};
 $('#b-cand-back').onclick=()=>{renderCasa();show('casa')};
 $('#b-help').onclick=()=>show('help');
 $('#b-tut').onclick=()=>{show('casa');openLvPick()};
@@ -1765,12 +1829,13 @@ $('#city').addEventListener('click',e=>{const qq=e.target.closest('[data-qq]');i
 $('#b-launch').onclick=launch;
 $('#b-swap').onclick=swapHand;
 $('#offers').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)takeOffer(+o.dataset.o)});
-$('#b-skip').onclick=()=>{if(!mSkipOffer())return;afterReward()};
+$('#b-skip').onclick=()=>{if(!mSkipOffer())return;if(window.MEDIR)MEDIR('premio',{tipo:'saltar',mes:G.month,tipoPartida:tipoPartida()});afterReward()};
 $('#event').addEventListener('click',e=>{const o=e.target.closest('[data-ev]');if(o)answerEvent(o.dataset.ev==='1')});
 $('#modes').addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(!m)return;if(m.classList.contains('lock')){registerInterest(m.dataset.mode);$('#mode-msg').textContent=m.dataset.mode==='USA'?'Expediente clasificado. Apuntamos que quieres jugarlo.':m.dataset.mode==='ARG'?'Todavía no. Apuntamos que te interesa.':'Todavía no. Apuntamos que te interesa.';sfx.pick()}});
 $('#coach').addEventListener('click',lvCoachClick);
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if($('#memeup')&&!$('#memeup').hidden)return;
   if(!$('#splash').hidden){if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();closeSplash()}return}
   if(!$('#share').hidden){if(e.key==='Escape')$('#share').hidden=true;return}
   if(!$('#elec').hidden){if((e.key==='Enter'||e.key===' ')&&!$('#el-verdict').hidden){e.preventDefault();closeElection()}return}
@@ -1801,6 +1866,7 @@ function friendSeed(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-acct]');if(b&&window.NET){e.preventDefault();NET.openAccount(b.dataset.auth)}});
 function start(data){
+  if(window.MEDIR)MEDIR('visita',{ref:(document.referrer&&!document.referrer.includes(location.host))?(()=>{try{return new URL(document.referrer).hostname}catch(e){return ''}})():'',semillaAmigo:/[?&]s=/.test(location.search)});
   fit();renderCasa();friendSeed();try{document.fonts&&document.fonts.ready.then(()=>{if(curScreen==='casa')fitLogo()})}catch(e){}
   if(data&&data.G&&data.G.cand&&data.G.phase!=='end'&&data.G.phase!=='elec'){G=data.G;BUSY=false;show('run');if(G.phase==='reward'){renderRun();openReward()}else renderRun();return}
   show('casa');

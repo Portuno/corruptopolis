@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(index.html|config.js|online.js|motor.js|formacion.js|galturn.js|nan.js)?",
+      "source": "/(index.html|config.js|online.js|motor.js|formacion.js|galturn.js|nan.js|medir.js|memes.js)?",
       "headers": [
         {
           "key": "Cache-Control",
@@ -44,12 +44,23 @@
     "api/mcp.js": {
       "maxDuration": 20,
       "includeFiles": "src/{motor.js,packs/es-ES/datos.js}"
+    },
+    "api/memes.js": {
+      "maxDuration": 30,
+      "includeFiles": "src/{motor.js,packs/es-ES/datos.js}"
+    },
+    "api/medir.js": {
+      "maxDuration": 10
     }
   },
   "rewrites": [
     {
       "source": "/mcp",
       "destination": "/api/mcp"
+    },
+    {
+      "source": "/.well-known/mcp-registry-auth",
+      "destination": "/api/agente?registro=1"
     }
   ]
 }

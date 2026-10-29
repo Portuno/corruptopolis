@@ -6,3 +6,6 @@ supabase/
 !.env.example
 .vercel
 .DS_Store
+
+# claves privadas (registro de MCP)
+*.pem

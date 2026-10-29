@@ -168,7 +168,7 @@ function vnAllowed(t) {
   if (!t || !t.closest) return true;
   if (VN.el && VN.el.contains(t)) return true;
   if (!t.closest('#s-run, #s-end')) return true;          // otras capas (portada, cuenta, compartir…)
-  if (t.closest('#b-mus, #b-fs2, #b-quit')) return true;   // música, pantalla completa y salir siempre
+  if (t.closest('#b-mus, #b-fs2, #b-quit, #b-again')) return true; // música, pantalla completa, salir y reintentar siempre
   return VN.mode === 'act' && VN.allow.some(a => a && a.contains(t));
 }
 // Bloqueo en captura: el motor nunca recibe el toque si no es lo señalado

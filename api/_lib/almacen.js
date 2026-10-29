@@ -29,8 +29,31 @@ function supabase() {
   };
   const one = rows => (Array.isArray(rows) && rows.length ? rows[0] : null);
   const q = encodeURIComponent;
+  const auth = { apikey: key, ...(key.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + key }) };
   return {
     tipo: 'supabase',
+    /* ---- memes de los jugadores ---- */
+    async memesDe(uid) { return req(`memes_usuario?user_id=eq.${q(uid)}&estado=neq.retirado&select=id,titulo,texto,imagen,ficha,estado,jugadas,victorias,creado&order=creado.asc`); },
+    async victoriasDesde(uid, desde) { const r = await req(`runs?user_id=eq.${q(uid)}&win=eq.true&created_at=gte.${q(desde)}&select=id&limit=200`); return r.length; },
+    async crearMeme(m) { return one(await req('memes_usuario', { method: 'POST', body: m, prefer: 'return=representation' })); },
+    async actualizarMeme(id, cambios) { return one(await req(`memes_usuario?id=eq.${q(id)}`, { method: 'PATCH', body: cambios, prefer: 'return=representation' })); },
+    async subirImagen(path, bytes, tipo) {
+      const r = await fetch(`${url}/storage/v1/object/memes/${path}`, { method: 'POST', headers: { ...auth, 'Content-Type': tipo, 'x-upsert': 'false' }, body: bytes });
+      if (!r.ok) { const t = await r.text().catch(() => ''); const e = new Error('storage ' + r.status + ' ' + t.slice(0, 200)); e.status = r.status; throw e; }
+    },
+    async borrarImagen(path) { await fetch(`${url}/storage/v1/object/memes`, { method: 'DELETE', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: [path] }) }).catch(() => {}); },
+    // Enlaces firmados (un día) para ver imágenes del bucket privado
+    async borrarMemes(uid) { await req(`memes_usuario?user_id=eq.${q(uid)}`, { method: 'DELETE' }); },
+    async firmar(paths) {
+      if (!paths.length) return {};
+      const r = await fetch(`${url}/storage/v1/object/sign/memes`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 86400, paths }) });
+      if (!r.ok) return {};
+      const out = {}; for (const x of await r.json()) if (x && x.signedURL && x.path) out[x.path] = url + '/storage/v1' + x.signedURL;
+      return out;
+    },
+    /* ---- medición ---- */
+    async guardarEventos(rows) { await req('eventos', { method: 'POST', body: rows, prefer: 'return=minimal' }); },
+
     async crearAgente(a) { return one(await req('agentes', { method: 'POST', body: a, prefer: 'return=representation' })); },
     async agentePorToken(h) { return one(await req(`agentes?token_hash=eq.${q(h)}&select=*`)); },
     async contarAgentesIp(ipHash, desde) { const r = await req(`agentes?ip_hash=eq.${q(ipHash)}&creado=gte.${q(desde)}&select=id`); return r.length; },
@@ -50,7 +73,8 @@ function supabase() {
 }
 
 /* ---------- memoria (solo desarrollo local) ---------- */
-const MEM = { agentes: [], partidas: [] };
+const MEM = { agentes: [], partidas: [], memes: [], imagenes: {}, eventos: [], runs: [] };
+export const _MEM = MEM; // para las pruebas locales
 function memoria() {
   const id = () => randomBytes(16).toString('hex').replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
   const copy = x => (x ? JSON.parse(JSON.stringify(x)) : null);
@@ -75,6 +99,15 @@ function memoria() {
         .map(p => { const a = MEM.agentes.find(x => x.id === p.agente) || {}; return { id: p.id, puntos: p.puntos, habla: p.habla, gano: p.gano, limpia: p.limpia, veredicto: p.veredicto, meses: p.meses, actualizado: p.actualizado, agentes: { nombre: a.nombre, modelo: a.modelo } }; });
     },
     async humanosDia() { return []; },
+    async memesDe(uid) { return MEM.memes.filter(m => m.user_id === uid && m.estado !== 'retirado').map(copy); },
+    async victoriasDesde(uid, desde) { return MEM.runs.filter(r => r.user_id === uid && r.win && r.created_at >= desde).length + (+process.env.MEMES_DEV_VICTORIAS || 0); },
+    async crearMeme(m) { const r = { id: id(), creado: new Date().toISOString(), estado: 'privado', jugadas: 0, victorias: 0, ...m }; MEM.memes.push(r); return copy(r); },
+    async actualizarMeme(mid, cambios) { const m = MEM.memes.find(x => x.id === mid); if (!m) return null; Object.assign(m, copy(cambios)); return copy(m); },
+    async subirImagen(path, bytes, tipo) { MEM.imagenes[path] = 'data:' + tipo + ';base64,' + Buffer.from(bytes).toString('base64'); },
+    async borrarImagen(path) { delete MEM.imagenes[path]; },
+    async borrarMemes(uid) { MEM.memes = MEM.memes.filter(m => m.user_id !== uid); },
+    async firmar(paths) { return Object.fromEntries(paths.filter(p => MEM.imagenes[p]).map(p => [p, MEM.imagenes[p]])); },
+    async guardarEventos(rows) { MEM.eventos.push(...copy(rows)); if (MEM.eventos.length > 5000) MEM.eventos.splice(0, 1000); },
   };
 }
 

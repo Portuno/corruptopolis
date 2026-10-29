@@ -342,7 +342,7 @@ function lvScript(n, m) {
 }
 function lvAllowEvent() { const st = lvStep(); if (!st || st.k === 'event' || st.k === 'free') return true; lvSay(st.k === 'next' ? 'Primero lee y pulsa «Seguir».' : 'Sigue el paso marcado.', 'hint'); return false; }
 function lvStep() { const gd = G && G.lv && G.gd; if (!gd || !gd.steps) return null; return gd.steps[gd.i] || null; }
-function lvAdvance() { const gd = G.gd; gd.i++; gd.key = ''; gd.warn = ''; gd.miss = 0; renderCoach(); }
+function lvAdvance() { const gd = G.gd; if (window.MEDIR) { const st = lvStep() || {}; MEDIR('formacion_paso', { nivel: G.lv, mes: G.month, paso: gd.i, k: st.k || '', seg: G.t0 ? Math.round((Date.now() - G.t0) / 1000) : 0 }); } gd.i++; gd.key = ''; gd.warn = ''; gd.miss = 0; renderCoach(); }
 function lvSay(t, kind, at) { if (!G || !G.lv) return; G.gd.warn = t; G.gd.warnKind = kind || 'warn'; G.gd.warnAt = at || null; G.gd.key = ''; renderCoach(); }
 
 // Ganchos que usa el motor (mismo nombre que el tutorial anterior)
@@ -538,6 +538,7 @@ function lvCoachClick(e) {
   if (!en) return;
   // salir pide un segundo toque: en el móvil es fácil tocarlo sin querer
   if (!G.gd.quit) { G.gd.quit = true; G.gd.key = ''; renderCoach(); clearTimeout(G.gd.quitT); const gd = G.gd; gd.quitT = setTimeout(() => { gd.quit = false; gd.key = ''; if (G && G.gd === gd) renderCoach(); }, 3000); return; }
+  if (window.MEDIR) MEDIR('formacion_salir', { nivel: G.lv, mes: G.month, paso: G.gd.i, seg: G.t0 ? Math.round((Date.now() - G.t0) / 1000) : 0 });
   lvHide(); G = null; music.stop(); renderCasa(); show('casa');
 }
 

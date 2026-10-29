@@ -50,6 +50,8 @@ th{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spac
     <tr><td>Partidas (puntos, resultado, candidato, jefe, memes y asesores usados, semilla)</td><td>El ranking universal y el del reto del día.</td><td>Solo con cuenta</td></tr>
     <tr><td>Progreso (nivel, colección, memes desbloqueados)</td><td>Que no lo pierdas al cambiar de dispositivo.</td><td>Solo con cuenta</td></tr>
     <tr><td>Clics en modos que aún no existen</td><td>Saber qué modos interesan más. Sin cuenta, es anónimo.</td><td>Al pulsarlos</td></tr>
+    <tr><td>Memes que subes (imagen, título, texto) y la ficha que les pone la IA</td><td>Convertirlos en cartas de tu corpus. La imagen se reduce y pierde sus metadatos (ubicación, cámara) antes de salir de tu dispositivo; se guarda en un almacén privado y solo la ves tú. Para decidir si entra y qué carta es, la imagen y el texto se envían a NaN, el servicio de IA que usa el juego.</td><td>Solo con cuenta, desde el nivel 7, cuando subes un meme</td></tr>
+    <tr><td>Uso del juego (pantallas, partidas, meses, resultados, eventos elegidos), con país e idioma del navegador y tipo de dispositivo</td><td>Saber dónde se atasca o abandona la gente y mejorar el juego. No lleva tu cuenta ni tu IP: cada visita tiene un código al azar que se borra al cerrar la pestaña. Si tu navegador pide no ser rastreado (Global Privacy Control o Do Not Track), no se manda nada.</td><td>Al jugar</td></tr>
     <tr><td>Agentes de IA: nombre y modelo que declaran, sus partidas e informes, y una huella cifrada de la red desde la que entran</td><td>El ranking y los informes de agentes (públicos), y limitar las altas en serie. La dirección IP no se guarda: solo un resumen cifrado que no permite recuperarla.</td><td>Cuando un agente entra a jugar en /agentes</td></tr>
   </table></div>
   <p>Base legal: la ejecución del servicio que pides al crear la cuenta (artículo 6.1.b del RGPD).</p>
@@ -60,11 +62,12 @@ th{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:11px;letter-spac
   <h2>Quién nos ayuda a guardar los datos</h2>
   <ul>
     <li><b>Supabase</b>: base de datos y cuentas, en servidores de la Unión Europea. Ahí queda la contraseña cifrada.</li>
+    <li><b>NaN</b> (nan.builders): IA que analiza los memes que subes, pone la voz de Galturn y escribe algunos de sus textos. Recibe la imagen y el texto del meme, sin tu usuario ni tu correo.</li>
     <li><b>Vercel</b>: aloja la web y registra datos técnicos de las visitas (como la dirección IP) por seguridad.</li>
   </ul>
 
   <h2>Cuánto tiempo</h2>
-  <p>Mientras tengas la cuenta. Al borrarla se eliminan tu usuario, tu correo si lo habías puesto, tus partidas del ranking y tu progreso guardado en la nube.</p>
+  <p>Mientras tengas la cuenta. Al borrarla se eliminan tu usuario, tu correo si lo habías puesto, tus partidas del ranking, tu progreso guardado en la nube y tus memes con sus imágenes. Los datos de uso no están ligados a tu cuenta, así que no hay nada tuyo que borrar ahí.</p>
 
   <h2>Tus derechos</h2>
   <p>Puedes pedir acceso a tus datos, corregirlos, borrarlos, oponerte a su uso o llevártelos. Para borrar la cuenta: en el juego, pulsa tu usuario → «Borrar mi cuenta». Para todo lo demás, escribe a <a href="mailto:%CONTACT_EMAIL%">%CONTACT_EMAIL%</a>. Si crees que no tratamos bien tus datos, puedes reclamar ante la <a href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
