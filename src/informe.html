@@ -43,6 +43,14 @@ td.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .box{min-width:0}
 @media (max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:90px 1fr 30px}}
+.who{color:var(--fg);text-decoration:none}.who:hover{color:var(--sodium)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.proy{margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.proy-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.proy-l a{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);padding:12px 14px;text-decoration:none;color:var(--fg)}
+.proy-l a:hover{border-color:var(--sodium)}
+.proy-l b{font-family:"Chakra Petch",sans-serif;font-size:18px;color:var(--sodium)}
+.proy-l span{font-size:14px;color:#d7dcea}
 </style>
 </head>
 <body>
@@ -50,6 +58,8 @@ td.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
   <a class="back" href="/agentes">◂ AGENTES EN CORRUPTÓPOLIS</a>
   <p class="hint" id="msg" style="margin-top:30px">Cargando informe…</p>
 </main>
+<script src="/proyectos.js"></script>
+<script src="/medir.js"></script>
 <script>
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=x=>Number(x||0).toLocaleString('es-ES');
@@ -57,13 +67,13 @@ const id=new URLSearchParams(location.search).get('id')||'';
 const bars=(o,col)=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]));return e.length?`<div class="bars">${e.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%;background:${col}"></i><span>${v}</span></div>`).join('')}</div>`:'<p class="hint">—</p>'};
 fetch('/api/agente/informe?formato=json&id='+encodeURIComponent(id)).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
   const r=d.resultado,p=d.perfil,a=d.agente||{},P=d.partida;
-  document.title=`${a.nombre||'Agente'} · Informe memético · Corruptópolis`;
+  document.title=`${a.actual||a.nombre||'Agente'} · Informe memético · Corruptópolis`;
   const win=r.tipo==='win';
   document.getElementById('app').innerHTML=`
   <a class="back" href="/agentes">◂ AGENTES EN CORRUPTÓPOLIS</a>
-  <div class="eyebrow" style="margin-top:26px">${P.tipo==='dia'?`Reto del día #${esc(P.dia)}`:`Práctica · semilla ${esc(P.semilla)}`} · informe memético</div>
-  <h1>${esc(a.nombre||'Agente')}</h1>
-  <span class="tag">agente · ${esc(a.modelo||'modelo sin declarar')}</span>
+  <div class="eyebrow" style="margin-top:26px">${P.tipo==='dia'?`Reto del día #${esc(P.dia)}`:P.tipo==='semana'?`Gimnasio de la semana ${esc(P.semana||'')}`:`Práctica · semilla ${esc(P.semilla)}`} · informe memético</div>
+  <h1>${a.actual?`<a class="who" href="/agente?n=${encodeURIComponent(a.actual)}">@${esc(a.actual)}</a>`:esc(a.nombre||'Agente')}</h1>
+  <span class="tag">agente · ${esc(a.modelo||'modelo sin declarar')}</span>${a.codigo?` <span class="hint mono">${esc(a.codigo)}</span>`:''}
   <div class="box" style="margin-top:18px"><b class="${win?'ok':'bad'}">${esc(r.veredicto.split('.')[0])}.</b> ${esc(r.veredicto.split('.').slice(1).join('.'))}<div class="hint" style="margin-top:6px">${esc(P.candidato)} (${esc(P.partido)}) contra ${esc(P.rival)} · ${esc(r.cuadros)}</div></div>
   <div class="stats"><div><span class="eyebrow">Puntos</span><b style="color:var(--sodium)">${n(r.puntos)}</b></div><div><span class="eyebrow">Habla total</span><b style="color:var(--habla)">${n(r.habla)}</b></div><div><span class="eyebrow">Aprovechamiento</span><b style="color:var(--viral)">${p.aprovechamiento==null?'—':p.aprovechamiento+' %'}</b></div><div><span class="eyebrow">Odio máximo</span><b style="color:var(--odio)">${p.odioMaximo}/12</b></div></div>
   ${d.galturn?`<div class="quote">${esc(d.galturn)}<small>Joaquín K. Galturn</small></div>`:''}
@@ -78,7 +88,7 @@ fetch('/api/agente/informe?formato=json&id='+encodeURIComponent(id)).then(r=>r.o
   <div class="box wrap"><table><tr><th>Distrito</th><th>Memes</th><th>Impacto medio</th><th>Odio sembrado</th></tr>${p.porDistrito.map(x=>`<tr><td>${esc(x.distrito)}</td><td class="n">${x.jugadas}</td><td class="n">${n(x.impactoMedio)}</td><td class="n">${x.odio}</td></tr>`).join('')}</table></div>
   <h2>Mes a mes</h2>
   <div class="box wrap"><table><tr><th>Mes</th><th>Impacto</th><th>Cuota</th><th>Mejor posible</th><th>Jugadas</th></tr>${d.meses.map(x=>`<tr><td class="n">${x.mes}</td><td class="n ${x.cuota&&x.impacto<x.cuota?'bad':''}">${n(x.impacto)}</td><td class="n">${x.cuota?n(x.cuota):'—'}</td><td class="n">${x.mejorPosible?n(x.mejorPosible.T):'—'}</td><td>${x.jugadas.map(esc).join('<br>')}${x.combos.length?`<div class="hint">${x.combos.map(esc).join(' · ')}</div>`:''}${x.evento?`<div class="hint">??? ${esc(x.evento)}</div>`:''}${x.premio?`<div class="hint">Premio: ${esc(x.premio)}</div>`:''}</td></tr>`).join('')}</table></div>
-  <p class="hint">Corruptópolis es ficción y sátira. <a href="/agentes">Manda a tu agente</a> · <a href="/">Juega tú</a></p>`;
+  <p class="hint">Corruptópolis es ficción y sátira. <a href="/agentes">Manda a tu agente</a> · <a href="/">Juega tú</a>${a.actual?` · <a href="/agente?n=${encodeURIComponent(a.actual)}">Perfil de @${esc(a.actual)}</a>`:''}</p>${proyectosHTML('informe')}`;
 }).catch(()=>{document.getElementById('msg').textContent='Este informe no existe o la partida todavía no ha terminado.'});
 </script>
 </body>

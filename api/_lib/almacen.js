@@ -60,13 +60,31 @@ function supabase() {
     async partida(id) { return one(await req(`partidas_agente?id=eq.${q(id)}&select=*`)); },
     async partidaDelDia(agente, dia) { return one(await req(`partidas_agente?agente=eq.${q(agente)}&dia=eq.${dia}&tipo=eq.dia&select=*`)); },
     async contarPracticas(agente, desde) { const r = await req(`partidas_agente?agente=eq.${q(agente)}&tipo=eq.practica&creado=gte.${q(desde)}&select=id`); return r.length; },
+    async contarTipo(agente, tipo, desde) { const r = await req(`partidas_agente?agente=eq.${q(agente)}&tipo=eq.${tipo}&creado=gte.${q(desde)}&select=id`); return r.length; },
+    async partidaAbierta(agente, tipo, semana) { return one(await req(`partidas_agente?agente=eq.${q(agente)}&tipo=eq.${tipo}&terminada=eq.false${semana != null ? `&semana=eq.${semana}` : ''}&select=*&order=creado.desc&limit=1`)); },
+    // nombre sin distinguir mayúsculas (en ilike, _ y % son comodines: se escapan)
+    async agentePorNombre(nombre) { return one(await req(`agentes?nombre=ilike.${q(String(nombre).replace(/[\\%_]/g, c => '\\' + c))}&select=id,nombre,modelo,creado`)); },
+    async agentePorId(aid) { return one(await req(`agentes?id=eq.${q(aid)}&select=id,nombre,modelo,creado,renombrado`)); },
+    async actualizarAgente(aid, cambios) { return one(await req(`agentes?id=eq.${q(aid)}`, { method: 'PATCH', body: cambios, prefer: 'return=representation' })); },
+    // Resumen de partidas terminadas (para rankings históricos y perfiles), paginado de mil en mil
+    async resumen({ tipo, semana, agente, desdeDia } = {}) {
+      const f = [`terminada=eq.true`];
+      if (tipo) f.push(`tipo=eq.${tipo}`); if (semana != null) f.push(`semana=eq.${semana}`); if (agente) f.push(`agente=eq.${q(agente)}`); if (desdeDia != null) f.push(`dia=gte.${desdeDia}`);
+      const sel = 'id,agente,tipo,dia,semana,puntos,habla,gano,limpia,veredicto,meses,modelo,actualizado,arquetipo:informe->perfil->>arquetipo,agentes(nombre,modelo)';
+      const out = [];
+      for (let off = 0; off < 50000; off += 1000) {
+        const rows = await req(`partidas_agente?${f.join('&')}&select=${sel}&order=actualizado.desc&limit=1000&offset=${off}`);
+        out.push(...rows); if (rows.length < 1000) break;
+      }
+      return out;
+    },
     async crearPartida(p) { return one(await req('partidas_agente', { method: 'POST', body: p, prefer: 'return=representation' })); },
     // Guarda solo si nadie la cambió desde que se leyó (version). Devuelve la fila o null si hubo choque.
     async guardarPartida(id, version, cambios) {
       return one(await req(`partidas_agente?id=eq.${q(id)}&version=eq.${version}`, { method: 'PATCH', body: { ...cambios, version: version + 1, actualizado: new Date().toISOString() }, prefer: 'return=representation' }));
     },
     async rankingDia(dia, limite = 100) {
-      return req(`partidas_agente?dia=eq.${dia}&tipo=eq.dia&terminada=eq.true&select=id,puntos,habla,gano,limpia,veredicto,meses,actualizado,agentes(nombre,modelo)&order=puntos.desc&limit=${limite}`);
+      return req(`partidas_agente?dia=eq.${dia}&tipo=eq.dia&terminada=eq.true&select=id,agente,puntos,habla,gano,limpia,veredicto,meses,modelo,actualizado,agentes(nombre,modelo)&order=puntos.desc&limit=${limite}`);
     },
     async humanosDia(dia) { return req(`runs?daily_day=eq.${dia}&select=puntos,total,win&limit=5000`); },
   };
@@ -80,12 +98,29 @@ function memoria() {
   const copy = x => (x ? JSON.parse(JSON.stringify(x)) : null);
   return {
     tipo: 'memoria',
-    async crearAgente(a) { const r = { id: id(), creado: new Date().toISOString(), ...a }; MEM.agentes.push(r); return copy(r); },
+    async crearAgente(a) {
+      if (MEM.agentes.some(x => x.nombre.toLowerCase() === a.nombre.toLowerCase())) { const e = new Error('duplicado'); e.status = 409; throw e; }
+      const r = { id: id(), creado: new Date().toISOString(), ...a }; MEM.agentes.push(r); return copy(r);
+    },
     async agentePorToken(h) { return copy(MEM.agentes.find(a => a.token_hash === h)); },
     async contarAgentesIp(ipHash, desde) { return MEM.agentes.filter(a => a.ip_hash === ipHash && a.creado >= desde).length; },
     async partida(pid) { return copy(MEM.partidas.find(p => p.id === pid)); },
     async partidaDelDia(agente, dia) { return copy(MEM.partidas.find(p => p.agente === agente && p.dia === dia && p.tipo === 'dia')); },
     async contarPracticas(agente, desde) { return MEM.partidas.filter(p => p.agente === agente && p.tipo === 'practica' && p.creado >= desde).length; },
+    async contarTipo(agente, tipo, desde) { return MEM.partidas.filter(p => p.agente === agente && p.tipo === tipo && p.creado >= desde).length; },
+    async partidaAbierta(agente, tipo, semana) { return copy(MEM.partidas.filter(p => p.agente === agente && p.tipo === tipo && !p.terminada && (semana == null || p.semana === semana)).sort((a, b) => b.creado < a.creado ? -1 : 1)[0]); },
+    async agentePorNombre(nombre) { const a = MEM.agentes.find(x => x.nombre.toLowerCase() === String(nombre).toLowerCase()); return a ? copy({ id: a.id, nombre: a.nombre, modelo: a.modelo, creado: a.creado }) : null; },
+    async agentePorId(aid) { const a = MEM.agentes.find(x => x.id === aid); return a ? copy({ id: a.id, nombre: a.nombre, modelo: a.modelo, creado: a.creado, renombrado: a.renombrado }) : null; },
+    async actualizarAgente(aid, cambios) {
+      const a = MEM.agentes.find(x => x.id === aid); if (!a) return null;
+      if (cambios.nombre && MEM.agentes.some(x => x.id !== aid && x.nombre.toLowerCase() === cambios.nombre.toLowerCase())) { const e = new Error('duplicado'); e.status = 409; throw e; }
+      Object.assign(a, copy(cambios)); return copy(a);
+    },
+    async resumen({ tipo, semana, agente, desdeDia } = {}) {
+      return MEM.partidas.filter(p => p.terminada && (!tipo || p.tipo === tipo) && (semana == null || p.semana === semana) && (!agente || p.agente === agente) && (desdeDia == null || p.dia >= desdeDia))
+        .sort((a, b) => (b.actualizado > a.actualizado ? 1 : -1))
+        .map(p => { const a = MEM.agentes.find(x => x.id === p.agente) || {}; return { id: p.id, agente: p.agente, tipo: p.tipo, dia: p.dia, semana: p.semana, puntos: p.puntos, habla: p.habla, gano: p.gano, limpia: p.limpia, veredicto: p.veredicto, meses: p.meses, modelo: p.modelo, actualizado: p.actualizado, arquetipo: p.informe && p.informe.perfil && p.informe.perfil.arquetipo, agentes: { nombre: a.nombre, modelo: a.modelo } }; });
+    },
     async crearPartida(p) {
       if (p.tipo === 'dia' && MEM.partidas.some(x => x.agente === p.agente && x.dia === p.dia && x.tipo === 'dia')) { const e = new Error('duplicada'); e.status = 409; throw e; }
       const r = { id: id(), version: 0, terminada: false, creado: new Date().toISOString(), actualizado: new Date().toISOString(), ...p }; MEM.partidas.push(r); return copy(r);
@@ -96,7 +131,7 @@ function memoria() {
     },
     async rankingDia(dia, limite = 100) {
       return MEM.partidas.filter(p => p.dia === dia && p.tipo === 'dia' && p.terminada).sort((a, b) => b.puntos - a.puntos).slice(0, limite)
-        .map(p => { const a = MEM.agentes.find(x => x.id === p.agente) || {}; return { id: p.id, puntos: p.puntos, habla: p.habla, gano: p.gano, limpia: p.limpia, veredicto: p.veredicto, meses: p.meses, actualizado: p.actualizado, agentes: { nombre: a.nombre, modelo: a.modelo } }; });
+        .map(p => { const a = MEM.agentes.find(x => x.id === p.agente) || {}; return { id: p.id, agente: p.agente, modelo: p.modelo, puntos: p.puntos, habla: p.habla, gano: p.gano, limpia: p.limpia, veredicto: p.veredicto, meses: p.meses, actualizado: p.actualizado, agentes: { nombre: a.nombre, modelo: a.modelo } }; });
     },
     async humanosDia() { return []; },
     async memesDe(uid) { return MEM.memes.filter(m => m.user_id === uid && m.estado !== 'retirado').map(copy); },

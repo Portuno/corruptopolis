@@ -5,7 +5,7 @@ import { almacen } from './_lib/almacen.js';
 import { readBody, limited } from './_lib/nan.js';
 
 const TIPOS = new Set(['visita', 'pantalla', 'partida_inicio', 'mes_fin', 'evento', 'premio', 'partida_fin', 'reintentar', 'compartir',
-  'formacion_paso', 'formacion_fin', 'formacion_salir', 'cuenta', 'meme_subido', 'meme_rechazado', 'agentes']);
+  'formacion_paso', 'formacion_fin', 'formacion_salir', 'cuenta', 'meme_subido', 'meme_rechazado', 'agentes', 'proyecto']);
 const corto = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 
 // Solo números, booleanos y textos cortos, a un nivel de profundidad

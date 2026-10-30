@@ -27,7 +27,10 @@ const port = +process.env.PORT || 3000;
 createServer(async (req, res) => {
   let path;
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.statusCode = 400; return res.end(); }
-  const fn = route(path === '/mcp' ? '/api/mcp' : path.replace(/\/+$/, ''));
+  // mismas reescrituras que vercel.json
+  const RW = { '/mcp': '/api/mcp', '/api/agente/perfil': '/api/agente?accion=perfil', '/api/agente/yo': '/api/agente?accion=yo' };
+  if (RW[path]) { const [pp, qq] = RW[path].split('?'); if (qq) req.url = pp + '?' + qq + '&' + (req.url.split('?')[1] || ''); path = pp; }
+  const fn = route(path.replace(/\/+$/, ''));
   if (fn) {
     try { const mod = await import(pathToFileURL(resolve(fn)).href); return await mod.default(req, res); }
     catch (e) { console.error(e); res.statusCode = 500; return res.end('error'); }

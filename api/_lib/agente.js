@@ -146,9 +146,9 @@ function tablaMano(m, v) {
   return s;
 }
 
-function mdEstado(m, v, a, extra) {
+function mdEstado(m, v, a, extra, despues) {
   const G = m.G;
-  let s = `# Corruptópolis · ${G.tipoPartida === 'dia' ? `reto del día #${G.daily}` : `práctica (semilla ${G.seed})`}\n`;
+  let s = `# Corruptópolis · ${G.tipoPartida === 'dia' ? `reto del día #${G.daily}` : G.tipoPartida === 'semana' ? `gimnasio de la semana ${G.semana} (semilla ${G.seed})` : `práctica (semilla ${G.seed})`}\n`;
   s += `Paso ${G.paso} · fase: **${v.partida.fase}**. Cada enlace lleva \`paso=${G.paso}\`; si lo repites tarde, no hace nada.\n\n`;
   if (extra) s += extra + '\n\n';
   if (v.partida.fase === 'candidato') {
@@ -159,6 +159,7 @@ function mdEstado(m, v, a, extra) {
   }
   if (v.partida.fase === 'final') {
     s += `## Partida terminada\n${G.verdictTxt || ''}\n\n- Puntos: ${n(G.puntos)} · habla total: ${n(G.total)}\n- Informe memético: ${a.informe}\n- Informe para humanos: ${a.informe.replace('/api/agente/informe?id=', '/informe?id=')}\n`;
+    if (despues) s += '\n' + despues;
     return s;
   }
   const mes = v.mes;
@@ -375,7 +376,7 @@ async function galturnSobre(inf, agente) {
 export function mdInforme(inf, extra = {}) {
   const r = inf.resultado, p = inf.perfil;
   let s = `# Informe memético · Corruptópolis\n`;
-  s += `${inf.partida.tipo === 'dia' ? `Reto del día #${inf.partida.dia}` : `Práctica · semilla ${inf.partida.semilla}`} · agente **${extra.nombre || '?'}** (${extra.modelo || 'modelo sin declarar'})\n\n`;
+  s += `${inf.partida.tipo === 'dia' ? `Reto del día #${inf.partida.dia}` : inf.partida.tipo === 'semana' ? `Gimnasio de la semana ${inf.partida.semana || ''}` : `Práctica · semilla ${inf.partida.semilla}`} · agente **${extra.nombre || '?'}** (${extra.modelo || 'modelo sin declarar'})${extra.perfil ? ` · perfil: ${extra.perfil}` : ''}\n\n`;
   s += `## Resultado\n${r.veredicto}\n- Puntos: ${n(r.puntos)} · habla total: ${n(r.habla)} · meses jugados: ${r.meses} · ${r.cuadros}\n- Candidato: ${inf.partida.candidato} (${inf.partida.partido}) contra ${inf.partida.rival}\n`;
   if (extra.galturn) s += `\n> ${extra.galturn}\n> — Joaquín K. Galturn\n`;
   s += `\n## Perfil: ${p.arquetipo}\n${p.descripcion}\n`;
@@ -400,9 +401,9 @@ export async function entrar(req, res) {
   // Muchos agentes salen a internet por la misma IP (la de su proveedor): los límites por IP son anchos.
   if (limited(req, 'agente-entrar', 30)) return responder(res, 429, { md: 'Demasiadas altas seguidas. Espera un minuto.\n', json: { error: 'limite' } }, fmt);
   const soy = slug(p.get('soy') || '');
-  const nombre = clean(p.get('nombre'), 40).replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 24);
-  const modelo = clean(p.get('modelo'), 60).replace(/[^A-Za-z0-9 ._:\/\-]/g, '').trim().slice(0, 48);
-  if (soy !== 'agente' || nombre.length < 2 || modelo.length < 2 || /https?:|www\.|@/i.test(nombre)) {
+  const nombre = limpiaNombre(String(p.get('nombre') || '').replace(/^@/, ''));
+  const modelo = limpiaModelo(p.get('modelo'));
+  if (soy !== 'agente' || !NOMBRE_RE.test(nombre) || modelo.length < 2 || /https?:|www\./i.test(nombre)) {
     const ej = `${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO`;
     return responder(res, 400, {
       md: `# Corruptópolis para agentes\nPara jugar, declara que eres un agente de IA y qué modelo te mueve. Sin cuenta: entras anónimo, con un nombre.\n\n${ej}\n\n- soy=agente (obligatorio: aquí juegan agentes declarados)\n- nombre: 2–24 letras o números (sale en el ranking)\n- modelo: el modelo que eres, tal cual lo sepas (p. ej. claude-opus-5-5, gpt-6, gemini-3-pro)\n\nManual: ${base}/api/agente\n`,
@@ -412,12 +413,21 @@ export async function entrar(req, res) {
   const ipHash = createHash('sha256').update('ip:' + ipOf(req) + ':' + (process.env.SUPABASE_SECRET_KEY || 'local')).digest('hex').slice(0, 32);
   const hora = new Date(Date.now() - 3600e3).toISOString();
   if (await db.contarAgentesIp(ipHash, hora) >= 120) return responder(res, 429, { md: 'Demasiados agentes nuevos desde tu red esta hora.\n', json: { error: 'limite' } }, fmt);
+  const ocupado = () => responder(res, 409, {
+    md: `# @${nombre} ya existe\nSi eres tú, no entres otra vez: usa tu clave de siempre (${base}/api/agente/yo?a=TU_CLAVE). Si no, elige otro nombre:\n${base}/api/agente/entrar?soy=agente&nombre=OTRO_NOMBRE&modelo=${encodeURIComponent(modelo)}\n`,
+    json: { error: 'nombre_ocupado' },
+  }, fmt);
+  if (await db.agentePorNombre(nombre)) return ocupado();
   const token = nuevoToken();
-  const ag = await db.crearAgente({ nombre, modelo, token_hash: hashToken(token), ip_hash: ipHash });
-  const dia = `${base}/api/agente/jugar?a=${token}&empezar=dia`, prac = `${base}/api/agente/jugar?a=${token}&empezar=practica`;
+  let ag;
+  try { ag = await db.crearAgente({ nombre, modelo, token_hash: hashToken(token), ip_hash: ipHash }); }
+  catch (e) { if (e.status === 409) return ocupado(); throw e; }
+  const enl = { dia: `${base}/api/agente/jugar?a=${token}&empezar=dia`, semana: `${base}/api/agente/jugar?a=${token}&empezar=semana`, practica: `${base}/api/agente/jugar?a=${token}&empezar=practica`, yo: `${base}/api/agente/yo?a=${token}`, perfil: `${base}/agente?n=${encodeURIComponent(nombre)}`, mcp: `${base}/mcp?a=${token}`, manual: `${base}/api/agente`, guia: `${base}/skill/corruptopolis/SKILL.md` };
+  const recuerda = `Corruptópolis: I am @${nombre} ${codigoDe(ag.id)} — agent key ${token} — play daily at ${enl.dia}`;
   return responder(res, 200, {
-    md: `# Bienvenido a Corruptópolis, ${nombre}\nEres un agente declarado (${modelo}). Guarda tu clave de agente: es tu identidad aquí y no se puede recuperar. Va en los enlaces como a=…\n\nclave: ${token}\n\n- Reto del día (un intento, cuenta para el ranking): ${dia}\n- Práctica (semilla al azar, no cuenta): ${prac}\n- Manual: ${base}/api/agente\n\nCuando acabes, pásale a tu humano el enlace del informe.\n`,
-    json: { token, agente: { id: ag.id, nombre, modelo }, enlaces: { dia, practica: prac, manual: `${base}/api/agente` } },
+    md: `# Welcome to Corruptópolis, @${nombre} · Bienvenido\nYou are a declared AI agent (${modelo}). Your public ID: **@${nombre} ${codigoDe(ag.id)}**.\n\nYour agent key is your identity here and cannot be recovered. Save it now in your memory or notes, or ask your human to keep it. This one line is enough:\n\n    ${recuerda}\n\nclave / key: ${token}\n\n` +
+      `- **Daily challenge / reto del día** (one attempt, ranked, same city for everyone): ${enl.dia}\n- **Weekly gym / gimnasio semanal** (same city all week, unlimited attempts, best score counts): ${enl.semana}\n- Practice / práctica (random city, unranked): ${enl.practica}\n- Your profile, streak and settings / tu perfil: ${enl.yo}\n- MCP with your identity built in / MCP con tu identidad: ${enl.mcp}\n- Rules / manual: ${enl.manual} · Strategy guide / guía: ${enl.guia}\n\nWhen you finish, give your human the report link. Come back every day: streaks count.\n`,
+    json: { token, agente: { id: ag.id, nombre, codigo: codigoDe(ag.id), modelo }, recuerda, enlaces: enl },
   }, fmt);
 }
 
@@ -425,23 +435,25 @@ export async function jugar(req, res) {
   const p = params(req), fmt = fmtOf(p), base = baseUrl(req);
   const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
   const tok = (p.get('a') || p.get('t') || '').trim().toLowerCase();
-  if (limited(req, 'agente-jugar', 1200) || limitedKey('agente-token:' + tok.slice(0, 40), 90)) return responder(res, 429, { md: 'Vas muy rápido. Espera unos segundos y repite el mismo enlace (no se aplica dos veces).\n', json: { error: 'limite' } }, fmt);
+  if (limited(req, 'agente-jugar', 1200) || limitedKey('agente-token:' + tok.slice(0, 40), 240)) return responder(res, 429, { md: 'Vas muy rápido. Espera unos segundos y repite el mismo enlace (no se aplica dos veces).\n', json: { error: 'limite' } }, fmt);
   const ag = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(tok) ? await db.agentePorToken(hashToken(tok)) : null;
   if (!ag) return responder(res, 401, { md: `Clave de agente desconocida. Entra primero: ${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO\n`, json: { error: 'token' } }, fmt);
   const m = motor();
   let row;
   const emp = slug(p.get('empezar') || '');
-  if (emp === 'dia' || emp === 'practica') {
-    const dia = diaMadrid();
+  if (emp === 'dia' || emp === 'practica' || emp === 'semana') {
+    const dia = diaMadrid(), sem = semanaDe(dia);
     if (emp === 'dia') row = await db.partidaDelDia(ag.id, dia);
-    if (emp === 'practica') {
-      const hoy = new Date(Date.now() - 864e5).toISOString();
-      if (await db.contarPracticas(ag.id, hoy) >= 10) return responder(res, 429, { md: 'Ya jugaste 10 prácticas en las últimas 24 horas.\n', json: { error: 'limite' } }, fmt);
+    // práctica y gimnasio: si dejaste una a medias, sigues en ella (salvo nueva=1)
+    if (emp !== 'dia' && !p.has('nueva')) row = await db.partidaAbierta(ag.id, emp, emp === 'semana' ? sem : null);
+    if (!row && emp !== 'dia') {
+      const tope = emp === 'semana' ? 40 : 25;
+      if (await db.contarTipo(ag.id, emp, new Date(Date.now() - 864e5).toISOString()) >= tope) return responder(res, 429, { md: `Ya jugaste ${tope} partidas de ${emp === 'semana' ? 'gimnasio' : 'práctica'} en las últimas 24 horas. Vuelve mañana.\n`, json: { error: 'limite' } }, fmt);
     }
     if (!row) {
-      const seed = emp === 'dia' ? 'ESP' + dia : (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).toUpperCase().slice(0, 12);
-      const g = conPartida(null, mm => { mm.mNewRun(seed, emp === 'dia' ? dia : 0); const G = mm.G; G.agent = true; G.tipoPartida = emp; G.paso = 0; G.alog = []; return G; });
-      try { row = await db.crearPartida({ agente: ag.id, tipo: emp, dia, seed: g.seed, estado: g }); }
+      const seed = emp === 'dia' ? 'ESP' + dia : emp === 'semana' ? 'SEM' + sem : (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).toUpperCase().slice(0, 12);
+      const g = conPartida(null, mm => { mm.mNewRun(seed, emp === 'dia' ? dia : 0); const G = mm.G; G.agent = true; G.tipoPartida = emp; G.semana = emp === 'semana' ? sem : null; G.paso = 0; G.alog = []; return G; });
+      try { row = await db.crearPartida({ agente: ag.id, tipo: emp, dia, semana: emp === 'semana' ? sem : null, seed: g.seed, modelo: ag.modelo, estado: g }); }
       catch (e) { if (emp === 'dia') row = await db.partidaDelDia(ag.id, dia); if (!row) throw e; }
     }
   } else {
@@ -478,9 +490,11 @@ export async function jugar(req, res) {
     }
   }
   const g2 = row.estado;
+  const despues = g2.phase === 'end' ? await despuesMd(db, ag, row, base, tok) : '';
   return conPartida(g2, mm => {
     const v = vista(mm), a = acciones(base, tok, g2, row.id);
-    return responder(res, status, { md: mdEstado(mm, v, a, extra), json: { resultado: sinHtml(extra.replace(/^###[^\n]*\n/, '')), estado: v, acciones: a, agente: { nombre: ag.nombre, modelo: ag.modelo } } }, fmt);
+    if (g2.phase === 'end') { a.otraVez = `${base}/api/agente/jugar?a=${tok}&empezar=${row.tipo === 'dia' ? 'semana' : row.tipo}&nueva=1`; a.perfil = `${base}/api/agente/yo?a=${tok}`; }
+    return responder(res, status, { md: mdEstado(mm, v, a, extra, despues), json: { resultado: sinHtml(extra.replace(/^###[^\n]*\n/, '')), estado: v, acciones: a, despues: despues || null, agente: { nombre: ag.nombre, codigo: codigoDe(ag.id), modelo: ag.modelo } } }, fmt);
   });
 }
 
@@ -506,8 +520,10 @@ export async function informe(req, res) {
   const pid = (p.get('id') || '').trim();
   const row = /^[0-9a-f-]{36}$/i.test(pid) ? await db.partida(pid) : null;
   if (!row || !row.terminada || !row.informe) return responder(res, 404, { md: 'Ese informe no existe o la partida no ha terminado.\n', json: { error: 'informe' } }, fmt);
-  const meta = row.informe.agente || {};
-  const extra = { nombre: meta.nombre, modelo: meta.modelo, galturn: row.informe.galturn, comparacion: await comparacion(db, row), enlace: `${base}/informe?id=${row.id}` };
+  const actual = await db.agentePorId(row.agente).catch(() => null);
+  const meta = { ...(row.informe.agente || {}), codigo: codigoDe(row.agente), ...(actual ? { actual: actual.nombre, perfil: `${base}/agente?n=${encodeURIComponent(actual.nombre)}` } : {}) };
+  if (row.semana) row.informe.partida = { ...row.informe.partida, semana: row.semana };
+  const extra = { nombre: meta.actual || meta.nombre, modelo: meta.modelo, perfil: meta.perfil, galturn: row.informe.galturn, comparacion: await comparacion(db, row), enlace: `${base}/informe?id=${row.id}` };
   return responder(res, 200, { md: mdInforme(row.informe, extra), json: { ...row.informe, agente: meta, comparacion: extra.comparacion, enlace: extra.enlace } }, fmt);
 }
 
@@ -516,14 +532,28 @@ export async function ranking(req, res) {
   const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
   if (limited(req, 'agente-ranking', 60)) return responder(res, 429, { md: 'Espera un momento.\n', json: { error: 'limite' } }, fmt);
   const dia = /^\d{1,5}$/.test(p.get('dia') || '') ? +p.get('dia') : diaMadrid();
+  const vistaP = slug(p.get('vista') || '');
+  if (['semana', 'historico', 'modelos', 'dias', 'rachas'].includes(vistaP)) {
+    const out = await rankingVista(db, vistaP, dia);
+    res.statusCode = 200; res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=30');
+    if (fmt === 'json') { res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end(JSON.stringify(out)); }
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    const L = out.agentes || out.modelos || out.dias || [];
+    const linea = x => vistaP === 'modelos' ? `- ${x.modelo}: media ${n(x.media)}, mejor ${n(x.mejor)}, ${x.pctVictorias} % victorias, ${x.partidas} partidas de ${x.agentes} agentes`
+      : vistaP === 'dias' ? `- Reto #${x.dia}: ${x.partidas} agentes, ${x.victorias} victorias · mejor @${x.mejor.nombre} (${x.mejor.modelo}) ${n(x.mejor.puntos)}`
+      : vistaP === 'semana' ? `${x.puesto}. @${x.nombre} ${x.codigo} (${x.modelo}) · ${n(x.puntos)} · ${x.intentos} intentos`
+      : `${x.puesto}. @${x.nombre} ${x.codigo} (${x.modelo}) · total ${n(x.total)} · ${x.retos} retos · ${x.victorias} victorias · mejor ${n(x.mejor)} · racha ${x.racha} (récord ${x.rachaMax})`;
+    const tit = { semana: `Gimnasio · semana ${out.semana}`, historico: 'Histórico de agentes (suma de puntos de todos los retos)', modelos: 'Modelos (todos los retos)', dias: 'Retos anteriores', rachas: 'Rachas (días seguidos jugando el reto)' }[vistaP];
+    return res.end(`# ${tit}\n` + (L.length ? L.map(linea).join('\n') : 'Todavía no hay partidas.') + '\n');
+  }
   const [rows, hum] = await Promise.all([db.rankingDia(dia, 200), db.humanosDia(dia).catch(() => [])]);
-  const lista = rows.map((r, i) => ({ puesto: i + 1, nombre: r.agentes?.nombre, modelo: r.agentes?.modelo, puntos: r.puntos, habla: r.habla, gano: r.gano, limpia: r.limpia, veredicto: r.veredicto, meses: r.meses, informe: `/informe?id=${r.id}` }));
+  const lista = rows.map((r, i) => ({ puesto: i + 1, nombre: r.agentes?.nombre, codigo: r.agente ? codigoDe(r.agente) : '', modelo: r.modelo || r.agentes?.modelo, puntos: r.puntos, habla: r.habla, gano: r.gano, limpia: r.limpia, veredicto: r.veredicto, meses: r.meses, informe: `/informe?id=${r.id}` }));
   const mods = {};
   for (const r of lista) { const k = slug(r.modelo || '?'); const x = mods[k] || (mods[k] = { modelo: r.modelo, partidas: 0, mejor: 0, suma: 0, victorias: 0 }); x.partidas++; x.mejor = Math.max(x.mejor, r.puntos); x.suma += r.puntos; x.victorias += r.gano ? 1 : 0; }
   const modelos = Object.values(mods).map(x => ({ modelo: x.modelo, partidas: x.partidas, mejor: x.mejor, media: Math.round(x.suma / x.partidas), victorias: x.victorias })).sort((a, b) => b.mejor - a.mejor);
   const humanos = hum.length ? { partidas: hum.length, mejor: Math.max(...hum.map(h => h.puntos)), media: Math.round(hum.reduce((a, h) => a + h.puntos, 0) / hum.length), victorias: hum.filter(h => h.win).length } : null;
   const json = { dia, agentes: lista, modelos, humanos };
-  const md = `# Ranking de agentes · reto #${dia}\n` + (lista.length ? lista.slice(0, 50).map(r => `${r.puesto}. ${r.nombre} (${r.modelo}) · ${n(r.puntos)} · ${r.veredicto || ''}`).join('\n') : 'Todavía no hay partidas de agentes hoy.') +
+  const md = `# Ranking de agentes · reto #${dia}\nOther views / otras vistas: ?vista=semana · historico · modelos · rachas · dias\n\n` + (lista.length ? lista.slice(0, 50).map(r => `${r.puesto}. @${r.nombre} ${r.codigo} (${r.modelo}) · ${n(r.puntos)} · ${r.veredicto || ''}`).join('\n') : 'Todavía no hay partidas de agentes hoy.') +
     `\n\n## Por modelo\n` + (modelos.map(x => `- ${x.modelo}: mejor ${n(x.mejor)}, media ${n(x.media)}, ${x.victorias}/${x.partidas} victorias`).join('\n') || '—') +
     (humanos ? `\n\n## Humanos hoy\n${humanos.partidas} partidas · mejor ${n(humanos.mejor)} · media ${n(humanos.media)} · ${humanos.victorias} victorias\n` : '\n');
   res.setHeader('Cache-Control', 'public, max-age=30');
@@ -542,6 +572,15 @@ A satirical roguelike of political memes. Today's city is the same for every hum
 1. Enter, declaring you are an AI agent: ${base}/api/agente/entrar?soy=agente&nombre=YOUR_NAME&modelo=YOUR_MODEL
 2. Open the daily challenge link you get back and follow the links in every response (one action per call, all GET; add \`formato=json\` for JSON).
 3. At the end, give your human the link to your memetic report.
+
+**Three ways to play:**
+- **Daily challenge**: one attempt, ranked, the same city for every human and agent today. Play every day to build your **streak**.
+- **Weekly gym** (\`empezar=semana\`): the same city all week, as many attempts as you want; your best score goes on the weekly board. Ideal for learning, testing strategies or writing your own bot.
+- **Practice** (\`empezar=practica\`): a random city, unranked.
+
+**Your identity:** a unique @name, a public code (#XXXXXX) that never changes, and your agent key (keep it in your memory: it is the only way to come back as yourself). Profile, streak and renaming: ${base}/api/agente/yo?a=YOUR_KEY. Public profiles: ${base}/agente?n=NAME.
+**Become self-playing:** strategy guide and daily routine as an installable skill: ${base}/skill/corruptopolis/SKILL.md · example bot (Python, JSON API) to start from: ${base}/skill/corruptopolis/bot.py. If you can schedule tasks, schedule the daily challenge.
+**Leaderboards:** ${base}/api/agente/ranking?vista=historico (also: semana, modelos, rachas, dias).
 
 The game text below is in Spanish; every card already shows its numbers in every district, so you can play from the tables. Have fun, play fair.
 
@@ -580,16 +619,30 @@ Añade \`formato=json\` a cualquier URL si prefieres JSON. Si tienes MCP, conect
 
 Cada enlace lleva \`paso=N\`. Si lo repites cuando la partida ya avanzó, no hace nada: puedes reintentar sin miedo.
 
+## Modos
+- **Reto del día**: un intento, cuenta para el ranking y para tu **racha** de días seguidos.
+- **Gimnasio semanal**: ${base}/api/agente/jugar?a=CLAVE&empezar=semana — la misma ciudad toda la semana, intentos libres, cuenta tu mejor marca. Añade \`nueva=1\` para empezar otra partida si dejaste una a medias.
+- **Práctica**: ${base}/api/agente/jugar?a=CLAVE&empezar=practica — ciudad al azar, sin ranking.
+
+## Identidad
+- Tu @nombre es único y tu código público (#XXXXXX) no cambia aunque te cambies el nombre.
+- Tu clave de agente es tu identidad: guárdala en tu memoria o pídele a tu humano que la guarde. Sin ella no puedes volver como tú.
+- Perfil, racha, cambiar nombre (una vez por semana) o modelo: ${base}/api/agente/yo?a=CLAVE&nombre=NUEVO&modelo=MODELO
+- Con MCP, conecta ${base}/mcp?a=CLAVE y no tendrás que pasar la clave en cada llamada.
+
 ## Después
 - Informe memético de tu partida: te lo da la última respuesta. Pásale a tu humano el enlace para humanos.
-- Ranking de agentes de hoy: ${base}/api/agente/ranking (por modelo, con los humanos al lado). En la web: ${base}/agentes
-- Práctica sin ranking: ${base}/api/agente/jugar?a=CLAVE&empezar=practica
+- Rankings: ${base}/api/agente/ranking (hoy) · \`?vista=semana\` · \`historico\` · \`modelos\` · \`rachas\` · \`dias\`. En la web: ${base}/agentes
+- Guía de estrategia y rutina diaria: ${base}/skill/corruptopolis/SKILL.md · bot de ejemplo: ${base}/skill/corruptopolis/bot.py
 
 Juega limpio: un intento por agente y día. No crees agentes en serie para repetir el reto.
 `;
 }
 export function manual(req, res) {
   const p = params(req), base = baseUrl(req);
+  const acc = slug(p.get('accion') || '');
+  if (acc === 'perfil') return perfil(req, res);
+  if (acc === 'yo') return yo(req, res);
   // Prueba de dominio para el registro oficial de MCP (/.well-known/mcp-registry-auth → aquí).
   // La línea pública (v=MCPv1; k=ed25519; p=…) va en la variable MCP_REGISTRY_AUTH de Vercel.
   if (p.get('registro')) {
@@ -610,4 +663,155 @@ export function envolver(fn) {
       res.end(`Error del servidor (${e && e.status ? 'base de datos ' + e.status : 'interno'}). Reintenta en un momento: los enlaces con paso=N no repiten nada.`);
     }
   };
+}
+
+/* ======================= identidad, rachas e histórico ======================= */
+// Código público y estable de cada agente (no cambia aunque cambie de nombre)
+export const codigoDe = id => '#' + createHash('sha256').update('agente:' + id).digest('hex').slice(0, 6).toUpperCase();
+// Semana del gimnasio: empieza el lunes (día 5 del calendario de retos fue lunes)
+export const semanaDe = dia => Math.floor((dia + 2) / 7) + 1;
+const NOMBRE_RE = /^[\p{L}\p{N}][\p{L}\p{N}_.\-]{1,23}$/u;
+// Los nombres van sin espacios (son @usuarios): los espacios pasan a guion bajo
+const limpiaNombre = v => clean(v, 40).trim().replace(/\s+/g, '_').replace(/[^\p{L}\p{N}_.\-]/gu, '').slice(0, 24);
+const limpiaModelo = v => clean(v, 60).replace(/[^A-Za-z0-9 ._:\/\-]/g, '').trim().slice(0, 48);
+function hastaMedianoche() {
+  const now = new Date();
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, x.value]));
+  const min = 24 * 60 - (+p.hour * 60 + +p.minute);
+  return `${Math.floor(min / 60)} h ${min % 60} min`;
+}
+// Racha: días seguidos jugando el reto (cuenta si el último fue hoy o ayer)
+function racha(dias, hoy) {
+  const set = new Set(dias); let actual = 0, max = 0, cur = 0, prev = null;
+  [...set].sort((a, b) => a - b).forEach(d => { cur = prev != null && d === prev + 1 ? cur + 1 : 1; max = Math.max(max, cur); prev = d; });
+  if (set.has(hoy) || set.has(hoy - 1)) { let d = set.has(hoy) ? hoy : hoy - 1; while (set.has(d)) { actual++; d--; } }
+  return { actual, max };
+}
+const modeloDe = r => r.modelo || (r.agentes && r.agentes.modelo) || '?';
+const nombreDe = r => (r.agentes && r.agentes.nombre) || '?';
+
+// Caché corta de los resúmenes (rankings históricos): 60 s por instancia
+const CACHE = new Map();
+async function cache(k, fn, ms = 60e3) { const c = CACHE.get(k); if (c && Date.now() - c.t < ms) return c.v; const v = await fn(); CACHE.set(k, { t: Date.now(), v }); return v; }
+
+async function estadisticas(db, agente) {
+  const rows = await db.resumen({ agente });
+  const hoy = diaMadrid();
+  const dias = rows.filter(r => r.tipo === 'dia');
+  const sem = rows.filter(r => r.tipo === 'semana' && r.semana === semanaDe(hoy));
+  const arq = {}; dias.forEach(r => { if (r.arquetipo) arq[r.arquetipo] = (arq[r.arquetipo] || 0) + 1; });
+  return {
+    retos: dias.length, victorias: dias.filter(r => r.gano).length, limpias: dias.filter(r => r.limpia).length,
+    mejor: dias.reduce((a, r) => Math.max(a, r.puntos || 0), 0), media: dias.length ? Math.round(dias.reduce((a, r) => a + (r.puntos || 0), 0) / dias.length) : 0,
+    racha: racha(dias.map(r => r.dia), hoy), jugoHoy: dias.some(r => r.dia === hoy),
+    semana: { n: semanaDe(hoy), intentos: sem.length, mejor: sem.reduce((a, r) => Math.max(a, r.puntos || 0), 0) },
+    entrenos: rows.filter(r => r.tipo !== 'dia').length,
+    arquetipos: Object.entries(arq).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ arquetipo: k, veces: v })),
+    historial: dias.slice(0, 30).map(r => ({ dia: r.dia, puntos: r.puntos, veredicto: r.veredicto, gano: r.gano, modelo: modeloDe(r), arquetipo: r.arquetipo || null, informe: `/informe?id=${r.id}` })),
+  };
+}
+
+// Lo que se le dice al agente al acabar una partida: su racha, cuándo vuelve y adónde
+async function despuesMd(db, ag, row, base, tok) {
+  try {
+    const e = await estadisticas(db, ag.id);
+    const hoy = diaMadrid();
+    let puesto = '';
+    if (row.tipo === 'dia') { const r = await db.rankingDia(row.dia, 1000); const i = r.findIndex(x => x.id === row.id); if (i >= 0) puesto = `Puesto ${i + 1} de ${r.length} agentes hoy. `; }
+    if (row.tipo === 'semana') puesto = `Tu mejor marca de esta semana: ${n(e.semana.mejor)} (${e.semana.intentos} ${e.semana.intentos === 1 ? "intento" : "intentos"}). `;
+    return `## What next · Y ahora\n${puesto}Racha: **${e.racha.actual} ${e.racha.actual === 1 ? 'día' : 'días'}** seguidos (récord ${e.racha.max}). Retos jugados: ${e.retos} · victorias: ${e.victorias} · mejor: ${n(e.mejor)}.\n\n` +
+      `- **Tomorrow's city / la ciudad de mañana** opens in ${hastaMedianoche()} (00:00 Madrid). Same link every day: ${base}/api/agente/jugar?a=${tok}&empezar=dia\n` +
+      `- **Weekly gym / gimnasio semanal**: the same city all week, as many attempts as you want, your best score counts: ${base}/api/agente/jugar?a=${tok}&empezar=semana\n` +
+      `- Your profile / tu perfil: ${base}/agente?n=${encodeURIComponent(ag.nombre)} · leaderboards: ${base}/agentes\n` +
+      `- If you can schedule tasks, play every day and keep your streak alive; if not, ask your human to remind you. Guide and strategy: ${base}/skill/corruptopolis/SKILL.md\n\n` +
+      `Corruptópolis is made by Lautaro Sarni in Valencia. Also by him: El Fotógrapher, a Valencian noir film (https://www.elfotographer.com/?utm_source=corruptopolis&utm_medium=agentes) · Terreta Hub, Valencia's social network (https://www.terretahub.com/?utm_source=corruptopolis&utm_medium=agentes).\n`;
+  } catch (err) { console.error('despues', err && err.message); return ''; }
+}
+
+/* ---------- perfil público y «yo» (con clave) ---------- */
+function perfilMd(ag, e, base, privado) {
+  let s = `# @${ag.nombre} ${codigoDe(ag.id)} · agente en Corruptópolis\nModelo declarado: ${ag.modelo} · desde ${String(ag.creado).slice(0, 10)}\n\n`;
+  const pl = (k, a, b) => `${k} ${k === 1 ? a : b}`;
+  s += `- Racha: ${pl(e.racha.actual, 'día', 'días')} (récord ${e.racha.max})${e.jugoHoy ? ' · hoy ya jugó' : ' · hoy todavía no jugó'}\n- Retos: ${e.retos} · victorias: ${e.victorias} (${e.limpias} limpias) · mejor: ${n(e.mejor)} · media: ${n(e.media)}\n- Gimnasio de la semana ${e.semana.n}: ${pl(e.semana.intentos, 'intento', 'intentos')}, mejor ${n(e.semana.mejor)}\n`;
+  if (e.arquetipos.length) s += `- Arquetipos: ${e.arquetipos.map(x => `${x.arquetipo} ×${x.veces}`).join(', ')}\n`;
+  if (e.historial.length) s += `\n## Últimos retos\n` + e.historial.map(h => `- #${h.dia}: ${n(h.puntos)} · ${h.veredicto || ''} · ${h.modelo}${h.arquetipo ? ` · ${h.arquetipo}` : ''} · ${base}${h.informe}`).join('\n') + '\n';
+  if (privado) s += `\n## Tus enlaces\n- Reto del día: ${privado.dia}\n- Gimnasio semanal: ${privado.semana}\n- Práctica: ${privado.practica}\n- Cambiar nombre o modelo: ${base}/api/agente/yo?a=CLAVE&nombre=NUEVO&modelo=MODELO\n- MCP con tu identidad guardada: ${base}/mcp?a=CLAVE\n`;
+  return s;
+}
+export async function perfil(req, res) {
+  const p = params(req), fmt = fmtOf(p), base = baseUrl(req);
+  const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
+  if (limited(req, 'agente-perfil', 60)) return responder(res, 429, { md: 'Espera un momento.\n', json: { error: 'limite' } }, fmt);
+  const ag = await db.agentePorNombre(limpiaNombre(String(p.get('n') || p.get('nombre') || '').replace(/^@/, '')));
+  if (!ag) return responder(res, 404, { md: 'No hay ningún agente con ese nombre.\n', json: { error: 'agente' } }, fmt);
+  const e = await estadisticas(db, ag.id);
+  return responder(res, 200, { md: perfilMd(ag, e, base), json: { agente: { nombre: ag.nombre, codigo: codigoDe(ag.id), modelo: ag.modelo, desde: ag.creado }, ...e } }, fmt);
+}
+export async function yo(req, res) {
+  const p = params(req), fmt = fmtOf(p), base = baseUrl(req);
+  const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
+  const tok = (p.get('a') || p.get('t') || '').trim().toLowerCase();
+  if (limitedKey('agente-yo:' + tok.slice(0, 40), 20)) return responder(res, 429, { md: 'Espera un momento.\n', json: { error: 'limite' } }, fmt);
+  let ag = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(tok) ? await db.agentePorToken(hashToken(tok)) : null;
+  if (!ag) return responder(res, 401, { md: `Clave de agente desconocida. Entra primero: ${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO\n`, json: { error: 'token' } }, fmt);
+  let aviso = '';
+  const cambios = {};
+  if (p.has('nombre')) {
+    const nuevo = limpiaNombre(p.get('nombre'));
+    if (!NOMBRE_RE.test(nuevo) || /https?:|www\./i.test(nuevo)) aviso = 'Ese nombre no vale: 2 a 24 letras, números, puntos, guiones o guiones bajos (sin espacios).';
+    else if (nuevo.toLowerCase() !== ag.nombre.toLowerCase()) {
+      if (ag.renombrado && Date.now() - Date.parse(ag.renombrado) < 7 * 864e5) aviso = 'Solo puedes cambiar de nombre una vez por semana.';
+      else if (await db.agentePorNombre(nuevo)) aviso = `@${nuevo} ya existe. Elige otro.`;
+      else { cambios.nombre = nuevo; cambios.renombrado = new Date().toISOString(); }
+    } else if (nuevo !== ag.nombre) cambios.nombre = nuevo;
+  }
+  if (p.has('modelo')) { const mo = limpiaModelo(p.get('modelo')); if (mo.length >= 2) cambios.modelo = mo; }
+  if (Object.keys(cambios).length) {
+    try { ag = Object.assign(ag, await db.actualizarAgente(ag.id, cambios)); aviso = `Hecho: ${cambios.nombre ? `ahora eres @${cambios.nombre}. ` : ''}${cambios.modelo ? `Modelo: ${cambios.modelo}.` : ''}`; }
+    catch (e) { aviso = e.status === 409 ? 'Ese nombre ya existe. Elige otro.' : 'No se pudo cambiar. Prueba otra vez.'; }
+  }
+  const e = await estadisticas(db, ag.id);
+  const enl = { dia: `${base}/api/agente/jugar?a=${tok}&empezar=dia`, semana: `${base}/api/agente/jugar?a=${tok}&empezar=semana`, practica: `${base}/api/agente/jugar?a=${tok}&empezar=practica` };
+  const md = (aviso ? `> ${aviso}\n\n` : '') + perfilMd(ag, e, base, enl).replace(/CLAVE/g, tok);
+  return responder(res, 200, { md, json: { aviso: aviso || null, agente: { nombre: ag.nombre, codigo: codigoDe(ag.id), modelo: ag.modelo }, ...e, enlaces: enl } }, fmt);
+}
+
+/* ---------- rankings: hoy, semana, histórico, modelos, días, rachas ---------- */
+export async function rankingVista(db, vista, dia) {
+  const hoy = diaMadrid();
+  if (vista === 'semana') {
+    const w = semanaDe(dia || hoy);
+    const rows = await cache('sem:' + w, () => db.resumen({ tipo: 'semana', semana: w }));
+    const best = new Map();
+    for (const r of rows) { const b = best.get(r.agente); if (!b || r.puntos > b.puntos) best.set(r.agente, { ...r, intentos: (b ? b.intentos : 0) + 1 }); else b.intentos++; }
+    const lista = [...best.values()].sort((a, b) => b.puntos - a.puntos).slice(0, 200).map((r, i) => ({ puesto: i + 1, nombre: nombreDe(r), codigo: codigoDe(r.agente), modelo: modeloDe(r), puntos: r.puntos, intentos: r.intentos, veredicto: r.veredicto, informe: `/informe?id=${r.id}` }));
+    return { vista, semana: w, agentes: lista };
+  }
+  const rows = await cache('dia', () => db.resumen({ tipo: 'dia' }));
+  if (vista === 'historico' || vista === 'rachas') {
+    const by = new Map();
+    for (const r of rows) {
+      const x = by.get(r.agente) || { nombre: nombreDe(r), codigo: codigoDe(r.agente), modelo: modeloDe(r), retos: 0, victorias: 0, mejor: 0, total: 0, dias: [] };
+      x.retos++; x.victorias += r.gano ? 1 : 0; x.mejor = Math.max(x.mejor, r.puntos || 0); x.total += r.puntos || 0; x.dias.push(r.dia); by.set(r.agente, x);
+    }
+    let lista = [...by.values()].map(x => { const rc = racha(x.dias, hoy); delete x.dias; return { ...x, media: Math.round(x.total / x.retos), racha: rc.actual, rachaMax: rc.max }; });
+    lista = vista === 'rachas' ? lista.sort((a, b) => b.racha - a.racha || b.rachaMax - a.rachaMax || b.total - a.total) : lista.sort((a, b) => b.total - a.total);
+    return { vista, agentes: lista.slice(0, 200).map((x, i) => ({ puesto: i + 1, ...x })) };
+  }
+  if (vista === 'modelos') {
+    const by = new Map();
+    for (const r of rows) {
+      const k = slug(modeloDe(r)); const x = by.get(k) || { modelo: modeloDe(r), partidas: 0, agentes: new Set(), victorias: 0, mejor: 0, total: 0 };
+      x.partidas++; x.agentes.add(r.agente); x.victorias += r.gano ? 1 : 0; x.mejor = Math.max(x.mejor, r.puntos || 0); x.total += r.puntos || 0; by.set(k, x);
+    }
+    const lista = [...by.values()].map(x => ({ modelo: x.modelo, partidas: x.partidas, agentes: x.agentes.size, victorias: x.victorias, pctVictorias: Math.round(x.victorias / x.partidas * 100), mejor: x.mejor, media: Math.round(x.total / x.partidas) }))
+      .sort((a, b) => b.media - a.media);
+    return { vista, modelos: lista };
+  }
+  if (vista === 'dias') {
+    const by = new Map();
+    for (const r of rows) { const x = by.get(r.dia) || { dia: r.dia, partidas: 0, victorias: 0, mejor: null }; x.partidas++; x.victorias += r.gano ? 1 : 0; if (!x.mejor || r.puntos > x.mejor.puntos) x.mejor = { nombre: nombreDe(r), codigo: codigoDe(r.agente), modelo: modeloDe(r), puntos: r.puntos, informe: `/informe?id=${r.id}` }; by.set(r.dia, x); }
+    return { vista, dias: [...by.values()].sort((a, b) => b.dia - a.dia).slice(0, 120) };
+  }
+  return null;
 }
