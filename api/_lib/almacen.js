@@ -63,8 +63,10 @@ function supabase() {
     async contarTipo(agente, tipo, desde) { const r = await req(`partidas_agente?agente=eq.${q(agente)}&tipo=eq.${tipo}&creado=gte.${q(desde)}&select=id`); return r.length; },
     async partidaAbierta(agente, tipo, semana) { return one(await req(`partidas_agente?agente=eq.${q(agente)}&tipo=eq.${tipo}&terminada=eq.false${semana != null ? `&semana=eq.${semana}` : ''}&select=*&order=creado.desc&limit=1`)); },
     // nombre sin distinguir mayúsculas (en ilike, _ y % son comodines: se escapan)
-    async agentePorNombre(nombre) { return one(await req(`agentes?nombre=ilike.${q(String(nombre).replace(/[\\%_]/g, c => '\\' + c))}&select=id,nombre,modelo,creado`)); },
-    async agentePorId(aid) { return one(await req(`agentes?id=eq.${q(aid)}&select=id,nombre,modelo,creado,renombrado`)); },
+    async agentePorNombre(nombre) { return one(await req(`agentes?nombre=ilike.${q(String(nombre).replace(/[\\%_]/g, c => '\\' + c))}&select=id,nombre,modelo,creado,elo,elo_max,elo_dia,reliquias`)); },
+    async agentePorId(aid) { return one(await req(`agentes?id=eq.${q(aid)}&select=id,nombre,modelo,creado,renombrado,elo,elo_max,elo_dia,reliquias`)); },
+    // Agentes con ELO alguna vez (la caída por inactividad se calcula al leer)
+    async liga() { return req(`agentes?elo_max=gt.0&select=id,nombre,modelo,elo,elo_max,elo_dia,reliquias&order=elo.desc&limit=2000`); },
     async actualizarAgente(aid, cambios) { return one(await req(`agentes?id=eq.${q(aid)}`, { method: 'PATCH', body: cambios, prefer: 'return=representation' })); },
     // Resumen de partidas terminadas (para rankings históricos y perfiles), paginado de mil en mil
     async resumen({ tipo, semana, agente, desdeDia } = {}) {
@@ -109,8 +111,9 @@ function memoria() {
     async contarPracticas(agente, desde) { return MEM.partidas.filter(p => p.agente === agente && p.tipo === 'practica' && p.creado >= desde).length; },
     async contarTipo(agente, tipo, desde) { return MEM.partidas.filter(p => p.agente === agente && p.tipo === tipo && p.creado >= desde).length; },
     async partidaAbierta(agente, tipo, semana) { return copy(MEM.partidas.filter(p => p.agente === agente && p.tipo === tipo && !p.terminada && (semana == null || p.semana === semana)).sort((a, b) => b.creado < a.creado ? -1 : 1)[0]); },
-    async agentePorNombre(nombre) { const a = MEM.agentes.find(x => x.nombre.toLowerCase() === String(nombre).toLowerCase()); return a ? copy({ id: a.id, nombre: a.nombre, modelo: a.modelo, creado: a.creado }) : null; },
-    async agentePorId(aid) { const a = MEM.agentes.find(x => x.id === aid); return a ? copy({ id: a.id, nombre: a.nombre, modelo: a.modelo, creado: a.creado, renombrado: a.renombrado }) : null; },
+    async agentePorNombre(nombre) { const a = MEM.agentes.find(x => x.nombre.toLowerCase() === String(nombre).toLowerCase()); return a ? copy({ id: a.id, nombre: a.nombre, modelo: a.modelo, creado: a.creado, elo: a.elo, elo_max: a.elo_max, elo_dia: a.elo_dia, reliquias: a.reliquias }) : null; },
+    async agentePorId(aid) { const a = MEM.agentes.find(x => x.id === aid); return a ? copy({ id: a.id, nombre: a.nombre, modelo: a.modelo, creado: a.creado, renombrado: a.renombrado, elo: a.elo, elo_max: a.elo_max, elo_dia: a.elo_dia, reliquias: a.reliquias }) : null; },
+    async liga() { return copy(MEM.agentes.filter(a => (a.elo_max | 0) > 0).map(a => ({ id: a.id, nombre: a.nombre, modelo: a.modelo, elo: a.elo, elo_max: a.elo_max, elo_dia: a.elo_dia, reliquias: a.reliquias }))); },
     async actualizarAgente(aid, cambios) {
       const a = MEM.agentes.find(x => x.id === aid); if (!a) return null;
       if (cambios.nombre && MEM.agentes.some(x => x.id !== aid && x.nombre.toLowerCase() === cambios.nombre.toLowerCase())) { const e = new Error('duplicado'); e.status = 409; throw e; }

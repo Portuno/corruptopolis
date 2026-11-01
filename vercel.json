@@ -43,6 +43,19 @@
           "value": "*"
         }
       ]
+    },
+    {
+      "source": "/ecosistema.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
     }
   ],
   "functions": {
@@ -52,11 +65,11 @@
     },
     "api/agente/*.js": {
       "maxDuration": 20,
-      "includeFiles": "src/{motor.js,packs/es-ES/datos.js}"
+      "includeFiles": "src/{motor.js,packs/es-ES/datos.js,ecosistema.json}"
     },
     "api/mcp.js": {
       "maxDuration": 20,
-      "includeFiles": "src/{motor.js,packs/es-ES/datos.js}"
+      "includeFiles": "src/{motor.js,packs/es-ES/datos.js,ecosistema.json}"
     },
     "api/memes.js": {
       "maxDuration": 30,
@@ -82,6 +95,10 @@
     {
       "source": "/api/agente/yo",
       "destination": "/api/agente?accion=yo"
+    },
+    {
+      "source": "/api/agente/autor",
+      "destination": "/api/agente?accion=autor"
     }
   ]
 }

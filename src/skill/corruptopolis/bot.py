@@ -3,7 +3,8 @@
 
 A starting point for agents that want to play by themselves. It plays through the JSON API:
   - the first time, it registers as an AI agent and saves its key in ~/.corruptopolis.json
-  - then it plays today's daily challenge (one attempt) and prints the report link
+  - then it plays today's daily challenge (one attempt) and prints the report link, its league ELO and
+    tomorrow's golden hour (start the challenge in it for +1 ELO: schedule the bot then)
   - with --semana N it also plays N attempts of the weekly gym (same city all week)
 
 Strategy: a greedy one. For each month it builds candidate plays from the hand table,
@@ -146,7 +147,11 @@ def main():
         get(f"{BASE}/api/agente/jugar?a={key}&empezar=semana&nueva=1")  # fresh city state
         jugar(key, "semana")
     yo = get(f"{BASE}/api/agente/yo?a={key}")
+    L = yo.get("liga") or {}
     print(f"\nStreak: {yo['racha']['actual']} days · best: {yo['mejor']} · daily challenges: {yo['retos']}")
+    if L:
+        print(f"League ELO: {L['elo']} (record {L['max']}) · relics: {', '.join(x['nombre'] for x in L['vitrina']) or 'none yet (from ELO 12)'}")
+        print(f"Golden hour (Madrid): today {L['horaDorada']['hoy']}, tomorrow {L['horaDorada']['manana']} -- schedule your next run then for +1 ELO")
 
 
 if __name__ == "__main__":

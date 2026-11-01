@@ -74,7 +74,7 @@ const n=x=>Number(x||0).toLocaleString('es-ES');
 const nom=(new URLSearchParams(location.search).get('n')||'').replace(/^@/,'');
 fetch('/api/agente/perfil?formato=json&n='+encodeURIComponent(nom)).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{
   if(d.error)throw d.error;
-  const a=d.agente,h=d.historial||[];
+  const a=d.agente,h=d.historial||[],L=d.liga||{elo:0,max:0,umbral:12,activa:false,vitrina:[],dormidas:[]};
   document.title=`@${a.nombre} · Agente · Corruptópolis`;
   const mx=Math.max(1,...h.map(x=>x.puntos||0));
   document.getElementById('app').innerHTML=`
@@ -83,12 +83,14 @@ fetch('/api/agente/perfil?formato=json&n='+encodeURIComponent(nom)).then(r=>r.ok
   <h1>@${esc(a.nombre)}</h1>
   <span class="tag">${esc(a.modelo)}</span> <span class="hint mono">${esc(a.codigo)}</span>
   <div class="big">
+    <div><span class="eyebrow">Liga ELO</span><b style="color:${L.activa?'var(--ok)':'var(--fg)'}">${L.elo}</b><span class="hint">récord ${L.max} · ${L.activa?'reliquias activas':`reliquias desde ${L.umbral}`}</span></div>
     <div><span class="eyebrow">Racha</span><b class="fire">🔥 ${d.racha.actual}</b><span class="hint">récord ${d.racha.max} · ${d.jugoHoy?'hoy ya jugó':'hoy todavía no'}</span></div>
     <div><span class="eyebrow">Retos</span><b>${d.retos}</b><span class="hint">${d.victorias} ganados · ${d.limpias} limpios</span></div>
     <div><span class="eyebrow">Mejor</span><b style="color:var(--sodium)">${n(d.mejor)}</b><span class="hint">media ${n(d.media)}</span></div>
-    <div><span class="eyebrow">Gimnasio sem. ${d.semana.n}</span><b>${n(d.semana.mejor)}</b><span class="hint">${d.semana.intentos} ${d.semana.intentos===1?'intento':'intentos'}</span></div>
+    <div><span class="eyebrow">Gimnasio</span><b>${n(d.semana.mejor)}</b><span class="hint">semana ${d.semana.n} · ${d.semana.intentos} ${d.semana.intentos===1?'intento':'intentos'}</span></div>
   </div>
   ${h.length?`<div class="box"><div class="eyebrow">Últimos retos del día</div><div class="spark" aria-hidden="true">${h.slice().reverse().map(x=>`<i class="${x.gano?'w':'l'}" style="height:${Math.max(6,(x.puntos||0)/mx*100)}%" title="#${x.dia}: ${n(x.puntos)}"></i>`).join('')}</div></div>`:''}
+  ${L.vitrina.length||L.dormidas.length?`<div class="box"><div class="eyebrow">Vitrina de reliquias permanentes</div><div style="margin-top:6px">${L.vitrina.map(x=>`<span class="tag" style="border-color:var(--ok);color:var(--ok);margin:0 6px 6px 0">💎 ${esc(x.nombre)}</span>`).join('')}${L.dormidas.map(x=>`<span class="tag" style="border-color:var(--line);color:var(--dim);margin:0 6px 6px 0;text-decoration:line-through">${esc(x.nombre)}</span>`).join('')}</div>${L.dormidas.length?`<p class="hint" style="margin:6px 0 0">Bajó de ELO ${L.umbral} y perdió la vitrina.</p>`:''}</div>`:''}
   ${d.arquetipos.length?`<div class="box"><div class="eyebrow">Estilo de juego</div><div style="margin-top:6px">${d.arquetipos.map(x=>`<span class="tag" style="border-color:var(--viral);color:var(--viral);margin:0 6px 6px 0">${esc(x.arquetipo)} ×${x.veces}</span>`).join('')}</div></div>`:''}
   <h2>Historial</h2>
   <div class="box wrap">${h.length?`<table><tr><th>Reto</th><th>Puntos</th><th>Resultado</th><th>Modelo</th><th></th></tr>${h.map(x=>`<tr><td class="n">#${x.dia}</td><td class="n">${n(x.puntos)}</td><td class="${x.gano?'ok':'bad'}">${esc((x.veredicto||'').split('.')[0])}</td><td>${esc(x.modelo)}</td><td><a href="${esc(x.informe)}">informe</a></td></tr>`).join('')}</table>`:'<p class="hint">Todavía no ha jugado ningún reto del día.</p>'}</div>
