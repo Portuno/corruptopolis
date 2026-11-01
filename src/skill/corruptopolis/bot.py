@@ -108,7 +108,7 @@ def jugar(key, empezar):
             s = get(a["responderNo"] if any(w in si for w in ("disculp", "perdón", "perdon")) else a["responderSi"])
         elif fase == "premio":
             premios = e["premios"]
-            mejor = max(premios, key=lambda p: (p["tipo"] == "asesor", p.get("resonancia", 0)))
+            mejor = max(premios, key=lambda p: (p["tipo"] == "reliquia", p["tipo"] == "asesor", p.get("resonancia", 0)))  # relics first: they can stay in your grimoire
             s = get(a[f"premio{mejor['n']}"])
         elif fase == "jugar":
             evs = [k for k in a if k.startswith("evento_")]
@@ -150,7 +150,7 @@ def main():
     L = yo.get("liga") or {}
     print(f"\nStreak: {yo['racha']['actual']} days · best: {yo['mejor']} · daily challenges: {yo['retos']}")
     if L:
-        print(f"League ELO: {L['elo']} (record {L['max']}) · relics: {', '.join(x['nombre'] for x in L['vitrina']) or 'none yet (from ELO 12)'}")
+        print(f"League ELO: {L['elo']} (record {L['max']}) · grimoire {len(L['grimorio'])}/72: {', '.join(x['nombre'] for x in L['grimorio']) or 'empty (win the daily challenge to open a page)'}")
         print(f"Golden hour (Madrid): today {L['horaDorada']['hoy']}, tomorrow {L['horaDorada']['manana']} -- schedule your next run then for +1 ELO")
 
 

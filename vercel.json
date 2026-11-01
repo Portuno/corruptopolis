@@ -23,7 +23,7 @@
       ]
     },
     {
-      "source": "/(index.html|config.js|online.js|motor.js|formacion.js|galturn.js|nan.js|medir.js|memes.js|proyectos.js)?",
+      "source": "/(index.html|config.js|online.js|motor.js|formacion.js|galturn.js|nan.js|medir.js|memes.js|proyectos.js|reliquias.js)?",
       "headers": [
         {
           "key": "Cache-Control",
@@ -65,15 +65,15 @@
     },
     "api/agente/*.js": {
       "maxDuration": 20,
-      "includeFiles": "src/{motor.js,packs/es-ES/datos.js,ecosistema.json}"
+      "includeFiles": "src/{motor.js,reliquias.js,packs/es-ES/datos.js,ecosistema.json}"
     },
     "api/mcp.js": {
       "maxDuration": 20,
-      "includeFiles": "src/{motor.js,packs/es-ES/datos.js,ecosistema.json}"
+      "includeFiles": "src/{motor.js,reliquias.js,packs/es-ES/datos.js,ecosistema.json}"
     },
     "api/memes.js": {
       "maxDuration": 30,
-      "includeFiles": "src/{motor.js,packs/es-ES/datos.js}"
+      "includeFiles": "src/{motor.js,reliquias.js,packs/es-ES/datos.js}"
     },
     "api/medir.js": {
       "maxDuration": 10
@@ -99,6 +99,10 @@
     {
       "source": "/api/agente/autor",
       "destination": "/api/agente?accion=autor"
+    },
+    {
+      "source": "/api/agente/reliquias",
+      "destination": "/api/agente?accion=reliquias"
     }
   ]
 }

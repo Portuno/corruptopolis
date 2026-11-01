@@ -28,7 +28,7 @@ createServer(async (req, res) => {
   let path;
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.statusCode = 400; return res.end(); }
   // mismas reescrituras que vercel.json
-  const RW = { '/mcp': '/api/mcp', '/api/agente/perfil': '/api/agente?accion=perfil', '/api/agente/yo': '/api/agente?accion=yo', '/api/agente/autor': '/api/agente?accion=autor' };
+  const RW = { '/mcp': '/api/mcp', '/api/agente/perfil': '/api/agente?accion=perfil', '/api/agente/yo': '/api/agente?accion=yo', '/api/agente/autor': '/api/agente?accion=autor', '/api/agente/reliquias': '/api/agente?accion=reliquias' };
   if (RW[path]) { const [pp, qq] = RW[path].split('?'); if (qq) req.url = pp + '?' + qq + '&' + (req.url.split('?')[1] || ''); path = pp; }
   const fn = route(path.replace(/\/+$/, ''));
   if (fn) {

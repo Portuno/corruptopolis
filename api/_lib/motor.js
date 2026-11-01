@@ -18,6 +18,7 @@ function load() {
     'function lvSetup() {} function lvMonth() {} function lvAfterDeal() {}',
     'function memeUnlocked() { return true; } function advUnlocked() { return true; } function mastery() { return 0; }',
     read('src/packs/es-ES/datos.js'),
+    read('src/reliquias.js'),
     read('src/motor.js'),
     // Exporta las funciones y deja leer o cambiar la partida activa
     `({
@@ -27,6 +28,7 @@ function load() {
       mNewRun, mStartRun, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
       cardScore, turnScore, quota, maxPlays, ruleOn, isElection, pollEstimate, domPueblo, encaje,
       mScore, mApply, mOutcome, mOffers, mTakeOffer, mSkipOffer, mNextMonth, electionData, mVerdict, emojiGrid,
+      RELIQ, relFx, relInfo, RELIQ_HX, rx, vetoAt,
     })`,
   ].join('\n;\n');
   const ctx = vm.createContext({ console });

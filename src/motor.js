@@ -46,16 +46,22 @@ function evoPartner(card){
 function freshNx(){return {q:1,v:0,dv:[0,0,0,0,0,0],h1:0,ap:0,sw:0}}
 function news(html){G.ticker.unshift(html);if(G.ticker.length>14)G.ticker.pop()}
 function has(id){return G.adv.includes(id)}
+// Reliquias del grimorio (solo partidas de agentes: G.rel). Suma los efectos fx de las activas.
+const RXC={k:null,f:{}};
+function rx(k){const R=G&&G.rel;if(!R||!R.length||typeof RELIQ==='undefined')return 0;const key=R.join(',');if(RXC.k!==key){RXC.k=key;RXC.f={};for(const id of R){const r=RELIQ.find(x=>x.id===id);if(r)for(const a in r.fx)RXC.f[a]=(RXC.f[a]||0)+r.fx[a]}}return RXC.f[k]||0}
+function fl(id){return G.cand.flaw.id===id&&!rx('sinDefecto')}
+function vetoAt(){return VETO+rx('veto')}
 function quota(m){
   let q=180*Math.pow(1.43,m-1);
   if(G&&G.tut)q*=.6;
   if(G.cur&&m===G.month)q*=G.cur.q;else if(G.nx&&m===G.month+1)q*=G.nx.q;
   if(m===4||m===8)q*=1.2;if(m===12)q*=1.5;
   if(has('encuesta'))q*=.85;
+  if(G&&G.rel){q*=1-rx('q');if(m===4||m===8)q*=1-rx('qBoss');if(m===12)q*=1-rx('qElec')}
   q=Math.round(q/10)*10;
   return G&&G.lv?lvQuota(m,q):q;
 }
-function maxPlays(){return Math.max(1,3+(has('noqui')?1:0)+(G.cur?G.cur.ap:0))}
+function maxPlays(){return Math.max(1,3+(has('noqui')?1:0)+(G.cur?G.cur.ap:0)+(G.month>=7?rx('plays7'):0))}
 function ruleOn(){return RULE_MONTHS.includes(G.month)}
 function isElection(){return !!G&&!G.tut&&G.month===12}
 function mixRandom(spread){const w=PUEBLO.map(()=>.3+rnd()*spread);const s=w.reduce((a,b)=>a+b,0);const m=w.map(x=>Math.round(x/s*100));m[0]+=100-m.reduce((a,b)=>a+b,0);return m}
@@ -81,7 +87,7 @@ function mNewRun(seed,daily){
 function mStartRun(ci){
   const c=G.cands[ci];
   Object.assign(G,{nx:freshNx(),cur:freshNx(),evUsed:[],seeAll:false,purpura:null,elec:null,used:{},qq:null,light:[0,0,0,0,0,0],cand:c,month:1,odio:[0,0,0,0,0,0],adv:[],pauta:0,board:[[],[],[],[],[],[]],ticker:[],total:0,best:0,evolved:[],hist:[],uid:0,hand:[],placed:[],swaps:0,phase:'play'});
-  if(c.flaw.id==='pasado')G.odio[c.pastD]=4;
+  if(fl('pasado'))G.odio[c.pastD]=4;
   G.evMonths=[3+ri(2),pick([6,8]),10+ri(2)];
   G.deck=[];
   for(let l=0;l<6;l++){shuffle(POOL.filter(r=>r[2]===l&&canMeme(r[0]))).slice(0,2).forEach(r=>G.deck.push(mk(r,G.uid++)))}
@@ -91,13 +97,15 @@ function mStartRun(ci){
   G.mix=D.map(()=>mixRandom(1.2));
   G.blds=D.map((d,i)=>buildings(i));
   if(c.trait.id==='millonario')G.adv.push(pick(ADV.filter(a=>canAdv(a.id))).id);
+  for(let k=0;k<rx('adv');k++){const pool=ADV.filter(a=>!G.adv.includes(a.id)&&canAdv(a.id));if(pool.length&&G.adv.length<5)G.adv.push(pick(pool).id)}
   if(G.lv)lvSetup();
   news(`<b>${pick(DIARIOS)}</b> · ${esc(c.name)} lanza su candidatura: «${esc(c.slogan)}»`);
 }
 function mStartMonth(){
   G.cur=G.nx||freshNx();G.nx=freshNx();
   G.qq=null;if(G.evMonths&&G.evMonths.includes(G.month)){const a=ri(6);let b;do{b=ri(6)}while(b===a);G.qq=[a,b]}
-  G.placed=[];G.swaps=Math.max(0,(G.cand.trait.id==='militante'?2:1)+G.cur.sw);G.sel=-1;G.bardeo=null;
+  G.placed=[];G.swaps=Math.max(0,(G.cand.trait.id==='militante'?2:1)+G.cur.sw+rx('swap'));G.sel=-1;G.bardeo=null;
+  if((G.month===4||G.month===8)&&rx('reset')){odioAll(-rx('reset'));news(`<b>GRIMORIO</b> · La ciudad olvida: el odio baja ${rx('reset')} en todas partes.`)}
   G.leak={d:G.month===1?1:ri(6),t:G.month===1?A09[0]:pick(A09.slice(1))};
   do{G.counter=ri(6)}while(G.counter===G.leak.d);
   G.banned=-1;
@@ -113,7 +121,7 @@ function mStartMonth(){
   if(ruleOn())news(`<b>${esc(G.boss.t)}</b> activa su regla: ${esc(G.boss.rule.split(':')[0])}.`);
   else if(G.month>1)news(`<b>${esc(G.boss.n)}</b> · «${esc(G.boss.taunts[(G.month+G.seed.length)%G.boss.taunts.length])}»`);
 }
-function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}const d=shuffle(G.deck.slice());G.hand=d.slice(0,Math.min(7,d.length));G.placed=[];G.sel=-1}
+function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}const d=shuffle(G.deck.slice());G.hand=d.slice(0,Math.min(Math.max(3,7+rx('mano')),d.length));G.placed=[];G.sel=-1}
 
 /* ---------- jugadas ---------- */
 // Motivo por el que no se puede poner esa carta ahí, o '' si se puede (sin reglas de la formación).
@@ -188,7 +196,7 @@ function mOpenEvent(d){
 }
 function mAnswerEvent(yes){
   if(G.phase!=='event')return false;
-  applyEvent(G.ev,yes,G.evD);news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
+  applyEvent(G.ev,yes,G.evD);if(rx('evento'))G.cur.evRel=1;news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
   G.qq=null;G.phase='play';
   return true;
 }
@@ -199,17 +207,19 @@ function encaje(card,d){let m=M[card.lin][d];if(has('cura')&&d===2&&m<0)m=0;retu
 function cardScore(card,d){
   const pd=domPueblo(d);const m=encaje(card,d);const c=G.cand;
   let h=10*card.R+10*P[pd][card.modo];
-  if(c.flaw.id==='aburrido')h-=10;
+  if(fl('aburrido'))h-=10;
   if(c.trait.id==='calle'&&card.terr==='castizo')h+=20;
-  if(d===c.home)h+=25;
+  if(d===c.home)h+=25+rx('hHome');
+  if(G.rel)h+=rx('h')+rx('hl'+card.lin)+rx('hm'+card.modo);
   if(has('puntero')&&d===G.leak.d)h+=40;
   if(has('tiktoker')&&card.R<=3)h+=30;
   if(has('barra')&&d===3)h*=2;
-  if(G.boss.id==='tecnocrata'&&d===G.counter)h-=30;
-  if(G.banned===card.lin)h=0;
+  if(G.boss.id==='tecnocrata'&&d===G.counter&&!rx('contra'))h-=30;
+  if(G.banned===card.lin)h=rx('censura')?Math.floor(h/2):0;
   h=Math.max(0,h);
   let v=1+Math.max(0,m);
-  if(d===G.leak.d)v+=has('periodista')?6:3;
+  if(d===G.leak.d)v+=(has('periodista')?6:3)+rx('vLeak');
+  if(G.rel)v+=rx('v')+rx('vl'+card.lin)+rx('vm'+card.modo)+(ruleOn()?rx('vRule'):0)+(G.odio[d]>=6?rx('vOdio'):0)+(G.cur&&G.cur.evRel?rx('evento'):0);
   if(G.cur){v+=G.cur.v+G.cur.dv[d]}
   if(c.trait.id==='carisma')v+=1;
   if(c.trait.id==='nativo'&&card.lin===5)v+=2;
@@ -220,18 +230,19 @@ function cardScore(card,d){
   if(has('trolls')&&G.mix[d][0]>=20)v+=2;
   if(has('editor')&&card.modo===3)v+=4;
   if(has('vocero')&&card.modo===1)v+=G.board[d].length;
-  if(c.flaw.id==='sincalle'&&d===3)v-=1;
-  if(G.boss.id==='desaforado'&&d===G.counter)v-=2;
-  if(ruleOn()&&G.boss.id==='tecnocrata'&&!G.seeAll&&(card.lin===5||pd===5))v-=3;
+  if(fl('sincalle')&&d===3)v-=1;
+  if(G.boss.id==='desaforado'&&d===G.counter&&!rx('contra'))v-=2;
+  if(ruleOn()&&G.boss.id==='tecnocrata'&&!G.seeAll&&!rx('algoritmo')&&(card.lin===5||pd===5))v-=3;
   v=Math.max(0,v);
   let o=Math.max(0,card.Q+MODO_Q[card.modo]-m);
   if(has('cm'))o+=1;
   if(has('abogado'))o-=1;
-  if(c.flaw.id==='bocon'&&d===1)o+=1;
-  if(c.flaw.id==='alergico'&&card.modo===3)o+=2;
-  if(G.boss.id==='profeta'&&d===G.counter)o+=1;
+  if(fl('bocon')&&d===1)o+=1;
+  if(fl('alergico')&&card.modo===3)o+=2;
+  if(G.boss.id==='profeta'&&d===G.counter&&!rx('contra'))o+=1;
+  if(G.rel)o+=rx('oPlus')-rx('oMinus')-rx('ol'+card.lin)-rx('om'+card.modo);
   o=Math.max(0,o);
-  if(ruleOn()&&G.boss.id==='desaforado')o*=2;
+  if(ruleOn()&&G.boss.id==='desaforado'&&!rx('bronca'))o*=2;
   return {h,v,o,pd,m};
 }
 function turnScore(placed){
@@ -241,15 +252,21 @@ function turnScore(placed){
   Object.entries(byLin).forEach(([l,n])=>{if(n===2)combos.push([`Combo ${LIN[l]}`,2]);if(n>=3)combos.push([`Tridente ${LIN[l]}`,5])});
   const ds=[...new Set(ev.map(e=>e.d))];
   let pairs=0;for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)if(ADJ[ds[i]].includes(ds[j]))pairs++;
-  if(pairs)combos.push([`Cadena ×${pairs}`,pairs]);
+  if(pairs)combos.push([`Cadena ×${pairs}`,pairs*(1+rx('cadena'))]);
   const byModo={};ev.forEach(e=>byModo[e.card.modo]=(byModo[e.card.modo]||0)+1);
   Object.entries(byModo).forEach(([m,n])=>{if(n>=3)combos.push([`Saturación de ${MODO_ES[m]}`,3])});
-  if(ev.length>ds.length)combos.push(['Doble golpe',2]);
+  if(ev.length>ds.length)combos.push(['Doble golpe',2+rx('doble')]);
+  if(rx('vCombo')&&combos.length)combos.push(['Grimorio: combos',rx('vCombo')*combos.length]);
+  if(rx('vDist3')&&ds.length>=3)combos.push(['Grimorio: tres distritos',rx('vDist3')]);
   let persist=0;G.board.forEach(list=>list.forEach(b=>persist+=b.R*(has('bot')?10:5)));
+  if(rx('hPers'))persist=Math.round(persist*(1+rx('hPers')));
   const x=[];
   if(has('cm'))x.push(['Community Manager','cm',1.5]);
   if(has('data')&&ds.length>=3)x.push(['Data Scientist','data',2]);
   if(G.cur&&G.cur.h1&&ev.length)ev[0].h+=G.cur.h1;
+  if(rx('hFirst')&&ev.length)ev[0].h+=rx('hFirst');
+  if(rx('mult'))x.push(['Grimorio','rel',1+rx('mult')]);
+  if(G.month===12&&rx('elec'))x.push(['Grimorio (elecciones)','relE',1+rx('elec')]);
   const H=ev.reduce((a,e)=>a+e.h,0)+persist;
   const V=ev.reduce((a,e)=>a+e.v,0)+combos.reduce((a,c)=>a+c[1],0)+(has('pauta')?G.pauta:0);
   const T=Math.round(H*V*x.reduce((a,b)=>a*b[2],1));
@@ -268,9 +285,9 @@ function mApply(R){
   const T=R.T,q=R.q;
   R.ev.forEach(e=>{G.odio[e.d]+=e.o});
   const touched=new Set(R.ev.map(e=>e.d));
-  G.odio=G.odio.map((o,i)=>touched.has(i)?o:Math.max(0,o-1));
+  G.odio=G.odio.map((o,i)=>touched.has(i)?o:Math.max(0,o-1-rx('cool')));
   G.board.forEach(l=>l.forEach(b=>b.life--));G.board=G.board.map(l=>l.filter(b=>b.life>0));
-  const lifeAdj=G.cand.flaw.id==='lento'?-1:0;
+  const lifeAdj=fl('lento')?-1:0;
   R.ev.forEach(e=>G.board[e.d].push({lin:e.card.lin,R:e.card.R,life:Math.max(1,Math.ceil(e.card.N/2)+lifeAdj+(has('abuela')&&e.card.modo===1?1:0)),name:e.card.name}));
   G.total+=T;G.best=Math.max(G.best,T);G.hist.push({T,q});
   R.ev.forEach(e=>{G.used[e.card.name]=(G.used[e.card.name]||0)+1;if(G.famRun)G.famRun[e.card.lin]+=e.h*e.v/40});
@@ -283,7 +300,9 @@ function mApply(R){
     if(a&&b){G.deck=G.deck.filter(c=>c.uid!==a.uid&&c.uid!==b.uid);G.deck.push(mk(e.c,G.uid++));G.evolved.push(e.c[1]);evos.push({id:e.c[0],name:e.c[1]})}}
   const evo=evos[evos.length-1]||null;
   if(evo)news(`<b>EVOLUCIÓN</b> · Nace «${esc(evo.name)}». Ya está en tu mazo.`);
-  return {vetoF:G.odio.findIndex(o=>o>=VETO),evo,evos};
+  let vetoF=G.odio.findIndex(o=>o>=vetoAt());
+  while(vetoF>=0&&(G.escudo||0)<rx('escudo')){G.escudo=(G.escudo||0)+1;G.odio[vetoF]=9;news(`<b>GRIMORIO</b> · ${D[vetoF].n} iba a vetarte; una reliquia lo impidió. El odio vuelve a 9.`);vetoF=G.odio.findIndex(o=>o>=vetoAt())}
+  return {vetoF,evo,evos};
 }
 // Qué pasa tras lanzar (sin formación): 'veto' | 'elec' | 'cuota' | 'win' | 'next'
 function mOutcome(T,q,vetoF){
@@ -306,12 +325,15 @@ function mOffers(){
   else{offers=cardPool.slice(0,2).map(r=>({k:'card',r}));let ai=0;while(offers.length<2&&G.adv.length<5&&advPool[ai+1])offers.push({k:'adv',a:advPool[1+ai++]});if(G.adv.length<5&&advPool.length)offers.push({k:'adv',a:advPool[0]});else if(cardPool[2])offers.push({k:'card',r:cardPool[2]})}
   // en la mitad de los premios de meme, uno es de tu corpus (si no lo llevas ya)
   if(!freeAll()&&!(elite&&G.adv.length<5)){const mine=UPOOL.filter(r=>!owned.has(r[0]));if(mine.length&&rnd()<.5){const o={k:'card',r:pick(mine)};const i=offers.findIndex(x=>x.k==='card');if(i>=0)offers[i]=o;else offers.push(o)}}
+  // Partidas de agentes: tras los meses 2, 5, 7 y 10, una de las ofertas es una página del grimorio
+  if(G.relOn&&typeof RELIQ!=='undefined'&&[2,5,7,10].includes(G.month)){const pool=RELIQ.filter(r=>!G.rel.includes(r.id));if(pool.length)offers[Math.max(0,offers.length-1)]={k:'rel',r:pick(pool)}}
   G.offers=offers;G.offerElite=elite;
   return offers;
 }
 function mTakeOffer(i){
   const o=G.offers&&G.offers[i];if(!o||G.phase!=='reward')return null;
-  if(o.k==='adv'){G.adv.push(o.a.id);news(`<b>MCC</b> · Se suma ${esc(o.a.n)} al equipo.`)}
+  if(o.k==='rel'){G.rel.push(o.r.id);(G.relFound=G.relFound||[]).push(o.r.id);news(`<b>GRIMORIO</b> · Aparece la página ${o.r.p}: «${esc(o.r.n)}».`)}
+  else if(o.k==='adv'){G.adv.push(o.a.id);news(`<b>MCC</b> · Se suma ${esc(o.a.n)} al equipo.`)}
   else{G.deck.push(mk(o.r,G.uid++));news(`<b>MCC</b> · «${esc(o.r[1])}» entra al mazo.`)}
   return o;
 }
@@ -356,7 +378,7 @@ function electionData(T,q){
 function mVerdict(kind,f){
   const maxO=Math.max(...G.odio);
   let verdict,sub,col;
-  if(kind==='win'&&G.purpura)kind='purpura';
+  if(kind==='win'&&G.purpura&&!rx('purpura'))kind='purpura';
   if(kind==='purpura'){verdict='La púrpura es una excelente mortaja';col='#c98bff';sub=`${G.cand.name} ganó la elección… pero en ${MONTHS[G.purpura.m-1]} pidió perdón en ${D[G.purpura.d].n}. Cláusula oculta: en Corruptópolis el que se disculpa ya perdió. El Régimen anuló el resultado.`}
   else if(kind==='win'){
     if(maxO<=6){verdict='Victoria de fondo';col='var(--ok)';sub=`${G.cand.name} gana la elección${G.elec?` con ${pctTxt(G.elec.s)}`:''}. Eres el nombre más hablado de Corruptópolis y ninguna facción te odia lo suficiente para vetarte.`}
@@ -365,7 +387,8 @@ function mVerdict(kind,f){
   else if(kind==='veto'){verdict='Vetado';col='var(--odio)';sub=`La facción de ${D[f].n} llegó a ${G.odio[f]} de odio y vetó a ${G.cand.name}. ${G.boss.n} ni tuvo que salir al balcón.`}
   else if(G.elec){verdict='Derrota en las urnas';col='var(--odio)';sub=`${G.cand.name} sacó ${pctTxt(G.elec.s)} contra ${pctTxt(100-G.elec.s)} de ${G.boss.n}. La ciudad habló, pero no lo suficiente: ${G.boss.t} sigue en el poder.`}
   else{verdict='Sin cuota';col='var(--odio)';sub=`En ${MONTHS[G.month-1]} la campaña no llegó a la cuota de habla. La ciudad cambió de tema y ${G.boss.t} sigue en el poder.`}
-  if(G.purpura&&kind!=='purpura')sub+=' Además, pediste perdón: aunque hubieras ganado, no te lo iban a dejar pasar.';
+  if(G.purpura&&kind==='win')sub+=' Pediste perdón, pero la púrpura no te alcanzó: una reliquia la desvió.';
+  else if(G.purpura&&kind!=='purpura')sub+=' Además, pediste perdón: aunque hubieras ganado, no te lo iban a dejar pasar.';
   if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=` Te faltaron ${(q-last.T).toLocaleString('es-ES')} de habla.`}
   const win=kind==='win',clean=win&&maxO<=6,meses=(win||kind==='purpura'||G.elec)?12:G.month-1;
   const puntos=G.total+(win?3000:0)+(clean?2000:0)+meses*100;
