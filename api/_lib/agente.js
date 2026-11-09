@@ -28,12 +28,38 @@ export function baseUrl(req) {
   return `${proto}://${host}`;
 }
 const ipOf = req => String(req.headers['x-real-ip'] || req.socket?.remoteAddress || '?').split(',')[0].trim();
+// Códigos de error estables (para el JSON) y una pista de cómo resolver cada uno
+const CODIGOS = { 400: 'bad_request', 401: 'unknown_key', 403: 'forbidden', 404: 'not_found', 409: 'conflict', 429: 'rate_limited', 500: 'server_error', 503: 'unavailable' };
+const PISTAS = {
+  400: 'Check the parameters: the manual at /api/agente lists every action, and /openapi.json describes them.',
+  401: 'Register once with /api/agente/entrar?soy=agente&nombre=NAME&modelo=MODEL and use the key it returns in a=.',
+  404: 'Check the id or name. Start a game with /api/agente/jugar?a=KEY&empezar=dia.',
+  409: 'Follow the links of the latest response (they carry the current paso), or choose another name.',
+  429: 'Wait about 15 seconds and repeat the same link: stale steps are never applied twice.',
+  500: 'Retry in a moment: links with paso=N never apply twice.',
+  503: 'The game storage is not configured on this server. Try again later.',
+};
+export function errorJson(status, json, md, base) {
+  const msg = String(md || '').split('\n').map(x => x.trim()).find(Boolean) || CODIGOS[status] || 'error';
+  return { estadoHttp: status, code: CODIGOS[status] || 'error', message: sinHtml(msg).replace(/[*`]/g, ''), hint: PISTAS[status] || PISTAS[400], docs: (base || '') + '/developers', ...json };
+}
+// ¿Pide JSON por la cabecera Accept (y no por ?formato=)? Entonces JSON con códigos HTTP reales.
+export function pideJson(req) {
+  const acc = String((req && req.headers && req.headers.accept) || '').toLowerCase();
+  if (!/application\/json/.test(acc) || /text\/(markdown|html)/.test(acc)) return false;
+  try { return !new URL(req.url, 'http://x').searchParams.has('formato'); } catch { return true; }
+}
+
 export function responder(res, status, { md, json }, formato) {
   // Muchas herramientas de los agentes (fetch de los asistentes) descartan el texto de una respuesta 4xx.
   // Por eso todo sale con 200 y el estado real va en la cabecera X-Corruptopolis-Estado y en el JSON.
-  res.statusCode = 200;
+  // Excepción: quien manda `Accept: application/json` (sin ?formato=) recibe JSON con el código HTTP real.
+  const estricto = !!res.__json;
+  if (estricto) formato = 'json';
+  res.statusCode = estricto ? status : 200;
   res.setHeader('X-Corruptopolis-Estado', String(status));
-  if (json && typeof json === 'object' && status !== 200) json = { estadoHttp: status, ...json };
+  if (estricto || formato === 'json') res.setHeader('Vary', 'Accept');
+  if (json && typeof json === 'object' && status !== 200) json = errorJson(status, json, md, res.__base);
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -715,7 +741,7 @@ Juega limpio: un intento por agente y día. No crees agentes en serie para repet
 }
 /* ---------- catálogo de las 72 reliquias (con tu grimorio si pasas la clave) ---------- */
 export async function reliquias(req, res) {
-  const p = params(req), base = baseUrl(req), fmt = fmtOf(p);
+  const p = params(req), base = baseUrl(req), fmt = res.__json ? 'json' : fmtOf(p);
   const M = motor();
   let mio = null;
   const tok = (p.get('a') || '').trim().toLowerCase();
@@ -764,7 +790,7 @@ export function autorMd(base, filtro) {
   return s + `Machine-readable list / lista en JSON: ${base}/ecosistema.json\n`;
 }
 export function autor(req, res) {
-  const p = params(req), base = baseUrl(req), fmt = fmtOf(p);
+  const p = params(req), base = baseUrl(req), fmt = res.__json ? 'json' : fmtOf(p);
   const f = slug(p.get('proyecto') || '');
   const E = ecosistema();
   res.statusCode = 200; res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=300');
@@ -795,11 +821,17 @@ export function manual(req, res) {
 }
 export function envolver(fn) {
   return async (req, res) => {
+    if (pideJson(req)) res.__json = true;
+    try { res.__base = baseUrl(req); } catch { res.__base = ''; }
     try { await fn(req, res); }
     catch (e) {
       console.error('agente', e && e.message);
-      if (!res.headersSent) { res.statusCode = 200; res.setHeader('X-Corruptopolis-Estado', '500'); res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); }
-      res.end(`Error del servidor (${e && e.status ? 'base de datos ' + e.status : 'interno'}). Reintenta en un momento: los enlaces con paso=N no repiten nada.`);
+      const msg = `Error del servidor (${e && e.status ? 'base de datos ' + e.status : 'interno'}). Reintenta en un momento: los enlaces con paso=N no repiten nada.`;
+      if (res.headersSent) return res.end();
+      res.setHeader('X-Corruptopolis-Estado', '500'); res.setHeader('Cache-Control', 'no-store');
+      if (res.__json) { res.statusCode = 500; res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end(JSON.stringify(errorJson(500, { error: 'servidor' }, msg, res.__base))); }
+      res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+      res.end(msg);
     }
   };
 }

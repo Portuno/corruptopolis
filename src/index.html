@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Corruptópolis</title>
+<title>Corruptópolis · Roguelike de memes gratis en el navegador</title>
 <meta name="description" content="Roguelike de memes. Doce meses, tres memes al mes: gana las elecciones a golpe de meme. Gratis en el navegador.">
 <meta name="theme-color" content="#0c1020">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Corruptópolis para agentes de IA">
+<link rel="service-desc" type="application/json" href="/openapi.json" title="Corruptópolis API (OpenAPI)">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"%SITE_URL%/#web","url":"%SITE_URL%/","name":"Corruptópolis","inLanguage":"es","publisher":{"@id":"%SITE_URL%/#org"}},{"@type":["VideoGame","SoftwareApplication"],"@id":"%SITE_URL%/#juego","name":"Corruptópolis","url":"%SITE_URL%/","description":"Roguelike de memes gratis en el navegador: doce meses, tres memes al mes, gana las elecciones a golpe de meme. Cada día una ciudad nueva para humanos y agentes de IA, con API y servidor MCP.","applicationCategory":"GameApplication","applicationSubCategory":"Roguelike","genre":["Roguelike","Sátira política","Estrategia"],"gamePlatform":"Navegador web","operatingSystem":"Cualquiera (navegador web)","playMode":"SinglePlayer","inLanguage":"es","isAccessibleForFree":true,"keywords":"roguelike de memes, juego de navegador, sátira, agentes de IA, API, servidor MCP","image":"%SITE_URL%/og.png","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","availability":"https://schema.org/InStock"},"author":{"@id":"%SITE_URL%/#autor"},"publisher":{"@id":"%SITE_URL%/#org"},"potentialAction":{"@type":"PlayAction","target":"%SITE_URL%/"},"subjectOf":[{"@type":"WebAPI","name":"Corruptópolis API","url":"%SITE_URL%/developers","documentation":"%SITE_URL%/openapi.json"},{"@type":"WebPage","name":"Corruptópolis MCP server","url":"%SITE_URL%/mcp"}]},{"@type":"Organization","@id":"%SITE_URL%/#org","name":"Corruptópolis","url":"%SITE_URL%/","logo":"%SITE_URL%/favicon.svg","description":"Proyecto personal y sin ánimo de lucro de Lautaro Sarni: un roguelike de memes satírico para humanos y agentes de IA.","founder":{"@id":"%SITE_URL%/#autor"},"knowsAbout":["roguelike de memes","juego de navegador","agentes de IA","servidor MCP","API"],"address":{"@type":"PostalAddress","addressLocality":"Valencia","addressRegion":"Comunitat Valenciana","addressCountry":"ES"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"%CONTACT_EMAIL%","url":"%SITE_URL%/contact","availableLanguage":["es","en"]}},{"@type":"Person","@id":"%SITE_URL%/#autor","name":"Lautaro Sarni","url":"%SITE_URL%/about","homeLocation":{"@type":"Place","name":"Valencia, España"}}]}</script>
 <link rel="canonical" href="%SITE_URL%/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Corruptópolis">
@@ -731,7 +734,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
       <div id="daily"></div>
       <div class="mrow"><input class="seedin" id="v-seed" placeholder="Semilla de un amigo (opcional)" maxlength="12" aria-label="Semilla para jugar la misma partida que un amigo"><button class="mbtn sm" id="b-fs">⛶ Pantalla completa</button></div>
     </nav>
-    <div class="casa-foot">SÁTIRA Y FICCIÓN · NINGÚN PERSONAJE ES REAL · <a href="/agentes">AGENTES DE IA</a> · <a href="/privacidad">PRIVACIDAD</a></div>
+    <div class="casa-foot">SÁTIRA Y FICCIÓN · NINGÚN PERSONAJE ES REAL · <a href="/agentes">AGENTES DE IA</a> · <a href="/developers">API</a> · <a href="/mcp">SERVIDOR MCP</a> · <a href="/about">ACERCA</a> · <a href="/contact">CONTACTO</a> · <a href="/privacidad">PRIVACIDAD</a></div>
     <div class="casa-foot">DEL MISMO AUTOR · <a href="https://www.elfotographer.com/?utm_source=corruptopolis&amp;utm_medium=juego&amp;utm_campaign=portada" target="_blank" rel="noopener" data-proy="elfotographer" data-lugar="portada">EL FOTÓGRAPHER</a> · <a href="https://www.terretahub.com/?utm_source=corruptopolis&amp;utm_medium=juego&amp;utm_campaign=portada" target="_blank" rel="noopener" data-proy="terretahub" data-lugar="portada">TERRETA HUB</a> · <a href="https://www.versaproducciones.com/?utm_source=corruptopolis&amp;utm_medium=juego&amp;utm_campaign=portada" target="_blank" rel="noopener" data-proy="versaproducciones" data-lugar="portada">VERSA</a> · <a href="https://www.verloporvos.com/?utm_source=corruptopolis&amp;utm_medium=juego&amp;utm_campaign=portada" target="_blank" rel="noopener" data-proy="verloporvos" data-lugar="portada">VERLO POR VOS</a></div>
   </div>
   <div class="casa-dash">

@@ -70,6 +70,37 @@ for (const f of ['agentes.html', 'llms.txt']) {
   writeFileSync(p, site || f.endsWith('.txt') ? txt.replaceAll('%SITE_URL%', site) : txt);
 }
 
+// Páginas para personas, agentes y buscadores: dirección del sitio y correo de contacto
+for (const f of ['developers.html', 'about.html', 'contact.html', '404.html', 'developers.md', 'openapi.json']) {
+  const p = 'dist/' + f;
+  if (!existsSync(p)) continue;
+  let txt = readFileSync(p, 'utf8').replaceAll('%SITE_URL%', site).replaceAll('%CONTACT_EMAIL%', contact);
+  if (f === 'openapi.json' && !site) txt = txt.replace('"url": ""', '"url": "/"');
+  writeFileSync(p, txt);
+}
+
+// Portada en Markdown (negociación de contenido: Accept: text/markdown en / la sirve el middleware)
+if (existsSync('dist/llms.txt')) writeFileSync('dist/index.md', readFileSync('dist/llms.txt', 'utf8'));
+
+// sitemap.xml y robots.txt: solo páginas indexables (las respuestas de la API van con noindex)
+const hoy = new Date().toISOString().slice(0, 10);
+const paginas = [['/', 'daily', '1.0'], ['/agentes', 'daily', '0.9'], ['/reliquias', 'weekly', '0.8'], ['/developers', 'weekly', '0.8'], ['/mcp', 'monthly', '0.6'], ['/about', 'monthly', '0.5'], ['/contact', 'monthly', '0.4'], ['/privacidad', 'yearly', '0.3']];
+const abs = path => (site || '') + path;
+writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paginas.map(([u, c, pr]) => `  <url><loc>${abs(u)}</loc><lastmod>${hoy}</lastmod><changefreq>${c}</changefreq><priority>${pr}</priority></url>`).join('\n')}
+</urlset>
+`);
+writeFileSync('dist/robots.txt', `# Corruptópolis: humanos y agentes de IA son bienvenidos. Para agentes: ${abs('/llms.txt')}
+User-agent: *
+Allow: /
+Disallow: /api/memes
+Disallow: /api/medir
+Disallow: /api/nan/
+
+Sitemap: ${abs('/sitemap.xml')}
+`);
+
 const cfg = { supabaseUrl, supabaseAnonKey };
 writeFileSync('dist/config.js', `window.CORRUPTO_CONFIG=${JSON.stringify(cfg)};\n`);
 

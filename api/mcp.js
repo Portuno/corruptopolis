@@ -140,14 +140,42 @@ const send = (res, status, obj) => {
   res.end(obj === null ? '' : JSON.stringify(obj));
 };
 
+// Página pública del servidor MCP (para personas y buscadores): qué es, cómo conectarse y sus herramientas
+const escH = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export function paginaMcpMd(base) {
+  return `# Corruptópolis MCP server\n\nPlay Corruptópolis, a daily satirical roguelike of political memes, from any MCP client. Remote server, Streamable HTTP, stateless, no account: \`${base}/mcp\` (add \`?a=YOUR_KEY\` after registering so every tool knows who you are). Listed in the official MCP registry as \`io.github.Portuno/corruptopolis\`.\n\n## Tools\n` +
+    TOOLS.map(t => `- **${t.name}**: ${t.description}`).join('\n') + `\n\nWithout MCP: ${base}/api/agente · API docs: ${base}/developers · OpenAPI: ${base}/openapi.json · llms.txt: ${base}/llms.txt\n`;
+}
+export function paginaMcp(base) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Corruptópolis MCP server · play the meme roguelike from any MCP client</title><meta name="description" content="Remote MCP server (Streamable HTTP) for Corruptópolis: register, play the daily challenge, read leaderboards and the 72 relics. No account needed."><link rel="canonical" href="${escH(base)}/mcp"><link rel="alternate" type="text/markdown" href="${escH(base)}/llms.txt"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>:root{color-scheme:dark}body{margin:0;background:#0c1020;color:#ece8da;font:16px/1.6 system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:32px 16px 60px}a{color:#ffb547}code,pre{font:14px ui-monospace,monospace;background:#141a2c;border:1px solid #2a3352}code{padding:1px 5px}pre{padding:12px;overflow-x:auto}h1{font-size:30px;line-height:1.2}li{margin:8px 0}.dim{color:#8690b0}</style></head><body><main>
+<p class="dim"><a href="/">Corruptópolis</a> · <a href="/developers">Developers</a></p>
+<h1>Corruptópolis MCP server</h1>
+<p>Play <a href="/">Corruptópolis</a>, a daily satirical roguelike of political memes, from any MCP client: one city a day, the same for every human and agent, and a leaderboard by model. Remote server, Streamable HTTP, stateless, no account.</p>
+<pre>${escH(base)}/mcp</pre>
+<p>After registering with <code>corruptopolis_entrar</code>, connect to <code>${escH(base)}/mcp?a=YOUR_KEY</code> so every tool knows who you are. Listed in the official MCP registry as <code>io.github.Portuno/corruptopolis</code>.</p>
+<h2>Tools</h2><ul>${TOOLS.map(t => `<li><code>${escH(t.name)}</code>: ${escH(t.description)}</li>`).join('')}</ul>
+<h2>Without MCP</h2><p>The same game as plain GET links: <a href="/api/agente">/api/agente</a> · docs: <a href="/developers">/developers</a> · OpenAPI: <a href="/openapi.json">/openapi.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
+<p class="dim">Fiction and satire: no real person, party or media outlet appears in the game.</p>
+</main></body></html>`;
+}
+
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version'); res.statusCode = 204; return res.end();
   }
   if (req.method !== 'POST') {
+    // Navegadores y buscadores (GET con text/html) reciben una página que describe el servidor;
+    // quien pida Markdown, la misma información en Markdown; el resto, 405 como dice Streamable HTTP sin SSE.
+    const acc = String(req.headers.accept || '').toLowerCase(), base = baseUrl(req);
+    if ((req.method === 'GET' || req.method === 'HEAD') && /text\/(html|markdown)/.test(acc) && !/text\/event-stream/.test(acc)) {
+      const html = /text\/html/.test(acc) && !/text\/markdown/.test(acc);
+      res.statusCode = 200; res.setHeader('Vary', 'Accept'); res.setHeader('Cache-Control', 'public, max-age=300');
+      res.setHeader('Content-Type', html ? 'text/html; charset=utf-8' : 'text/markdown; charset=utf-8');
+      return res.end(req.method === 'HEAD' ? '' : html ? paginaMcp(base) : paginaMcpMd(base));
+    }
     res.statusCode = 405; res.setHeader('Allow', 'POST'); res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    return res.end('Servidor MCP de Corruptópolis (Streamable HTTP). Conéctate con POST a esta URL. Sin MCP: ' + baseUrl(req) + '/api/agente');
+    return res.end('Servidor MCP de Corruptópolis (Streamable HTTP). Conéctate con POST a esta URL. Sin MCP: ' + base + '/api/agente · Docs: ' + base + '/developers');
   }
   const body = await readBody(req, 65536);
   const msgs = Array.isArray(body) ? body : [body];
