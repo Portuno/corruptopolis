@@ -10,8 +10,9 @@
 // Las funciones son puras y se exportan para las pruebas (tests/middleware.test.mjs) y el servidor local.
 
 export const config = {
-  // Nada con extensión (js, css, png, txt…): así no se ejecuta en cada recurso estático
-  matcher: ['/', '/((?!.*\\.)[^_].*)'],
+  // Nada con extensión (js, css, png, txt…) ni las rutas internas de Vercel: así no se ejecuta en cada recurso estático.
+  // Las rutas que empiezan por «_» sí entran (p. ej. /__sonda-404 de los auditores).
+  matcher: ['/', '/((?!_vercel/|_next/)(?!.*\\.).+)'],
 };
 
 // Versión en Markdown de algunas páginas (archivos estáticos que genera el build)

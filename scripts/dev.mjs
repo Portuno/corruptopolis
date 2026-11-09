@@ -29,7 +29,7 @@ createServer(async (req, res) => {
   let path;
   try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.statusCode = 400; return res.end(); }
   // el mismo middleware que en Vercel (negociación de Markdown y 404 para agentes)
-  if (!/\.[a-z0-9]+$/i.test(path) && !path.startsWith('/_')) {
+  if (!/\.[a-z0-9]+$/i.test(path) && !/^\/_(vercel|next)\//.test(path)) {
     const hdrs = new Headers(); for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') hdrs.set(k, v);
     const r = await decidir(new Request(`http://127.0.0.1:${port}${req.url}`, { method: req.method, headers: hdrs }));
     if (r) { res.statusCode = r.status; r.headers.forEach((v, k) => res.setHeader(k, v)); return res.end(req.method === 'HEAD' ? undefined : Buffer.from(await r.arrayBuffer())); }

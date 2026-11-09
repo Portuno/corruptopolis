@@ -64,6 +64,12 @@ test('404 para agentes: estado 404 y cuerpo Markdown con enlaces', async () => {
   const t = await r.text();
   assert.ok(t.length >= 20);
   for (const l of ['/llms.txt', '/developers', '/sitemap.xml']) assert.ok(t.includes(SITE + l), l);
+  // rutas con guion bajo (las sondas de los auditores) también, y el matcher las deja pasar
+  const r2 = await decidir(req('/__ora-404-probe-5fvqj3am', 'text/markdown'), falsoFetch);
+  assert.equal(r2.status, 404);
+  const { config } = await import('../middleware.js');
+  const re = new RegExp('^' + config.matcher[1].replace('/((', '/((').replace(/\(\?!_vercel\/\|_next\/\)/, '(?!_vercel/|_next/)') + '$');
+  assert.ok(re.test('/__ora-404-probe-5fvqj3am') && re.test('/agentes') && !re.test('/llms.txt') && !re.test('/_vercel/insights/view'));
   // una página que existe no se toca
   assert.equal(await decidir(req('/agentes', 'text/markdown'), falsoFetch), undefined);
   // y el HTML 404 existe para navegadores
