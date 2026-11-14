@@ -15,10 +15,20 @@ import { pathToFileURL } from 'node:url';
 import { motor } from '../api/_lib/motor.js';
 
 // Política: prueba combinaciones de las mejores jugadas (meme × distrito) sin llegar al veto.
+//   novato     → los primeros memes de la mano, cada uno en su mejor distrito
 //   max        → la de más impacto
 //   equilibrada → si alguna pasa la cuota con margen (+15 %), la de menos odio; si no, la de más impacto
 export function elegirJugada(m, politica = 'equilibrada') {
   const G = m.G, opts = [];
+  // novato: los primeros memes de la mano, cada uno en su mejor distrito (sin pensar en combos ni en el odio que viene)
+  if (politica === 'novato') {
+    const od = G.odio.slice(), sel = [];
+    for (let i = 0; i < G.hand.length && sel.length < m.maxPlays(); i++) {
+      let b = null; for (let d = 0; d < 6; d++) { if (m.mPlaceError && m.mPlaceError(i, d)) continue; const s = m.cardScore(G.hand[i], d); if (od[d] + s.o >= m.vetoAt()) continue; if (!b || s.h * s.v > b.k) b = { i, d, o: s.o, k: s.h * s.v }; }
+      if (b) { sel.push(b); od[b.d] += b.o; }
+    }
+    return sel.length ? { sel, T: m.turnScore(sel.map(x => ({ card: G.hand[x.i], d: x.d }))).T } : null;
+  }
   G.hand.forEach((c, i) => { for (let d = 0; d < 6; d++) { if (m.mPlaceError && m.mPlaceError(i, d)) continue; const s = m.cardScore(c, d); opts.push({ i, d, o: s.o, k: s.h * s.v }); } });
   opts.sort((a, b) => b.k - a.k);
   const top = opts.slice(0, 10), n = m.maxPlays(), q = m.isElection() ? 0 : m.quota(G.month);
@@ -42,28 +52,33 @@ export function elegirJugada(m, politica = 'equilibrada') {
 }
 
 // Juega de punta a punta. Devuelve un resumen por mes y el veredicto.
-export function jugarPartida({ semilla = 'TERMINAL', dia = 0, politica = 'equilibrada', candidato = 0, agente = true, reglas } = {}) {
+// guardar: true → la partida pasa por JSON (como el autoguardado del navegador) al empezar cada mes,
+// con las jugadas puestas antes de lanzar y en la pantalla de premios. Tiene que dar la misma partida.
+export function jugarPartida({ semilla = 'TERMINAL', dia = 0, politica = 'equilibrada', candidato = 0, agente = true, reglas, guardar = false } = {}) {
   const m = motor();
   const prev = m.G;
+  const recargar = () => { if (guardar) m.G = m.mRestore(JSON.parse(JSON.stringify(m.G))); };
   try {
     m.mNewRun(semilla, dia); m.G.agent = agente; if (reglas) m.G.reglas = reglas;
     m.mStartRun(candidato); m.mStartMonth();
     const meses = [];
     for (let k = 0; k < 14; k++) {
-      const G = m.G;
+      recargar();
+      let G = m.G;
       // ??? : si hay, se atiende el primero y se acepta (salvo los que son pedir perdón)
       if (G.qq) { const ev = m.mOpenEvent(G.qq[0]); if (ev) m.mAnswerEvent(!m.APOLOGY[ev.id]); }
       const j = elegirJugada(m, politica);
       if (!j) { const v = m.mVerdict('cuota', -1); return { semilla: G.seed, politica, meses, final: v, G }; }
       // colocar de mayor a menor índice no hace falta: mPlace usa índices de la mano, que no cambia al colocar
       for (const x of j.sel) m.mPlace(x.i, x.d);
+      recargar(); G = m.G;
       const mano = G.hand.map(c => c.id);
       const R = m.mScore(); const ap = m.mApply(R);
       let out = m.mOutcome(R.T, R.q, ap.vetoF);
       meses.push({ mes: G.month, mano, bolsa: m.bolsaInfo ? m.bolsaInfo() : null, jugadas: j.sel.map(x => `${G.hand[x.i].id}@${m.D[x.d].n}`), T: R.T, q: R.q, odio: G.odio.slice(), leak: G.leak.d, contra: G.counter });
       if (out === 'elec') { G.elec = m.electionData(R.T, R.q); out = G.elec.win ? 'win' : 'cuota'; }
       if (out !== 'next') { const v = m.mVerdict(out, ap.vetoF); return { semilla: G.seed, politica, meses, final: v, G }; }
-      m.mOffers(); m.mTakeOffer(0); m.mNextMonth();
+      m.mOffers(); recargar(); m.mTakeOffer(0); m.mNextMonth();
     }
     throw new Error('la partida no terminó en 14 meses');
   } finally { m.G = prev; }

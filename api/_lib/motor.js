@@ -25,10 +25,10 @@ function load() {
       get G() { return G; }, set G(v) { G = v; },
       D, POOL, EVO, ADV, LIN, PUEBLO, MODO_ES, MODO_D, MONTHS, BOSSES, EVENTS, APOLOGY, ADJ, DIARIOS, PACK, VETO, RULE_MONTHS, DAY0,
       evText, esc, seedHash, dayNum,
-      mNewRun, mStartRun, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
+      mNewRun, mRestore, mStartRun, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
       cardScore, turnScore, quota, maxPlays, ruleOn, isElection, pollEstimate, domPueblo, encaje,
       mScore, mApply, mOutcome, mOffers, mTakeOffer, mSkipOffer, mNextMonth, electionData, mVerdict, emojiGrid,
-      RELIQ, relFx, relInfo, RELIQ_HX, rx, vetoAt, bolsaInfo, registroTexto, diarioTexto, DIA_V2, M,
+      RELIQ, relFx, relInfo, RELIQ_HX, rx, vetoAt, bolsaInfo, registroTexto, diarioTexto, DIA_V2, M, QV2,
     })`,
   ].join('\n;\n');
   const ctx = vm.createContext({ console });

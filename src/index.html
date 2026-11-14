@@ -115,6 +115,8 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .mbtn.daily{border-color:rgba(255,181,71,.7)}
 .mbtn.fresh .mk{color:var(--sodium)}
 .mbtn.off{opacity:.55;cursor:default}
+.mbtn.cont{border-color:var(--sodium);background:rgba(255,181,71,.12)}
+.mbtn.cont .mk{color:var(--sodium)}
 .mrow{display:flex;gap:10px}
 .mrow .seedin{flex:1;width:auto;font-size:14px;padding:10px 12px}
 .mbtn.sm{--cut:8px;width:auto;font-family:var(--f-mono);font-weight:500;font-size:13px;padding:10px 16px;letter-spacing:.1em}
@@ -730,6 +732,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     </div>
     <nav class="mmenu" aria-label="Menú principal">
       <div class="friend" id="friend" hidden></div>
+      <div id="cont"></div>
       <button class="mbtn play" id="b-new"><span class="ml">Jugar</span><span class="mk">ENTER ▸</span></button>
       <div id="daily"></div>
       <div class="mrow"><input class="seedin" id="v-seed" placeholder="Semilla de un amigo (opcional)" maxlength="12" aria-label="Semilla para jugar la misma partida que un amigo"><button class="mbtn sm" id="b-fs">⛶ Pantalla completa</button></div>
@@ -974,6 +977,21 @@ const SAVE='corruptopolis.esp.v1';
 function blank(){return {runs:0,wins:0,best:0,seen:{},beaten:{},evos:{},clean:0}}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&typeof s.runs==='number')return Object.assign(blank(),s)}catch(e){}return blank()})();
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}if(window.NET)NET.queueSave(S)}
+// Autoguardado de la partida en curso (no la formación): al empezar cada mes, al lanzar, tras un ??? o un cambio
+// de mano y en la pantalla de premios. Al recargar, «Continuar» la retoma donde estaba. Si se recarga a mitad de
+// un lanzamiento, el lanzamiento se repite con las mismas jugadas: el resultado es el mismo y no se puede deshacer.
+const PARTIDA='corruptopolis.partida.v1';
+function guardarPartida(lanzando){if(!G||G.lv||G.tut||!G.cand||!['play','reward'].includes(G.phase))return;try{G.lanzando=lanzando?1:0;localStorage.setItem(PARTIDA,JSON.stringify({v:1,ts:Date.now(),G}))}catch(e){}}
+function borrarPartida(){try{localStorage.removeItem(PARTIDA)}catch(e){}}
+function partidaGuardada(){try{const p=JSON.parse(localStorage.getItem(PARTIDA));if(p&&p.v===1&&p.G&&p.G.cand&&Array.isArray(p.G.deck)&&['play','reward'].includes(p.G.phase)&&Date.now()-p.ts<30*864e5)return p}catch(e){}return null}
+function continuarPartida(){
+  const p=partidaGuardada();if(!p)return;
+  G=mRestore(p.G);G.galHold=false;BUSY=false;const lanzar=G.lanzando&&G.phase==='play'&&G.placed.length;G.lanzando=0;
+  if(window.MEDIR)MEDIR('partida_continuar',{tipo:tipoPartida(),mes:G.month});
+  show('run');renderRun();music.start();
+  if(G.phase==='reward')openReward(true);else if(lanzar)setTimeout(launch,500);
+}
+function partidaTxt(g){return `${g.daily?`Reto #${g.daily}`:`Semilla ${esc(g.seed)}`} · mes ${g.month} de 12 · contra ${esc(g.boss.t)}`}
 // La XP antigua era el habla acumulado (decenas de miles por partida). Se comprime una vez.
 function migrateXp(s){if(!s||s.xpVer)return false;s.xp=Math.round((s.xp||0)/700);s.xpVer=1;return true}
 if(migrateXp(S))save();
@@ -1081,7 +1099,7 @@ function answerEvent(yes){
   if(!mAnswerEvent(yes))return;
   if(window.MEDIR)MEDIR('evento',{id:ev.id,respuesta:yes?'si':'no',mes:G.month,distrito:evD,tipo:tipoPartida()});
   $('#event').hidden=true;sfx.buy();
-  tutHit('event',yes);renderRun();
+  tutHit('event',yes);renderRun();guardarPartida();
 }
 
 /* =========================================================
@@ -1149,7 +1167,7 @@ function newRun(seedArg,daily){
   if(!seed)seed=((Date.now()^(Math.random()*1e9))>>>0).toString(36).toUpperCase();
   mNewRun(seed,daily);
   if($('#v-seed'))$('#v-seed').value='';
-  renderCand();$('#mode-msg').textContent='';
+  renderCand();const pg=partidaGuardada();$('#mode-msg').textContent=pg?`Si eliges candidato, se cierra tu partida en curso (${pg.G.daily?`reto #${pg.G.daily}`:'libre'}, mes ${pg.G.month}).`:'';
   $('#cand-eye').textContent=G.daily?`Reto del día #${G.daily} · una sola oportunidad`:'La resistencia ha elegido a tres ciudadanos de a pie';
   show('cand');
 }
@@ -1172,7 +1190,7 @@ function startRun(ci){
   if(G.daily){S.daily=S.daily||{};S.daily[G.daily]={started:true}}
   G.snap0=unlockSnapshot();
   S.seen[G.boss.id]=1;save();
-  galRunStart();startMonth();show('run');renderRun();
+  galRunStart();startMonth();show('run');renderRun();guardarPartida();
   music.start();
   if(!G.tut&&G.lv!==1)bossSplash('intro');
 }
@@ -1342,7 +1360,7 @@ function placeOn(d){
   const pc={card:G.hand[G.sel],d};G.placed.push(pc);G.sel=-1;sfx.place();tutHit('place',pc);renderRun();
 }
 function unplace(k){if(BUSY)return;if(G.lv&&!tutAllowUnplace())return;G.placed.splice(k,1);renderRun()}
-function swapHand(){if(BUSY||!mSwap())return;sfx.pick();renderRun()}
+function swapHand(){if(BUSY||!mSwap())return;sfx.pick();renderRun();guardarPartida()}
 
 /* =========================================================
    LANZAR — la cuenta se arma delante tuyo
@@ -1355,7 +1373,7 @@ function banner(t,col){const m=$('#map');m.querySelectorAll('.banner').forEach(b
 async function launch(){
   if(BUSY||G.phase!=='play'||!G.placed.length||!$('#splash').hidden)return;
   if(G.lv&&!lvCanLaunch())return;
-  BUSY=true;G.sel=-1;renderRun();lvHide();galHide();
+  BUSY=true;G.sel=-1;guardarPartida(true);renderRun();lvHide();galHide();
   const R=mScore();const q=R.q;const odio0=R.odio0;
   let h=0,v=0,step=0;setScore(0,0);$('#sc-t').textContent='…';$('#sc-t').style.color='var(--fg)';
   const pace=G.month<=1?560:400;
@@ -1405,8 +1423,8 @@ async function launch(){
 /* =========================================================
    RECOMPENSA
    ========================================================= */
-function openReward(){
-  const offers=mOffers(),elite=G.offerElite;
+function openReward(retomar){
+  const offers=retomar&&G.offers?G.offers:mOffers(),elite=G.offerElite;guardarPartida();
   $('#rw-eye').textContent=elite?`Sobreviviste a la contraofensiva de ${G.boss.t}`:G.month+1===12&&!G.tut?`${MONTHS[G.month-1]} cerrado · llegan las elecciones: la cuota es secreta`:`${MONTHS[G.month-1]} cerrado · mes ${G.month+1} pide ${quota(G.month+1).toLocaleString('es-ES')}`;
   $('#rw-title').textContent=elite?'Elige un asesor':'Suma algo a la campaña';
   $('#offers').innerHTML=offers.map((o,i)=>{
@@ -1422,13 +1440,13 @@ function takeOffer(i){
   sfx.buy();afterReward();
 }
 function afterReward(){$('#reward').hidden=true;tutHit('reward');nextMonth()}
-function nextMonth(){$('#reward').hidden=true;if(G.lv&&G.month>=LV[G.lv].months){endRun('cuota');return}G.phase='play';G.month++;startMonth();renderRun();showPortada()}
+function nextMonth(){$('#reward').hidden=true;if(G.lv&&G.month>=LV[G.lv].months){endRun('cuota');return}G.phase='play';G.month++;startMonth();renderRun();guardarPartida();showPortada()}
 
 /* =========================================================
    FINAL
    ========================================================= */
 function endRun(kind,f){
-  music.setTension(-1);
+  music.setTension(-1);borrarPartida();
   if(!G.lv){S.runs++;S.best=Math.max(S.best,G.total)}
   const V=mVerdict(kind,f);kind=V.kind;
   const {verdict,sub,col,win,clean,maxO,puntos,meses}=V;
@@ -1767,8 +1785,11 @@ function casaTiles(){
 function renderCasa(){
   $('#casa-lvl').innerHTML=lvlBoxHTML();
   buildCasaBg();casaTiles();const bt=$('#b-tut');if(bt)bt.hidden=!campDone();$('#b-new').innerHTML=campDone()?'<span class="ml">Jugar</span><span class="mk">ENTER ▸</span>':`<span class="ml">Jugar</span><span class="mk">NIVEL ${(S.camp|0)+1} DE 3 ▸</span>`;
-  const n=dayNum(),rec=S.daily&&S.daily[n];
+  const n=dayNum(),rec=S.daily&&S.daily[n],pg=partidaGuardada(),enCurso=pg&&pg.G.daily===n;
+  $('#cont').innerHTML=pg?`<button class="mbtn cont" id="b-cont"><span><span class="ml">Continuar partida</span><span class="ms">${partidaTxt(pg.G)}</span></span><span class="mk">▸</span></button>`:'';
+  const bco=$('#b-cont');if(bco)bco.onclick=continuarPartida;
   $('#daily').innerHTML=rec&&rec.verdict?`<button class="mbtn daily" id="b-daily-copy"><span><span class="ml">Reto del día #${n}</span><span class="ms">${esc(rec.verdict)} · ${rec.grid||''}</span><span class="ms" id="daily-board"></span></span><span class="mk">COPIAR ▸</span></button>`
+    :rec&&rec.started&&enCurso?`<div class="mbtn daily off"><span><span class="ml">Reto del día #${n}</span><span class="ms">En curso: continúalo arriba.</span><span class="ms" id="daily-board"></span></span><span class="mk">▴</span></div>`
     :rec&&rec.started?`<div class="mbtn daily off"><span><span class="ml">Reto del día #${n}</span><span class="ms">Abandonado. El reto se juega una sola vez; mañana hay otro.</span><span class="ms" id="daily-board"></span></span><span class="mk">✕</span></div>`
     :`<button class="mbtn daily fresh" id="b-daily"><span><span class="ml">Reto del día #${n}</span><span class="ms">La misma ciudad para todos. Una sola oportunidad.</span><span class="ms" id="daily-board"></span></span><span class="mk">▸</span></button>`;
   const bd=$('#b-daily');if(bd)bd.onclick=()=>newRun('',n);
@@ -1806,7 +1827,7 @@ $('#v-voz').checked=S.voz!==false;$('#v-voz').onchange=()=>{S.voz=$('#v-voz').ch
 if(window.NAN)NAN.check().then(e=>{$('#l-voz').hidden=!(e&&e.voz)});
 $('#splash').onclick=closeSplash;$('#el-verdict').onclick=closeElection;
 $('#b-home').onclick=()=>{music.stop();renderCasa();show('casa')};
-$('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;if(window.MEDIR&&G&&G.cand)MEDIR('partida_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,resultado:'abandono',mes:G.month,puntos:0,habla:G.total||0,seg:G.t0?Math.round((Date.now()-G.t0)/1000):0,nivel:nivelActual()});G=null;music.stop();renderCasa();show('casa')};
+$('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;if(window.MEDIR&&G&&G.cand)MEDIR('partida_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,resultado:'abandono',mes:G.month,puntos:0,habla:G.total||0,seg:G.t0?Math.round((Date.now()-G.t0)/1000):0,nivel:nivelActual()});if(G&&!G.lv&&!G.tut)borrarPartida();G=null;music.stop();renderCasa();show('casa')};
 $('#b-cand-back').onclick=()=>{renderCasa();show('casa')};
 $('#b-help').onclick=()=>show('help');
 $('#b-tut').onclick=()=>{show('casa');openLvPick()};
@@ -1894,7 +1915,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-acct]');if
 function start(data){
   if(window.MEDIR)MEDIR('visita',{ref:(document.referrer&&!document.referrer.includes(location.host))?(()=>{try{return new URL(document.referrer).hostname}catch(e){return ''}})():'',semillaAmigo:/[?&]s=/.test(location.search)});
   fit();renderCasa();friendSeed();try{document.fonts&&document.fonts.ready.then(()=>{if(curScreen==='casa')fitLogo()})}catch(e){}
-  if(data&&data.G&&data.G.cand&&data.G.phase!=='end'&&data.G.phase!=='elec'){G=data.G;BUSY=false;show('run');if(G.phase==='reward'){renderRun();openReward()}else renderRun();return}
+  if(data&&data.G&&data.G.cand&&data.G.phase!=='end'&&data.G.phase!=='elec'){G=data.G;BUSY=false;show('run');if(G.phase==='reward'){renderRun();openReward(true)}else renderRun();return}
   show('casa');
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

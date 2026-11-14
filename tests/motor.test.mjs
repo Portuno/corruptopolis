@@ -167,3 +167,26 @@ test('la elección no tiene dado: gana quien llega a la cuota', () => {
     if (r.meses.length === 12 && r.final.kind !== 'veto') assert.equal(r.final.kind === 'win' || r.final.kind === 'purpura', ult.T >= ult.q);
   }
 });
+
+test('balance v2: curva de cuota calibrada (y la v1 intacta)', () => {
+  const q = (reglas, mes) => { m.mNewRun('CUOTA', 0); m.G.reglas = reglas; m.mStartRun(0); m.G.month = mes; m.G.cur = { q: 1 }; m.G.adv = []; return m.quota(mes); };
+  assert.deepEqual([1, 4, 8, 12].map(k => q(1, k)), [180, 630, 2640, 13810]);
+  assert.deepEqual([1, 4, 8, 12].map(k => q(2, k)), [1300, 2630, 5270, 10130]);
+  // con la política «equilibrada» se gana a menudo pero no siempre; con «novato», casi nunca
+  const tasa = pol => { let w = 0; for (let i = 0; i < 80; i++) if (jugarPartida({ semilla: 'BALANCE' + i, politica: pol }).final.kind === 'win') w++; return w / 80; };
+  const eq = tasa('equilibrada'), nov = tasa('novato');
+  assert.ok(eq >= 0.3 && eq <= 0.65, 'equilibrada ' + eq);
+  assert.ok(nov <= 0.2, 'novato ' + nov);
+});
+
+test('autoguardado: la partida pasa por JSON a mitad de mes y sigue idéntica', () => {
+  const h = r => huella(r) + JSON.stringify([r.G.tiradas, r.G.evolved, r.G.adv]);
+  for (const reglas of [1, 2]) for (const p of ['equilibrada', 'novato']) for (let i = 0; i < 15; i++) {
+    const a = jugarPartida({ semilla: 'GUARDA' + i, politica: p, reglas }), b = jugarPartida({ semilla: 'GUARDA' + i, politica: p, reglas, guardar: true });
+    assert.equal(h(b), h(a), `GUARDA${i} · ${p} · v${reglas}`);
+  }
+  // mRestore vuelve a enlazar la mano y el mapa con las cartas del mazo
+  m.mNewRun('ENLACE', 0); m.mStartRun(0); m.mStartMonth(); m.mPlace(0, m.G.hand[0].home ?? 0);
+  const g = m.mRestore(JSON.parse(JSON.stringify(m.G)));
+  assert.ok(g.hand.every(c => g.deck.includes(c)) && g.placed.every(x => g.deck.includes(x.card)));
+});

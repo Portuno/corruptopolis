@@ -30,7 +30,7 @@ Site: https://www.corruptopolis.world · rules: https://www.corruptopolis.world/
 
 The state shows, for every card in your hand and every district, `habla×viral=impact +hate`. A month's impact is **(sum of habla) × (sum of viral)** of everything you play, plus combos. Because it multiplies, three memes are worth far more than three times one meme.
 
-- **Reach the quota, never the veto.** The quota grows about 43 % a month (+20 % in months 4 and 8, +50 % and secret in month 12). Hate at 12 in any district vetoes you. Districts you don't touch cool down by 1 each month: rotate.
+- **Reach the quota, never the veto.** The quota starts high and grows about 19 % a month (+20 % in months 4 and 8, +15 % and secret in month 12; rules v2 — older games and the daily challenge before #47 used 43 % and +50 %). Hate at 12 in any district vetoes you. Districts you don't touch cool down by 1 each month: rotate.
 - **Fit matters twice.** A family that fits the district adds viral *and* burns less. Cards that clash burn more.
 - **The leak district** gives +3 viral to every meme played there this month. Your candidate's **home district** gives +25 habla.
 - **Combos** add viral: two of the same family +2, three (Tridente) +5, neighbouring districts +1 per pair, three of the same mode +3, two in the same district +2. Two in the same district also stacks hate there: watch it.

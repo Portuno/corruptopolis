@@ -54,7 +54,7 @@ test('partida de práctica completa con reglas v2, informe con diario y registro
   const tir = await llamar(A.informe, informe + '&tiradas=1');
   assert.match(tir.h['content-type'], /text\/plain/);
   assert.match(tir.body, /^Corruptópolis · registro de tiradas · semilla .+ · reglas v2\n/);
-  assert.ok(tir.body.split('\n').length > 40);
+  assert.ok(tir.body.split('\n').length > 8, 'la partida puede acabar en el mes 1 con la cuota v2');
 });
 
 test('el estado en Markdown muestra la bolsa y el pronóstico', async () => {

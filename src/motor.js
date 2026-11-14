@@ -67,11 +67,13 @@ const RXC={k:null,f:{}};
 function rx(k){const R=G&&G.rel;if(!R||!R.length||typeof RELIQ==='undefined')return 0;const key=R.join(',');if(RXC.k!==key){RXC.k=key;RXC.f={};for(const id of R){const r=RELIQ.find(x=>x.id===id);if(r)for(const a in r.fx)RXC.f[a]=(RXC.f[a]||0)+r.fx[a]}}return RXC.f[k]||0}
 function fl(id){return G.cand.flaw.id===id&&!rx('sinDefecto')}
 function vetoAt(){return VETO+rx('veto')}
+// Curva de cuota. v1: 180 × 1,43^(mes−1). v2 (balance de nov 2026): ver QV2, calibrada con scripts/partida.mjs --muchas.
+const QV2={base:1300,g:1.19,boss:1.2,elec:1.15};   // nov 2026: «equilibrada» gana ~48 %, «max» ~36 %, «novato» ~5 % (antes 17 / 16 / 1)
 function quota(m){
-  let q=180*Math.pow(1.43,m-1);
+  let q=v2()&&!G.tut?QV2.base*Math.pow(QV2.g,m-1):180*Math.pow(1.43,m-1);
   if(G&&G.tut)q*=.6;
   if(G.cur&&m===G.month)q*=G.cur.q;else if(G.nx&&m===G.month+1)q*=G.nx.q;
-  if(m===4||m===8)q*=1.2;if(m===12)q*=1.5;
+  if(v2()&&!G.tut){if(m===4||m===8)q*=QV2.boss;if(m===12)q*=QV2.elec}else{if(m===4||m===8)q*=1.2;if(m===12)q*=1.5}
   if(has('encuesta'))q*=.85;
   if(G&&G.rel){q*=1-rx('q');if(m===4||m===8)q*=1-rx('qBoss');if(m===12)q*=1-rx('qElec')}
   q=Math.round(q/10)*10;
@@ -102,6 +104,10 @@ function mNewRun(seed,daily){
   return G;
 }
 // Elige candidato y prepara mazo, ciudad y asesores. No empieza el mes (mStartMonth).
+// Partida guardada (autoguardado del navegador y partidas de agentes): G llega de JSON con copias sueltas
+// de las cartas de la mano y del mapa; se vuelven a enlazar con las del mazo para que evoluciones y
+// contadores toquen la misma carta. No consume azar.
+function mRestore(g){const by=new Map((g.deck||[]).map(c=>[c.uid,c]));g.hand=(g.hand||[]).map(c=>by.get(c.uid)||c);g.placed=(g.placed||[]).map(p=>Object.assign({},p,{card:by.get(p.card.uid)||p.card}));return g}
 function mStartRun(ci){
   const c=G.cands[ci];
   Object.assign(G,{nx:freshNx(),cur:freshNx(),evUsed:[],seeAll:false,purpura:null,elec:null,used:{},qq:null,light:[0,0,0,0,0,0],cand:c,month:1,odio:[0,0,0,0,0,0],adv:[],pauta:0,board:[[],[],[],[],[],[]],ticker:[],total:0,best:0,evolved:[],hist:[],uid:0,hand:[],placed:[],swaps:0,phase:'play'});
