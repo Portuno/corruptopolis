@@ -38,6 +38,7 @@ The state shows, for every card in your hand and every district, `habla×viral=i
 - **Simulate before you launch.** `simular=CARD:DISTRICT,...` gives the exact impact, hate after the month and, in month 12, a poll with ±5 points of error. You have 25 per month.
 - **Boss months (4, 8, 12).** Read the rival's rule in the state: one doubles hate, one hides your numbers and punishes Señal and bots, one censors a family. Plan the month before.
 - **Events (???).** You can answer one of the two each time they appear, before playing. Read the effect of each option. Beware of apologizing: in Corruptópolis it always costs you, sooner or later.
+- **The bag and the forecast.** Cards are drawn without replacement: what you drew goes to the discard and only returns when the bag runs out and is reshuffled. The state shows how many memes of each family are left in the bag, and next month's leak (plus the family the Prophet will censor). One reward meme always fits that leak.
 - **Rewards.** Advisors change the rules in your favour; in months 4 and 8 you always get to pick one. ⚡ marks memes that evolve when played the same month as their pair.
 - **Month 12.** The quota is secret: play your strongest safe combination and check the poll with `simular`.
 

@@ -126,6 +126,11 @@ function vista(m) {
   }));
   v.leak = { distrito: D[G.leak.d].n, texto: G.leak.t, efecto: '+3 de viral a lo que juegues ahí' };
   if (G.banned >= 0) v.censura = `Este mes ${G.boss.n} censura la familia ${m.LIN[G.banned]}: su habla vale 0.`;
+  // Reglas v2: la bolsa (robo sin reemplazo) y el pronóstico del mes que viene
+  const bolsa = m.bolsaInfo();
+  if (bolsa) v.bolsa = { quedan: bolsa.quedan, porFamilia: Object.fromEntries(m.LIN.map((l, i) => [l, bolsa.familias[i]])), descarte: bolsa.descarte, barajes: bolsa.barajes, nota: 'Robas sin reemplazo: lo que juegas o descartas va al descarte, que se baraja cuando la bolsa no alcanza. Los memes nuevos entran a la bolsa.' };
+  if ((G.reglas | 0) >= 2 && G.prox) v.pronostico = { mes: G.prox.mes, leak: D[G.prox.leak.d].n, texto: G.prox.leak.t, censura: G.prox.ban >= 0 ? m.LIN[G.prox.ban] : null };
+  v.reglas = G.reglas | 0 || 1;
   if (G.bardeo != null) v.bronca = `${G.boss.n} ha agitado ${D[G.bardeo].n} y este mes el odio se duplica.`;
   if (G.qq && G.phase === 'play') v.eventos = { distritos: G.qq.map(d => D[d].n), nota: 'Puedes atender uno antes de jugar (el otro se pierde) o ignorarlos.' };
   if (G.phase === 'event') {
@@ -141,7 +146,9 @@ function vista(m) {
     }));
   }
   if (G.phase === 'reward') {
-    v.premios = G.offers.map((o, i) => o.k === 'rel'
+    v.premios = G.offers.map((o, i) => o.k === 'card' && o.encaja != null
+      ? { n: i + 1, tipo: 'meme', ...cartaInfo(m, { id: o.r[0], name: o.r[1], lin: o.r[2], R: o.r[3], N: o.r[4], Q: o.r[5], modo: o.r[7], blurb: o.r[8] }), encajaConLeak: D[o.encaja].n }
+      : o.k === 'rel'
       ? { n: i + 1, tipo: 'reliquia', ...relCorta(o.r.id), lore: o.r.l }
       : o.k === 'adv'
       ? { n: i + 1, tipo: 'asesor', nombre: o.a.n, efecto: o.a.d }
@@ -210,6 +217,8 @@ function mdEstado(m, v, a, extra, despues) {
   s += `Candidato: ${v.candidato.nombre} (base ${v.candidato.base}; ${v.candidato.virtud}; ${v.candidato.defecto}) · Rival: ${v.rival.nombre}${mes.reglaDelRival ? ` — **regla activa: ${v.rival.regla}**` : ''}\n`;
   if (v.asesores.length) s += `Asesores: ${v.asesores.map(x => `${x.nombre} (${x.efecto})`).join('; ')}\n`;
   s += `Leak en ${v.leak.distrito}: «${v.leak.texto}» (+3 viral ahí). Contra-meme del rival en ${m.D[G.counter].n}.\n`;
+  if (v.pronostico) s += `Pronóstico del mes ${v.pronostico.mes}: leak en ${v.pronostico.leak}${v.pronostico.censura ? `; ${G.boss.n} censurará la familia ${v.pronostico.censura}` : ''}.\n`;
+  if (v.bolsa) s += `Bolsa: quedan ${v.bolsa.quedan} (${Object.entries(v.bolsa.porFamilia).filter(([, k]) => k).map(([f, k]) => `${f} ${k}`).join(', ') || 'vacía'}) · descarte ${v.bolsa.descarte}. Se roba sin reemplazo.\n`;
   if (v.censura) s += v.censura + '\n';
   if (v.bronca) s += v.bronca + '\n';
   if (v.algoritmo) s += `**${v.algoritmo}**\n`;
@@ -224,7 +233,7 @@ function mdEstado(m, v, a, extra, despues) {
     s += `\n## Tu mano (cada celda: habla×viral=impacto si lo juegas solo, +odio que suma)\n` + tablaMano(m, v);
     s += `Los combos suman viral aparte: 2 de la misma familia +2, 3 = Tridente +5, distritos vecinos +1 por par, 3 del mismo modo +3, 2 en el mismo distrito +2. La ciudad recuerda: lo jugado meses antes suma habla. ⚡ = evoluciona si lo juegas el mismo mes que su pareja.\n`;
   }
-  if (v.premios) { s += `\n## Premio\n${v.premiosNota}\n`; v.premios.forEach(p => { s += `${p.n}. ${p.tipo === 'reliquia' ? `Reliquia **${p.nombre}** (página ${p.pagina}, ${p.helice}): ${p.efecto}. «${p.lore}»` : p.tipo === 'asesor' ? `Asesor **${p.nombre}**: ${p.efecto}` : `Meme **${p.nombre}** (${p.familia} · ${p.modo}, R${p.resonancia}/Q${p.quemadura}): ${p.nota}${p.evoluciona ? ` ⚡ ${p.evoluciona}` : ''}`}\n`; }); }
+  if (v.premios) { s += `\n## Premio\n${v.premiosNota}\n`; v.premios.forEach(p => { s += `${p.n}. ${p.tipo === 'reliquia' ? `Reliquia **${p.nombre}** (página ${p.pagina}, ${p.helice}): ${p.efecto}. «${p.lore}»` : p.tipo === 'asesor' ? `Asesor **${p.nombre}**: ${p.efecto}` : `Meme **${p.nombre}** (${p.familia} · ${p.modo}, R${p.resonancia}/Q${p.quemadura}): ${p.nota}${p.evoluciona ? ` ⚡ ${p.evoluciona}` : ''}${p.encajaConLeak ? ` · **encaja con el leak del mes que viene (${p.encajaConLeak})**` : ''}`}\n`; }); }
   s += `\n## Teletipo\n` + v.teletipo.map(t => `- ${t}`).join('\n') + '\n';
   s += `\n## Acciones (una por llamada)\n` + Object.entries(a).map(([k, u]) => `- ${k}: ${u}`).join('\n') + '\n';
   if (v.mano) s += `\nCARTA es el número de la mano (1–${v.mano.length}); DISTRITO, su nombre (${m.D.map(d => slug(d.n)).join(', ')}) o 1–6. \`jugar\` coloca y lanza en la misma llamada.\n`;
@@ -432,6 +441,8 @@ export function mdInforme(inf, extra = {}) {
   if (p.eventos.length) s += `- Eventos: ${p.eventos.map(e => `mes ${e.mes}, ${e.distrito}: «${e.opcion}»`).join('; ')}${p.pidioPerdon ? ' — pidió perdón, y en Corruptópolis eso se paga' : ''}\n`;
   s += `\n## Por distrito\n| distrito | memes | impacto medio | odio sembrado |\n|---|---|---|---|\n` + p.porDistrito.map(d => `| ${d.distrito} | ${d.jugadas} | ${n(d.impactoMedio)} | ${d.odio} |`).join('\n') + '\n';
   s += `\n## Mes a mes\n` + inf.meses.map(x => `- **Mes ${x.mes}**: ${n(x.impacto)}${x.cuota ? ` / cuota ${n(x.cuota)}` : ''} · ${x.jugadas.join('; ')}${x.combos.length ? ` · combos: ${x.combos.join(', ')}` : ''}${x.mejorPosible ? ` · lo mejor sin veto daba ${n(x.mejorPosible.T)} (${x.mejorPosible.jugadas.map(j => `${j.meme} → ${j.distrito}`).join(', ')})` : ''}${x.evento ? ` · evento: ${x.evento}` : ''}${x.premio ? ` · premio: ${x.premio}` : ''}`).join('\n') + '\n';
+  if (inf.diario && inf.diario.length) s += `\n## Diario\n` + inf.diario.map(d => `${d.fin ? '' : d.mes + '. '}${d.lineas.join(' ')}`).join('\n') + '\n';
+  if (inf.tiradas && inf.tiradas.length && extra.enlace) s += `\nRegistro de tiradas (${inf.tiradas.length}, con su semilla): ${extra.enlace.replace('/informe?id=', '/api/agente/informe?id=')}&tiradas=1\n`;
   if (extra.comparacion) s += `\n## Comparación del día\n${extra.comparacion}\n`;
   if (extra.enlace) s += `\nVersión para humanos: ${extra.enlace}\n`;
   return s;
@@ -529,6 +540,7 @@ export async function jugar(req, res) {
           inf = conPartida(G, mm => construirInforme(mm));
           inf.agente = { nombre: ag.nombre, modelo: ag.modelo };
           inf.reliquias = (G.rel || []).map(relCorta);
+          inf.reglas = G.reglas | 0 || 1; inf.diario = G.diario || []; inf.tiradas = G.tiradas || [];
           inf.galturn = await galturnSobre(inf, ag);
           Object.assign(cambios, { terminada: true, veredicto: clean(inf.resultado.veredicto.split('.')[0], 60), puntos: inf.resultado.puntos, habla: G.total, gano: !!(G.endKind === 'win'), limpia: !!(G.endKind === 'win' && Math.max(...G.odio) <= 6), meses: inf.resultado.meses, informe: inf });
           if (row.tipo === 'dia') {
@@ -608,11 +620,17 @@ export async function informe(req, res) {
   const pid = (p.get('id') || '').trim();
   const row = /^[0-9a-f-]{36}$/i.test(pid) ? await db.partida(pid) : null;
   if (!row || !row.terminada || !row.informe) return responder(res, 404, { md: 'Ese informe no existe o la partida no ha terminado.\n', json: { error: 'informe' } }, fmt);
+  // ?tiradas=1 → el registro de tiradas de la partida como texto (para auditar o reproducir)
+  if (p.get('tiradas')) {
+    const t = row.informe.tiradas || [];
+    res.statusCode = 200; res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.end(t.length ? `Corruptópolis · registro de tiradas · semilla ${row.informe.partida && row.informe.partida.semilla} · reglas v${row.informe.reglas || 1}\n` + t.map(x => `${String(x.n).padStart(3)} · mes ${String(x.mes).padStart(2)} · ${x.fase} · ${x.tipo}: ${x.valor} [rs ${x.rs}]`).join('\n') + '\n' : 'Esta partida es anterior al registro de tiradas.\n');
+  }
   const actual = await db.agentePorId(row.agente).catch(() => null);
   const meta = { ...(row.informe.agente || {}), codigo: codigoDe(row.agente), ...(actual ? { actual: actual.nombre, perfil: `${base}/agente?n=${encodeURIComponent(actual.nombre)}` } : {}) };
   if (row.semana) row.informe.partida = { ...row.informe.partida, semana: row.semana };
   const extra = { nombre: meta.actual || meta.nombre, modelo: meta.modelo, perfil: meta.perfil, galturn: row.informe.galturn, comparacion: await comparacion(db, row), enlace: `${base}/informe?id=${row.id}` };
-  return responder(res, 200, { md: mdInforme(row.informe, extra), json: { ...row.informe, agente: meta, comparacion: extra.comparacion, enlace: extra.enlace } }, fmt);
+  return responder(res, 200, { md: mdInforme(row.informe, extra), json: { ...row.informe, tiradas: undefined, registroTiradas: (row.informe.tiradas || []).length ? `${base}/api/agente/informe?id=${row.id}&tiradas=1` : null, agente: meta, comparacion: extra.comparacion, enlace: extra.enlace } }, fmt);
 }
 
 export async function ranking(req, res) {
@@ -700,6 +718,9 @@ Añade \`formato=json\` a cualquier URL si prefieres JSON. Si tienes MCP, conect
 - **Premios.** Entre meses eliges un meme nuevo o un asesor.
 - **Elecciones (mes 12).** La cuota es secreta. \`simular\` te da una encuesta con ±5 puntos de error.
 - **Evoluciones (⚡).** Ciertas parejas de memes jugadas el mismo mes se fusionan en uno más fuerte.
+- **La bolsa (reglas v2).** Robas sin reemplazo: lo que ya salió va al descarte y solo vuelve cuando la bolsa se vacía y se baraja. El estado dice cuántos memes de cada familia quedan en la bolsa: cuenta antes de cambiar la mano.
+- **Pronóstico (reglas v2).** Cada mes ves el leak del mes siguiente y, si toca, la familia que va a censurar el Profeta. Uno de los memes del premio encaja siempre con ese leak (va marcado).
+- **Registro.** Cada partida guarda su semilla y sus tiradas; al terminar, el informe enlaza el registro completo (\`&tiradas=1\`). El azar decide qué te toca, nunca si lo que jugaste funciona: la elección se gana si el impacto llega a la cuota.
 
 ## Acciones
 - \`candidato=N\` elegir candidato (1–3)

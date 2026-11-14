@@ -816,6 +816,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <div class="controls">
       <div class="aprow" id="aprow"></div>
       <div class="hint" id="handhint"></div>
+      <div class="hint mono bolsa" id="bolsa" hidden></div>
       <button class="btn" id="b-swap">Cambiar mano</button>
       <button class="btn primary big" id="b-launch">Lanzar ▸</button>
     </div>
@@ -842,6 +843,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <button class="btn primary big" id="b-again">Una más ▸</button>
     <button class="btn big" id="b-share">Compartir</button>
     <button class="btn" id="b-same">Repetir semilla</button>
+    <button class="btn" id="b-diario">Diario</button>
     <button class="btn" id="b-rank2">Ranking</button>
     <button class="btn" id="b-home">Portada</button>
     <span class="hint mono" id="e-enter">Enter = una más</span>
@@ -852,6 +854,11 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <div class="splash" id="splash" hidden></div>
 <div class="portada" id="portada" hidden></div>
 <div class="overlay" id="lvpick" hidden><div class="modal" style="width:620px;max-width:100%"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Formación del MCC</div><h2 style="font-size:28px">Repetir un nivel</h2></div><button class="btn" data-lvclose>Cerrar</button></div><div class="mmenu" id="lvpick-list" style="width:100%"></div></div></div>
+<div class="overlay" id="diario" hidden role="dialog" aria-modal="true" aria-labelledby="di-title"><div class="modal" style="width:760px;max-width:100%;max-height:92vh">
+  <div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="di-eye">Diario de campaña</div><h2 id="di-title" style="margin:0">Lo que pasó, mes a mes</h2></div><button class="btn" id="di-close" aria-label="Cerrar">✕</button></div>
+  <pre id="di-text" class="mono" style="white-space:pre-wrap;margin:0;overflow:auto;flex:1;min-height:0;font-size:13px;line-height:1.55"></pre>
+  <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" id="di-copy">Copiar diario</button><button class="btn" id="di-tir">Copiar registro de tiradas</button><span class="hint mono" id="di-seed"></span></div>
+</div></div>
 <div class="overlay" id="memeup" hidden role="dialog" aria-modal="true" aria-labelledby="mu-title"><div class="modal mu-modal">
   <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><div class="eyebrow">Tu corpus · <span id="mu-count">0/12</span></div><h2 style="font-size:26px" id="mu-title">Tu corpus</h2></div><button class="btn" data-muclose>Cerrar</button></div>
   <div class="mu-cols">
@@ -1282,12 +1289,12 @@ function renderSide(){
   if(on&&b.id==='desaforado'&&G.bardeo!=null)ruleTxt+=` Montó bronca en ${D[G.bardeo].n}.`;
   $('#rivalpanel').innerHTML=`<div class="head">${faceSVG(b.face,76)}<div style="min-width:0"><div class="eyebrow c-odio">Rival · mes ${RULE_MONTHS.find(m=>m>=G.month)===12?'12':RULE_MONTHS.find(m=>m>=G.month)}</div><h3 style="font-size:18px">${b.n}</h3><div class="hint">${b.t}</div></div></div>
     <div class="rule ${on?'on':''}">${esc(ruleTxt)}</div>
-    <div class="hint lore" data-tip="Contra-meme|${esc(b.counter)}">Contra-meme: <b class="c-odio">${D[G.counter].n}</b></div>`;
+    <div class="hint lore" data-tip="Contra-meme|${esc(b.counter)}">Contra-meme: <b class="c-odio">${D[G.counter].n}</b></div>${G.prox&&G.prox.ban>=0?`<div class="hint">El mes que viene censura: <b class="c-odio">${LIN[G.prox.ban]}</b></div>`:''}`;
   const c=G.cand;
   $('#candpanel').innerHTML=`<div class="cand-mini">${faceSVG(c.face,52)}<div style="min-width:0"><div class="eyebrow">${esc(c.party)}</div><b style="font-family:var(--f-display);font-size:16px">${esc(c.name)}</b><div class="hint" data-tip="${esc(c.trait.t)}|${esc(c.trait.d)} · ${esc(c.flaw.t)}: ${esc(c.flaw.d)}">${c.trait.t} · ${c.flaw.t}</div></div></div>`;
   const pend=pendOdio();
   $('#odio').innerHTML=G.odio.map((o,i)=>{const closed=G.open&&!G.open.includes(i);const t=o+pend[i];return `<div class="orow ${t>=9?'hot':''} ${closed?'closed':''}"><span class="on">${D[i].n}</span><span class="seg">${Array.from({length:12},(_,k)=>`<i class="${k<o?'f':k<t?'p':''}"></i>`).join('')}</span><b>${closed?'cerrado':t+'/12'}</b></div>`}).join('');
-  $('#leak').innerHTML=`<div class="eyebrow">Leak · ${D[G.leak.d].n} · +3 viral</div>${esc(G.leak.t)}`;
+  $('#leak').innerHTML=`<div class="eyebrow">Leak · ${D[G.leak.d].n} · +3 viral</div>${esc(G.leak.t)}${G.prox?`<div class="hint mono" style="margin-top:4px;font-size:12px">Mes que viene: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?` · ${esc(b.n)} censurará ${LIN[G.prox.ban]}`:''}</div>`:''}`;
   $('#ticker').innerHTML=G.ticker.map(t=>`<div>${t}</div>`).join('');
 }
 function renderHand(){
@@ -1308,7 +1315,11 @@ function renderHand(){
   const left=maxPlays()-G.placed.length;
   $('#aprow').innerHTML=Array.from({length:maxPlays()},(_,i)=>`<span class="pip ${i<left?'full':''}"></span>`).join('')+`<span style="margin-left:6px">${left} jugada${left===1?'':'s'}</span>`;
   $('#handhint').textContent=G.month>1&&!G.tut?'':G.sel>=0?'Ahora toca un distrito.':G.placed.length?'Toca un meme en el mapa para devolverlo.':'Toca un meme y después un distrito.';
-  $('#b-swap').textContent=`Cambiar mano (${G.swaps})`;
+  {const bi0=bolsaInfo(),port=$('#frame').classList.contains('port');$('#b-swap').textContent=`Cambiar mano (${G.swaps})${bi0&&port?` · bolsa ${bi0.quedan}`:''}`}
+  // Reglas v2: la bolsa (robo sin reemplazo) con su composición, y el leak del mes que viene
+  {const bi=bolsaInfo(),el=$('#bolsa');el.hidden=!bi;if(bi){
+    const fam=bi.familias.map((k,l)=>k?`<span data-tip="${LIN[l]}|Quedan ${k} en la bolsa"><i style="color:${LC[l]};font-style:normal">●</i>${k}</span>`:'').join(' ');
+    el.innerHTML=`<span data-tip="La bolsa|Robas sin reemplazo: lo que ya salió va al descarte y vuelve cuando la bolsa se vacía y se baraja.">Bolsa ${bi.quedan}</span> ${fam} · descarte ${bi.descarte}${G.prox?` · <span data-tip="Pronóstico|El leak del mes que viene ya está decidido. Uno de los memes del premio encaja con él.">mes que viene: leak en ${D[G.prox.leak.d].n}</span>`:''}`}}
   $('#b-swap').disabled=BUSY||G.swaps<=0||G.placed.length>0;
   $('#b-launch').disabled=BUSY||!G.placed.length;
   galFlush();
@@ -1401,7 +1412,7 @@ function openReward(){
   $('#offers').innerHTML=offers.map((o,i)=>{
     if(o.k==='adv')return `<button class="offer" data-o="${i}" style="--lc:var(--warn)"><span class="kind">Asesor · ${G.adv.length}/5</span><h3>${esc(o.a.n)}</h3><span>${esc(o.a.d)}</span></button>`;
     const c=mk(o.r,-1);const partner=EVO.find(e=>(e.a===c.id&&G.deck.some(x=>x.id===e.b))||(e.b===c.id&&G.deck.some(x=>x.id===e.a)));
-    return `<button class="offer" data-o="${i}" style="--lc:${LC[c.lin]}"><span class="kind">${LIN[c.lin]}${String(c.id).startsWith('u:')?' · de tu corpus':''}</span><span class="meme">${memeSVG(c)}</span><h3>${esc(c.name)}</h3><span class="modo-l">${modoIcon(c.modo)} ${MODO_ES[c.modo]}</span>${partner?`<span class="mono c-warn" style="font-size:11px">⚡ evoluciona con algo de tu mazo</span>`:''}</button>`;
+    return `<button class="offer" data-o="${i}" style="--lc:${LC[c.lin]}"><span class="kind">${LIN[c.lin]}${String(c.id).startsWith('u:')?' · de tu corpus':''}${o.encaja!=null?` · encaja con el leak de ${D[o.encaja].n}`:''}</span><span class="meme">${memeSVG(c)}</span><h3>${esc(c.name)}</h3><span class="modo-l">${modoIcon(c.modo)} ${MODO_ES[c.modo]}</span>${partner?`<span class="mono c-warn" style="font-size:11px">⚡ evoluciona con algo de tu mazo</span>`:''}</button>`;
   }).join('');
   $('#reward').hidden=false;
 }
@@ -1835,6 +1846,13 @@ document.addEventListener('pointerup',e=>{
 $('#city').addEventListener('click',e=>{const qq=e.target.closest('[data-qq]');if(qq){openEvent(+qq.dataset.qq);return}const pl=e.target.closest('[data-pl]');if(pl&&G.sel<0){unplace(+pl.dataset.pl);return}const d=e.target.closest('[data-d]');if(d)placeOn(+d.dataset.d)});
 $('#b-launch').onclick=launch;
 $('#b-swap').onclick=swapHand;
+// Diario y registro de tiradas (pantalla final)
+function copiarTxt(t,btn){const lab=btn.textContent,hecho=()=>{btn.textContent='Copiado ✓';setTimeout(()=>{btn.textContent=lab},1600)};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(hecho,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');hecho()}catch(e){}a.remove()})}
+$('#b-diario').onclick=()=>{if(!G)return;$('#di-text').textContent=diarioTexto()||'Esta partida no tiene diario.';$('#di-eye').textContent=G.daily?`Diario · reto del día #${G.daily}`:'Diario de campaña';$('#di-seed').textContent=`Semilla ${G.seed} · reglas v${G.reglas||1} · ${(G.tiradas||[]).length} tiradas`;$('#diario').hidden=false;if(window.MEDIR)MEDIR('pantalla',{p:'diario'})};
+$('#di-close').onclick=()=>{$('#diario').hidden=true};
+$('#diario').addEventListener('click',e=>{if(e.target.id==='diario')$('#diario').hidden=true});
+$('#di-copy').onclick=e=>copiarTxt(`CORRUPTÓPOLIS · ${G.cand.name} contra ${G.boss.n} · semilla ${G.seed}\n${diarioTexto()}`,e.currentTarget);
+$('#di-tir').onclick=e=>copiarTxt(registroTexto(),e.currentTarget);
 $('#offers').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o)takeOffer(+o.dataset.o)});
 $('#b-skip').onclick=()=>{if(!mSkipOffer())return;if(window.MEDIR)MEDIR('premio',{tipo:'saltar',mes:G.month,tipoPartida:tipoPartida()});afterReward()};
 $('#event').addEventListener('click',e=>{const o=e.target.closest('[data-ev]');if(o)answerEvent(o.dataset.ev==='1')});
@@ -1847,6 +1865,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#share').hidden){if(e.key==='Escape')$('#share').hidden=true;return}
   if(!$('#elec').hidden){if((e.key==='Enter'||e.key===' ')&&!$('#el-verdict').hidden){e.preventDefault();closeElection()}return}
   if(!$('#lvpick').hidden){if(e.key==='Escape')$('#lvpick').hidden=true;return}
+  if(!$('#diario').hidden){if(e.key==='Escape')$('#diario').hidden=true;return}
   if(!$('#portada').hidden){hidePortada()}
   if(window.vnKey&&vnKey(e))return;
   if(curScreen==='end'&&e.key==='Enter'){if(G&&G.lv)lvNext();else newRun();return}

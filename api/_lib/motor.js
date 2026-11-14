@@ -28,7 +28,7 @@ function load() {
       mNewRun, mStartRun, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
       cardScore, turnScore, quota, maxPlays, ruleOn, isElection, pollEstimate, domPueblo, encaje,
       mScore, mApply, mOutcome, mOffers, mTakeOffer, mSkipOffer, mNextMonth, electionData, mVerdict, emojiGrid,
-      RELIQ, relFx, relInfo, RELIQ_HX, rx, vetoAt,
+      RELIQ, relFx, relInfo, RELIQ_HX, rx, vetoAt, bolsaInfo, registroTexto, diarioTexto, DIA_V2, M,
     })`,
   ].join('\n;\n');
   const ctx = vm.createContext({ console });

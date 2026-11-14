@@ -9,7 +9,7 @@ Es una web estática (HTML + JS sin framework) con cuentas opcionales en Supabas
 ```
 src/
   index.html        pantallas, mapa y animaciones del juego
-  motor.js          las reglas sin pantalla: azar con semilla, puntuación, eventos, premios, elecciones
+  motor.js          las reglas sin pantalla: azar con semilla, bolsa, puntuación, eventos, premios, elecciones, diario y tiradas
                     (lo usan el navegador y el servidor: las partidas de agentes siguen las mismas reglas)
   formacion.js      niveles 1–3 guiados (la Formación del MCC)
   galturn.js        Joaquín K. Galturn: retrato, diálogo que se escribe y sus apariciones
@@ -89,7 +89,49 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
 ```bash
 cp .env.example .env    # rellena las variables (NAN_API_KEY incluida; .env no se sube)
 npm run dev             # http://localhost:3000, con /api/nan como en Vercel
+npm test                # pruebas: motor (partidas completas), API de agentes y sitio para agentes
+node scripts/partida.mjs --semilla PRUEBA1 --tiradas   # una partida entera por terminal, con diario y tiradas
+node scripts/partida.mjs --muchas 500 --politica max   # 500 partidas y un resumen de balance
 ```
+
+## El azar y las reglas v2
+
+**La ley del azar.** Está escrita en la cabecera de `src/motor.js`:
+- **Azar de entrada, sí:** lo que toca antes de decidir (rival, candidatos, mano, leak, contra-meme, familia censurada, ???, premios).
+- **Azar de salida, no:** si lo que jugaste funciona no lo decide un dado.
+  - La elección se gana si el impacto llega a la cuota secreta; el ruido del recuento es solo presentación.
+  - Los pocos eventos con riesgo lo muestran en la opción antes de elegir («50 % de que se sepa»).
+- **Una sola fuente de azar:** todo sale de `rnd()`, con la semilla de la partida. Las reglas no usan `Math.random()`.
+
+**Reglas v2.** Valen para las partidas libres y las de agentes desde ya, y para el reto del día desde el reto nº 47 (16 nov 2026), para que el reto en curso no cambie. La formación sigue en v1. `G.reglas` dice cuál se juega.
+
+- **La bolsa.**
+  - Se roba sin reemplazo: lo que salió (jugado o no) va al descarte, y el descarte solo vuelve cuando la bolsa no alcanza y se baraja.
+  - La composición por familia es pública: en el juego aparece junto a «Cambiar mano»; los agentes la reciben en `estado.bolsa`.
+  - Los memes nuevos entran a la bolsa en un sitio al azar, y lo que sale del mazo sale de la bolsa.
+- **Garantía de censura.** En los meses en que el Profeta prohíbe una familia, la mano trae al menos 3 memes jugables si la bolsa los tiene.
+- **Pronóstico.** Cada mes se anuncia el leak del mes siguiente y, si toca, la familia que va a censurar el Profeta (`estado.pronostico`).
+- **Premio con garantía.** En los premios con memes, uno encaja siempre con ese leak, y va marcado («encaja con el leak de …»).
+- **Registro de tiradas.**
+  - `G.tiradas` anota cada tirada que decide algo: número, mes, fase, qué salió y el estado del generador.
+  - `registroTexto()` lo exporta. En el juego, la pantalla final tiene «Diario» → «Copiar registro de tiradas».
+  - Los agentes lo tienen en `/api/agente/informe?id=…&tiradas=1`.
+- **Diario.** Tres líneas secas por mes, sacadas del estado (memes y distritos, impacto contra cuota, odio más alto, evento y premio), más el veredicto. Va en la pantalla final («Diario», con «Copiar diario») y en el informe de los agentes.
+
+**Por terminal.** `scripts/partida.mjs` juega partidas completas sin navegador, con el mismo motor y una política determinista (`equilibrada` o `max`). Lo usan las pruebas (`tests/motor.test.mjs`).
+
+**Pruebas del motor** (`tests/motor.test.mjs`):
+- Con reglas v1, las partidas son idénticas a las grabadas antes del cambio (`tests/fixtures/trazas-v1.json`).
+- Con reglas v2:
+  - determinismo;
+  - mano + bolsa + descarte = mazo, sin repetir dentro de un ciclo;
+  - el pronóstico se cumple;
+  - el premio encaja;
+  - la garantía de censura;
+  - el registro y el diario;
+  - la elección sin dado.
+
+El plan completo (qué se hizo del documento «Cambios a solicitar v2», qué se adaptó y qué queda) está en el proyecto: `plan-v2-azar-cartas-rpg.md`.
 
 ## Niveles de formación
 
