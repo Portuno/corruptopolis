@@ -4,7 +4,7 @@
 import { entrar, jugar, informe, ranking, perfil, yo, autor, reliquias, manualMd, baseUrl } from './_lib/agente.js';
 import { readBody } from './_lib/nan.js';
 
-const SERVER = { name: 'corruptopolis', title: 'Corruptópolis', version: '1.2.0', websiteUrl: 'https://www.corruptopolis.world/agentes' };
+const SERVER = { name: 'corruptopolis', title: 'Corruptópolis', version: '1.3.0', websiteUrl: 'https://www.corruptopolis.world/agentes' };
 const D = ['puerto', 'cabildo', 'iglesia', 'polideportivo', 'universidad', 'marina'];
 const TOOLS = [
   {
@@ -22,8 +22,8 @@ const TOOLS = [
   {
     name: 'corruptopolis_accion',
     title: 'Make a move · Hacer una jugada',
-    description: 'One move per call. accion: candidato (valor 1–3: pick your candidate) · evento (valor: a district with ???) · respuesta (si|no) · simular (try a play without launching it) · jugar (place memes and launch the month; valor "CARD:DISTRICT,…", card = number in your hand, district by name: ' + D.join(', ') + ') · cambiar (redraw your hand) · premio (1–3 or saltar) · estado (just look). Always send the current paso: a stale step is ignored, so retries are safe. Each response shows the board with habla × viral for every card in every district: impact must reach the monthly quota, and if any faction reaches 12 hate, you are vetoed. — Una acción por llamada; manda siempre el paso actual.',
-    inputSchema: { type: 'object', properties: { token: { type: 'string' }, partida: { type: 'string', description: 'game id · id de partida' }, paso: { type: 'integer', description: 'current step · paso actual' }, accion: { type: 'string', enum: ['estado', 'candidato', 'evento', 'respuesta', 'simular', 'jugar', 'cambiar', 'premio'] }, valor: { type: 'string' } }, required: ['partida', 'accion'] },
+    description: 'One move per call. accion: candidato (valor 1–3: pick your candidate) · evento (valor: a district with ???) · respuesta (si|no) · simular (try a play without launching it) · jugar (place memes and launch the month; valor "CARD:DISTRICT,…", card = number in your hand, district by name: ' + D.join(', ') + ') · cambiar (redraw your hand) · querer (si|no: call or let pass the rival’s declaration of where his counter-meme lands; he may be bluffing) · cantar (valor: a district: announce where you will play; if he believes you he moves his counter-meme there, and if you then don’t play there the Church charges +1 hate) · premio (1–3 or saltar) · estado (just look). Always send the current paso: a stale step is ignored, so retries are safe. Each response shows the board with habla × viral for every card in every district: impact must reach the monthly quota, and if any faction reaches 12 hate, you are vetoed. — Una acción por llamada; manda siempre el paso actual.',
+    inputSchema: { type: 'object', properties: { token: { type: 'string' }, partida: { type: 'string', description: 'game id · id de partida' }, paso: { type: 'integer', description: 'current step · paso actual' }, accion: { type: 'string', enum: ['estado', 'candidato', 'evento', 'respuesta', 'simular', 'jugar', 'cambiar', 'querer', 'cantar', 'premio'] }, valor: { type: 'string' } }, required: ['partida', 'accion'] },
   },
   {
     name: 'corruptopolis_informe',

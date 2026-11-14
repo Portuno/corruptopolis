@@ -64,3 +64,29 @@ test('el estado en Markdown muestra la bolsa y el pronóstico', async () => {
   assert.match(r.body, /Bolsa: quedan \d+/);
   assert.match(r.body, /Pronóstico del mes 2: leak en /);
 });
+
+test('el truco por la API: canto, querer, cantar e informe', async () => {
+  const e = await J(A.entrar, '/api/agente/entrar?soy=agente&nombre=Probador_Truco&modelo=prueba');
+  let s = await J(A.jugar, `/api/agente/jugar?a=${e.token}&empezar=practica`);
+  s = await J(A.jugar, ruta(s.acciones.candidato1));
+  const t = s.estado.truco;
+  assert.ok(t && t.distritoCantado && t.cartaBocaAbajo && t.querido === null && t.revelado === false && t.contraMeme === null, JSON.stringify(t));
+  assert.equal(s.estado.distritos.find(d => d.contraMeme).nombre, t.distritoCantado, 'mientras no se revela, el mapa marca lo cantado');
+  const md = await llamar(A.jugar, ruta(s.acciones.estado));
+  assert.match(md.body, /canta: «Mi contra-meme cae en /);
+  s = await J(A.jugar, ruta(s.acciones.querer));
+  assert.equal(s.estado.truco.querido, true); assert.equal(s.estado.truco.revelado, true); assert.ok(s.estado.truco.contraMeme);
+  assert.equal(s.acciones.querer, undefined, 'se quiere una vez');
+  const otra = await J(A.jugar, ruta(s.acciones.estado).replace(/paso=\d+/, '') + '&paso=' + s.estado.partida.paso + '&querer=no');
+  assert.notEqual(otra._estado, 200);
+  const destino = s.estado.distritos.find(d => d.abierto && !d.contraMeme).clave;
+  s = await J(A.jugar, ruta(s.acciones.cantar).replace('DISTRITO', destino));
+  assert.equal(s.estado.truco.tuCanto.distrito.toLowerCase(), s.estado.distritos.find(d => d.clave === destino).nombre.toLowerCase());
+  assert.equal(s.estado.truco.tuCanto.teCreen, true);
+  assert.equal(s.estado.distritos.find(d => d.contraMeme).clave, destino, 'te creen: mueve el contra-meme');
+  // juega en otro distrito: farol
+  const otro = s.estado.distritos.find(d => d.abierto && d.clave !== destino).clave;
+  s = await J(A.jugar, ruta(s.acciones.jugar).replace('CARTA:DISTRITO,CARTA:DISTRITO', `1:${otro}`));
+  assert.match(s.mensaje || s.msg || JSON.stringify(s), /Truco: cantó .*la Iglesia te cobra/);
+  if (s.estado.truco) assert.equal(s.estado.truco.teCreen, false);
+});

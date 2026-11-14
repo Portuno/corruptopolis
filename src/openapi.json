@@ -313,6 +313,29 @@
       }
      },
      {
+      "name": "querer",
+      "in": "query",
+      "required": false,
+      "description": "Play-phase, rules v2: answer the rival's declaration of where his counter-meme lands (he may be bluffing). `si`: if he lied you see where it really lands and your most-hated district drops 2; if he told the truth, +2 hate in the declared district. `no`: nothing, it is revealed when you launch.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "si",
+        "no"
+       ]
+      }
+     },
+     {
+      "name": "cantar",
+      "in": "query",
+      "required": false,
+      "description": "Play-phase, rules v2: announce the district where you will play. If the rival believes you, he moves his counter-meme there. If you then don't play there, the Church charges +1 hate and he stops believing you until you announce and keep your word.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "puerto"
+     },
+     {
       "name": "evento",
       "in": "query",
       "required": false,

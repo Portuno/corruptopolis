@@ -115,6 +115,9 @@ def jugar(key, empezar):
             if evs:
                 s = get(a[evs[0]])
                 continue
+            if "querer" in a:  # the truco (rules v2): the rival may be bluffing. Learn when to call it.
+                s = get(a["noQuerer"])
+                continue
             mejor, mejor_v = None, -1
             for cand in jugadas_candidatas(e):
                 sim = get(a["simular"].replace("CARTA:DISTRITO,CARTA:DISTRITO", cand))

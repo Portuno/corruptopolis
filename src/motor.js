@@ -35,6 +35,9 @@ let UPOOL = [];
  *  - Reglas v2 (G.reglas ≥ 2, desde el reto del día DIA_V2 y en todas las partidas libres y de agentes):
  *    bolsa sin reemplazo con composición visible, pronóstico del mes siguiente (leak y familia
  *    censurada) y premio con garantía de encaje. La formación (niveles guiados) sigue en v1.
+ *  - El truco (v2): el contra-meme del jefe se esconde y el jefe «canta» dónde cae. Puede mentir: si miente
+ *    o no se sortea al empezar el mes, ANTES de que decidas (azar de entrada, información oculta, como
+ *    una carta boca abajo). Querer, no querer y tu propio canto no tiran dados: sus efectos están escritos.
  */
 const DIA_V2 = 47;   // 16 nov 2026: el primer reto del día con reglas v2 (el reto en curso no cambia)
 function rnd(){let a=(G.rs=(G.rs+0x6D2B79F5)|0);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
@@ -43,6 +46,45 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a
 // Anota una tirada que decide algo: con la semilla, el número de tirada y el estado del generador se reproduce.
 function tirada(tipo,valor){if(!G)return;const t=G.tiradas||(G.tiradas=[]);if(t.length<600)t.push({n:t.length+1,mes:G.month||0,fase:G.phase||'inicio',tipo,valor:String(valor),rs:G.rs>>>0})}
 function v2(){return G&&(G.reglas|0)>=2}
+/* ---------- v2 · el truco con el Régimen ----------
+ * Al empezar el mes el jefe canta «mi contra-meme cae en X». Miente según su tasa de farol por tramo
+ * (meses 1–4 / 5–8 / 9–12), que no se muestra: se aprende. Con el canto llega una seña (una carta boca
+ * abajo con el color de un distrito) que coincide con lo cantado el 70 % de las veces que dice la verdad
+ * y el 30 % de las que miente. Mientras no se revele, las vistas previas usan el distrito cantado.
+ *  - Quiero: si mentía, ves dónde cae de verdad y el distrito con más odio baja 2. Si decía la verdad,
+ *    +2 de odio en el distrito cantado.  No quiero: no pasa nada; se revela al lanzar.
+ *  - Tu canto: anuncias un distrito. Si el Régimen te cree, mueve ahí su contra-meme. Si al lanzar no
+ *    jugaste ahí, era un farol: la Iglesia te lo cobra (+1 odio en la Iglesia) y dejan de creerte hasta
+ *    que cantes y cumplas. */
+const FAROL={profeta:[.2,.3,.4],tecnocrata:[.3,.45,.6],desaforado:[.4,.55,.7]};
+function tramo(m){return m<=4?0:m<=8?1:2}
+function cantoRegimen(){
+  const miente=rnd()<(FAROL[G.boss.id]||FAROL.tecnocrata)[tramo(G.month)];
+  let decl=G.counter;if(miente){do{decl=ri(6)}while(decl===G.counter)}
+  let sena=decl;if(rnd()>=(miente?.3:.7)){do{sena=ri(6)}while(sena===decl)}
+  G.canto={decl,verdad:!miente,sena,real:G.counter,querido:null,visto:false,yo:null};
+  tirada('canto del Régimen',`«cae en ${D[decl].n}» (${miente?'farol: cae en '+D[G.counter].n:'verdad'}) · seña ${D[sena].n}`);
+}
+// Dónde cae el contra-meme según lo que sabe el jugador (lo cantado, mientras no se revele)
+function contraVisto(){return G.canto&&!G.canto.visto?G.canto.decl:G.counter}
+function mQuerer(si){
+  const c=G.canto;if(!c||c.querido!=null||G.phase!=='play')return null;
+  c.querido=!!si;tirada(si?'quiero':'no quiero',D[c.decl].n);
+  if(!si){news(`<b>TRUCO</b> · No quieres. ${esc(G.boss.t)} se guarda la carta.`);return {querido:false}}
+  c.visto=true;
+  if(!c.verdad){const d=G.odio.indexOf(Math.max(...G.odio)),baja=Math.min(2,G.odio[d]);G.odio[d]-=baja;
+    news(`<b>TRUCO</b> · ¡Mentía! Su contra-meme cae en ${D[G.counter].n}.${baja?` ${D[d].n} se calma: −${baja} de odio.`:''}`);
+    return {querido:true,mentia:true,real:G.counter,d,baja}}
+  G.odio[c.decl]+=2;news(`<b>TRUCO</b> · Decía la verdad: cae en ${D[c.decl].n}. Te lo cobra: +2 de odio ahí.`);
+  return {querido:true,mentia:false,real:G.counter,d:c.decl}
+}
+function mCantar(d){
+  const c=G.canto;if(!c||c.yo||G.phase!=='play'||!(d>=0&&d<6))return null;
+  const creido=G.creible!==false;c.yo={d,creido};tirada('tu canto',`${D[d].n} (${creido?'te creen':'no te creen'})`);
+  if(creido){G.counter=d;c.visto=true;news(`<b>TRUCO</b> · ${esc(G.boss.t)} te cree y mueve su contra-meme a ${D[d].n}.`)}
+  else news(`<b>TRUCO</b> · ${esc(G.boss.t)} ya no te cree: el contra-meme sigue donde estaba.`);
+  return c.yo
+}
 function seedHash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h|0}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Número del reto del día. Sin fecha: el día local del navegador.
@@ -135,13 +177,14 @@ function mStartMonth(){
   if(v2()&&G.prox&&G.prox.mes===G.month){G.leak=G.prox.leak}
   else G.leak={d:G.month===1?1:ri(6),t:G.month===1?A09[0]:pick(A09.slice(1))};
   do{G.counter=ri(6)}while(G.counter===G.leak.d);
-  G.banned=-1;
+  G.banned=-1;G.canto=null;
   if(ruleOn()){
     if(G.boss.id==='profeta')G.banned=v2()&&G.prox&&G.prox.mes===G.month&&G.prox.ban>=0?G.prox.ban:ri(6);
     if(G.boss.id==='desaforado'){const d=ri(6);G.mix[d]=mixRandom(1.8);G.bardeo=d}
   }
   tirada('leak',D[G.leak.d].n);tirada('contra-meme',D[G.counter].n);
   if(G.banned>=0)tirada('familia censurada',LIN[G.banned]);if(G.bardeo!=null&&ruleOn()&&G.boss.id==='desaforado')tirada('bardeo',D[G.bardeo].n);
+  if(v2())cantoRegimen();
   // v2 · pronóstico: el leak (y la familia censurada, si toca) del mes que viene se sortean ya y se anuncian
   if(v2()&&G.month<12){const m2=G.month+1;G.prox={mes:m2,leak:{d:ri(6),t:pick(A09.slice(1))},ban:G.boss.id==='profeta'&&RULE_MONTHS.includes(m2)?ri(6):-1};
     tirada('pronóstico',`mes ${m2}: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?`, censura ${LIN[G.prox.ban]}`:''}`)}
@@ -280,7 +323,7 @@ function cardScore(card,d){
   if(has('puntero')&&d===G.leak.d)h+=40;
   if(has('tiktoker')&&card.R<=3)h+=30;
   if(has('barra')&&d===3)h*=2;
-  if(G.boss.id==='tecnocrata'&&d===G.counter&&!rx('contra'))h-=30;
+  if(G.boss.id==='tecnocrata'&&d===contraVisto()&&!rx('contra'))h-=30;
   if(G.banned===card.lin)h=rx('censura')?Math.floor(h/2):0;
   h=Math.max(0,h);
   let v=1+Math.max(0,m);
@@ -297,7 +340,7 @@ function cardScore(card,d){
   if(has('editor')&&card.modo===3)v+=4;
   if(has('vocero')&&card.modo===1)v+=G.board[d].length;
   if(fl('sincalle')&&d===3)v-=1;
-  if(G.boss.id==='desaforado'&&d===G.counter&&!rx('contra'))v-=2;
+  if(G.boss.id==='desaforado'&&d===contraVisto()&&!rx('contra'))v-=2;
   if(ruleOn()&&G.boss.id==='tecnocrata'&&!G.seeAll&&!rx('algoritmo')&&(card.lin===5||pd===5))v-=3;
   v=Math.max(0,v);
   let o=Math.max(0,card.Q+MODO_Q[card.modo]-m);
@@ -305,7 +348,7 @@ function cardScore(card,d){
   if(has('abogado'))o-=1;
   if(fl('bocon')&&d===1)o+=1;
   if(fl('alergico')&&card.modo===3)o+=2;
-  if(G.boss.id==='profeta'&&d===G.counter&&!rx('contra'))o+=1;
+  if(G.boss.id==='profeta'&&d===contraVisto()&&!rx('contra'))o+=1;
   if(G.rel)o+=rx('oPlus')-rx('oMinus')-rx('ol'+card.lin)-rx('om'+card.modo);
   o=Math.max(0,o);
   if(ruleOn()&&G.boss.id==='desaforado'&&!rx('bronca'))o*=2;
@@ -342,6 +385,8 @@ function turnScore(placed){
 /* ---------- lanzar ---------- */
 // Primera mitad: cuenta y reacciones de cada distrito (consume azar, escribe el teletipo).
 function mScore(){
+  if(G.canto)G.canto.destapado=true;
+  if(G.canto&&!G.canto.visto){G.canto.visto=true;news(`<b>TRUCO</b> · Se destapa: el contra-meme ${G.canto.verdad?'caía donde dijo,':'no caía en '+D[G.canto.decl].n+', sino'} en ${D[G.counter].n}.`)}
   const R=turnScore(G.placed);R.q=quota(G.month);R.odio0=G.odio.slice();
   R.reacts=R.ev.map(e=>{const txt=pick(REACT[e.pd]);news(`<b>${pick(DIARIOS)}</b> · «${esc(e.card.name)}» sacude ${D[e.d].n}. Los ${PUEBLO[e.pd]} responden: «${esc(txt)}»`);return txt});
   return R;
@@ -352,6 +397,8 @@ function mApply(R){
   R.ev.forEach(e=>{G.odio[e.d]+=e.o});
   const touched=new Set(R.ev.map(e=>e.d));
   G.odio=G.odio.map((o,i)=>touched.has(i)?o:Math.max(0,o-1-rx('cool')));
+  if(G.canto&&G.canto.yo){const y=G.canto.yo;y.cumplido=touched.has(y.d);
+    if(y.cumplido)G.creible=true;else{G.creible=false;G.odio[2]+=1;news(`<b>TRUCO</b> · Cantaste ${D[y.d].n} y no fuiste: la Iglesia te lo cobra, +1 de odio. Ya no te creen.`)}}
   G.board.forEach(l=>l.forEach(b=>b.life--));G.board=G.board.map(l=>l.filter(b=>b.life>0));
   const lifeAdj=fl('lento')?-1:0;
   R.ev.forEach(e=>G.board[e.d].push({lin:e.card.lin,R:e.card.R,life:Math.max(1,Math.ceil(e.card.N/2)+lifeAdj+(has('abuela')&&e.card.modo===1?1:0)),name:e.card.name}));

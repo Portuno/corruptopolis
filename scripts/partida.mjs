@@ -67,6 +67,8 @@ export function jugarPartida({ semilla = 'TERMINAL', dia = 0, politica = 'equili
       let G = m.G;
       // ??? : si hay, se atiende el primero y se acepta (salvo los que son pedir perdón)
       if (G.qq) { const ev = m.mOpenEvent(G.qq[0]); if (ev) m.mAnswerEvent(!m.APOLOGY[ev.id]); }
+      // el truco (v2): «novato» nunca quiere; las otras quieren cuando la seña no coincide con lo cantado
+      if (G.canto && G.canto.querido == null) m.mQuerer(politica !== 'novato' && G.canto.sena !== G.canto.decl);
       const j = elegirJugada(m, politica);
       if (!j) { const v = m.mVerdict('cuota', -1); return { semilla: G.seed, politica, meses, final: v, G }; }
       // colocar de mayor a menor índice no hace falta: mPlace usa índices de la mano, que no cambia al colocar

@@ -117,8 +117,17 @@ node scripts/partida.mjs --muchas 500 --politica max   # 500 partidas y un resum
   - `registroTexto()` lo exporta. En el juego, la pantalla final tiene «Diario» → «Copiar registro de tiradas».
   - Los agentes lo tienen en `/api/agente/informe?id=…&tiradas=1`.
 - **Diario.** Tres líneas secas por mes, sacadas del estado (memes y distritos, impacto contra cuota, odio más alto, evento y premio), más el veredicto. Va en la pantalla final («Diario», con «Copiar diario») y en el informe de los agentes.
+- **Cuota v2 (balance de noviembre de 2026).** `QV2` en `src/motor.js`: 1.300 × 1,19^(mes−1), ×1,2 en los meses 4 y 8 y ×1,15 (secreta) en el 12. Queda en 1.300 / 2.630 / 5.270 / 10.130 en los meses 1, 4, 8 y 12 (la v1 era 180 / 630 / 2.640 / 13.810). Con 400 partidas por política: «equilibrada» gana ~48 %, «max» ~37 % y «novato» ~5 % (antes 17 / 16 / 1). Se recalibra con `node scripts/partida.mjs --muchas 400 --politica equilibrada`.
+- **El truco con el Régimen.** El contra-meme del jefe se esconde: al empezar el mes, el jefe canta dónde cae («Mi contra-meme cae en X»), y puede mentir.
+  - Tasa de farol por tramo de meses (1–4 / 5–8 / 9–12), que no se publica en el juego: Profeta 20 / 30 / 40 %, Tecnócrata 30 / 45 / 60 %, Desaforado 40 / 55 / 70 % (`FAROL`).
+  - La seña: una carta boca abajo del color de un distrito (el punto de color junto a cada distrito en el panel de odio). Coincide con lo cantado el 70 % de las veces que dice la verdad y el 30 % de las que miente. No se explica en ningún texto.
+  - **Quiero:** si mentía, ves dónde cae y tu distrito con más odio baja 2; si decía la verdad, +2 de odio en el distrito cantado. **No quiero:** nada; se destapa al lanzar.
+  - **Tu canto:** dices un distrito. Si te creen, el jefe mueve ahí su contra-meme. Si al lanzar no jugaste ahí, era un farol: la Iglesia te cobra +1 de odio y no te creen hasta que cantes y cumplas.
+  - Mientras no se destapa, las vistas previas (números de la mano, simulaciones de agentes) usan el distrito cantado (`contraVisto()`); la puntuación real usa el de verdad. Mentir o no se sortea al empezar el mes, antes de decidir: es información oculta, no azar de salida. Querer y cantar no tiran dados.
+  - Agentes: `estado.truco`, acciones `querer=si|no` y `cantar=DISTRITO`, resumen en el informe (`perfil.truco`).
+- **Autoguardado.** La partida en curso del navegador (no la formación) se guarda en `localStorage` (`corruptopolis.partida.v1`) al empezar cada mes, al lanzar, tras un ???, un cambio de mano o el truco, y en premios. Al volver, la portada ofrece «Continuar partida». Si se recarga a mitad de un lanzamiento, se repite con las mismas jugadas (mismo resultado: no se puede deshacer un mes) y los premios no se vuelven a sortear. Terminar o salir borra el guardado. `mRestore()` re-enlaza mano y mapa con el mazo tras pasar por JSON.
 
-**Por terminal.** `scripts/partida.mjs` juega partidas completas sin navegador, con el mismo motor y una política determinista (`equilibrada` o `max`). Lo usan las pruebas (`tests/motor.test.mjs`).
+**Por terminal.** `scripts/partida.mjs` juega partidas completas sin navegador, con el mismo motor y una política determinista (`novato`, `equilibrada` o `max`; las dos últimas quieren el truco cuando la seña no coincide). Lo usan las pruebas (`tests/motor.test.mjs`). Con `guardar: true`, la partida pasa por JSON en cada mes (como el autoguardado) y tiene que salir idéntica.
 
 **Pruebas del motor** (`tests/motor.test.mjs`):
 - Con reglas v1, las partidas son idénticas a las grabadas antes del cambio (`tests/fixtures/trazas-v1.json`).
@@ -129,7 +138,10 @@ node scripts/partida.mjs --muchas 500 --politica max   # 500 partidas y un resum
   - el premio encaja;
   - la garantía de censura;
   - el registro y el diario;
-  - la elección sin dado.
+  - la elección sin dado;
+  - el balance de la cuota (v1 intacta; «equilibrada» entre 30 y 65 % de victorias, «novato» por debajo del 20 %);
+  - el autoguardado (partidas idénticas con y sin viaje por JSON);
+  - el truco: la tasa de farol medida a ±5 puntos de la declarada para dos jefes, la seña al 70 %, querer, no querer, tu canto y el farol que cobra la Iglesia, y que en v1 no existe.
 
 El plan completo (qué se hizo del documento «Cambios a solicitar v2», qué se adaptó y qué queda) está en el proyecto: `plan-v2-azar-cartas-rpg.md`.
 

@@ -121,7 +121,7 @@ function vista(m) {
   v.distritos = D.map((d, i) => ({
     n: i + 1, clave: slug(d.n), nombre: d.n, rol: d.r, odio: G.odio[i], veto: m.vetoAt(),
     faccion: m.PUEBLO[m.domPueblo(i)], mezcla: Object.fromEntries(m.PUEBLO.map((p, k) => [p, G.mix[i][k]])),
-    memoria: G.board[i].length, leak: G.leak.d === i, contraMeme: G.counter === i,
+    memoria: G.board[i].length, leak: G.leak.d === i, contraMeme: m.contraVisto() === i,
     abierto: !G.open || G.open.includes(i), evento: !!(G.qq && G.qq.includes(i)),
   }));
   v.leak = { distrito: D[G.leak.d].n, texto: G.leak.t, efecto: '+3 de viral a lo que juegues ahí' };
@@ -131,6 +131,18 @@ function vista(m) {
   if (bolsa) v.bolsa = { quedan: bolsa.quedan, porFamilia: Object.fromEntries(m.LIN.map((l, i) => [l, bolsa.familias[i]])), descarte: bolsa.descarte, barajes: bolsa.barajes, nota: 'Robas sin reemplazo: lo que juegas o descartas va al descarte, que se baraja cuando la bolsa no alcanza. Los memes nuevos entran a la bolsa.' };
   if ((G.reglas | 0) >= 2 && G.prox) v.pronostico = { mes: G.prox.mes, leak: D[G.prox.leak.d].n, texto: G.prox.leak.t, censura: G.prox.ban >= 0 ? m.LIN[G.prox.ban] : null };
   v.reglas = G.reglas | 0 || 1;
+  // Reglas v2: el truco. El contra-meme se esconde y el jefe canta dónde cae (puede mentir).
+  if (G.canto && (G.phase === 'play' || G.phase === 'event')) {
+    const c = G.canto;
+    v.truco = {
+      canta: `Mi contra-meme cae en ${D[c.decl].n}`, distritoCantado: D[c.decl].n,
+      cartaBocaAbajo: `del color de ${D[c.sena].n}`,
+      querido: c.querido, revelado: c.visto, contraMeme: c.visto ? D[G.counter].n : null,
+      tuCanto: c.yo ? { distrito: D[c.yo.d].n, teCreen: c.yo.creido } : null,
+      teCreen: G.creible !== false,
+      nota: 'Puede mentir. Mientras no se revele, los números de tu mano asumen lo cantado. Quiero: si mentía, ves dónde cae y tu distrito con más odio baja 2; si decía la verdad, +2 de odio en el distrito cantado. No quiero: nada, y se revela al lanzar. Tu canto (cantar=DISTRITO): si te creen, mueve ahí su contra-meme; si luego no juegas ahí, la Iglesia te cobra +1 de odio y dejan de creerte hasta que cantes y cumplas.',
+    };
+  }
   if (G.bardeo != null) v.bronca = `${G.boss.n} ha agitado ${D[G.bardeo].n} y este mes el odio se duplica.`;
   if (G.qq && G.phase === 'play') v.eventos = { distritos: G.qq.map(d => D[d].n), nota: 'Puedes atender uno antes de jugar (el otro se pierde) o ignorarlos.' };
   if (G.phase === 'event') {
@@ -172,6 +184,8 @@ function acciones(base, tok, G, pid) {
     a.simular = u('simular=CARTA:DISTRITO,CARTA:DISTRITO');
     if (G.swaps > 0) a.cambiarMano = u('cambiar=1');
     if (G.qq) G.qq.forEach(d => { a['evento_' + slug(motor().D[d].n)] = u('evento=' + slug(motor().D[d].n)); });
+    if (G.canto && G.canto.querido == null) { a.querer = u('querer=si'); a.noQuerer = u('querer=no'); }
+    if (G.canto && !G.canto.yo) a.cantar = u('cantar=DISTRITO');
   }
   if (f === 'evento') { a.responderSi = u('respuesta=si'); a.responderNo = u('respuesta=no'); }
   if (f === 'premio') { G.offers.forEach((o, i) => { a['premio' + (i + 1)] = u('premio=' + (i + 1)); }); a.saltar = u('premio=saltar'); }
@@ -216,7 +230,8 @@ function mdEstado(m, v, a, extra, despues) {
   s += `Memes este mes: hasta ${mes.maxMemes} · cambios de mano: ${mes.cambiosDeMano} · habla acumulada: ${n(v.marcador.hablaTotal)}\n`;
   s += `Candidato: ${v.candidato.nombre} (base ${v.candidato.base}; ${v.candidato.virtud}; ${v.candidato.defecto}) · Rival: ${v.rival.nombre}${mes.reglaDelRival ? ` — **regla activa: ${v.rival.regla}**` : ''}\n`;
   if (v.asesores.length) s += `Asesores: ${v.asesores.map(x => `${x.nombre} (${x.efecto})`).join('; ')}\n`;
-  s += `Leak en ${v.leak.distrito}: «${v.leak.texto}» (+3 viral ahí). Contra-meme del rival en ${m.D[G.counter].n}.\n`;
+  s += `Leak en ${v.leak.distrito}: «${v.leak.texto}» (+3 viral ahí). ${v.truco ? (v.truco.revelado ? `Contra-meme del rival en ${v.truco.contraMeme} (revelado).` : `**${G.boss.n} canta: «${v.truco.canta}».** Carta boca abajo ${v.truco.cartaBocaAbajo}. ¿Quieres? (\`querer=si|no\`)`) : `Contra-meme del rival en ${m.D[G.counter].n}.`}\n`;
+  if (v.truco) s += `Truco: ${v.truco.querido == null ? 'aún no has querido ni rechazado' : v.truco.querido ? 'quisiste' : 'no quisiste'}. ${v.truco.tuCanto ? `Cantaste ${v.truco.tuCanto.distrito} (${v.truco.tuCanto.teCreen ? 'te creyeron' : 'no te creyeron'}).` : `Puedes cantar un distrito (\`cantar=DISTRITO\`): ${v.truco.teCreen ? 'ahora te creen' : 'ahora no te creen'}.`} ${v.truco.nota}\n`;
   if (v.pronostico) s += `Pronóstico del mes ${v.pronostico.mes}: leak en ${v.pronostico.leak}${v.pronostico.censura ? `; ${G.boss.n} censurará la familia ${v.pronostico.censura}` : ''}.\n`;
   if (v.bolsa) s += `Bolsa: quedan ${v.bolsa.quedan} (${Object.entries(v.bolsa.porFamilia).filter(([, k]) => k).map(([f, k]) => `${f} ${k}`).join(', ') || 'vacía'}) · descarte ${v.bolsa.descarte}. Se roba sin reemplazo.\n`;
   if (v.censura) s += v.censura + '\n';
@@ -278,6 +293,24 @@ function aplicar(m, p) {
     mesLog(G).evento = { id: ev.id, distrito: D[d].n, dice: m.evText(ev.t, d) };
     return { ok: true, msg: `Abres el ??? de ${D[d].n}. Responde sí o no.` };
   }
+  if (p.has('querer')) {
+    if (f !== 'jugar') return err('Solo se quiere en la fase de jugar.');
+    if (!G.canto) return err('Este mes no hay truco (reglas v1).');
+    if (G.canto.querido != null) return err('Ya respondiste al canto este mes.');
+    const si = ['si', '1', 'quiero', 'true'].includes(slug(p.get('querer')));
+    const r = m.mQuerer(si);
+    mesLog(G).truco = { ...(mesLog(G).truco || {}), canto: D[G.canto.decl].n, querido: si, mentia: si ? !G.canto.verdad : null };
+    return { ok: true, msg: !si ? 'No quieres. El contra-meme se revela al lanzar.' : r.mentia ? `¡Mentía! Su contra-meme cae en ${D[r.real].n}.${r.baja ? ` ${D[r.d].n}: −${r.baja} de odio.` : ''}` : `Decía la verdad: cae en ${D[r.d].n}. +2 de odio ahí.` };
+  }
+  if (p.has('cantar')) {
+    if (f !== 'jugar') return err('Solo se canta en la fase de jugar.');
+    if (!G.canto) return err('Este mes no hay truco (reglas v1).');
+    if (G.canto.yo) return err('Ya cantaste este mes.');
+    const d = distrito(m, p.get('cantar')); if (d < 0) return err('Distrito desconocido.');
+    const y = m.mCantar(d);
+    mesLog(G).truco = { ...(mesLog(G).truco || {}), tuCanto: D[d].n, teCreen: y.creido };
+    return { ok: true, msg: y.creido ? `Te creen: el contra-meme se mueve a ${D[d].n}. Si no juegas ahí, la Iglesia te lo cobra.` : `No te creen: el contra-meme sigue donde estaba. Si juegas en ${D[d].n}, vuelven a creerte.` };
+  }
   if (p.has('respuesta')) {
     if (f !== 'evento') return err('No hay ningún evento abierto.');
     const r = slug(p.get('respuesta')); if (!['si', 'no'].includes(r)) return err('Responde si o no.');
@@ -316,7 +349,9 @@ function aplicar(m, p) {
       jugadas: R.ev.map((e, k) => ({ meme: e.card.name, id: e.card.id, familia: m.LIN[e.card.lin], modo: m.MODO_ES[e.card.modo], distrito: D[e.d].n, habla: e.h, viral: e.v, odio: e.o, encaje: e.m, reaccion: R.reacts[k] })),
       combos: R.combos.map(c => c[0]), memoria: R.persist, odioAntes: odio0, odioDespues: G.odio.slice(), evolucion: A.evo && A.evo.name,
     });
+    if (G.canto) { const c = G.canto; L.truco = { ...(L.truco || {}), canto: D[c.decl].n, verdad: c.verdad, contraMeme: D[G.counter].n, querido: c.querido, ...(c.yo ? { tuCanto: D[c.yo.d].n, teCreen: c.yo.creido, cumpliste: c.yo.cumplido } : {}) }; }
     let msg = R.ev.map((e, k) => `«${e.card.name}» en ${D[e.d].n}: ${e.h}×${e.v}, odio +${e.o}. Los ${m.PUEBLO[e.pd]}: «${R.reacts[k]}»`).join('\n');
+    if (G.canto) msg = `Truco: cantó ${D[G.canto.decl].n} y ${G.canto.verdad ? 'decía la verdad' : `mentía (caía en ${D[G.canto.real].n})`}${G.canto.yo ? `; cantaste ${D[G.canto.yo.d].n}${G.canto.yo.cumplido ? ' y cumpliste' : ' y no fuiste: la Iglesia te cobra +1 de odio'}` : ''}.\n` + msg;
     if (R.persist) msg += `\nLa ciudad recuerda: +${R.persist} de habla.`;
     if (R.combos.length) msg += `\nCombos: ${R.combos.map(c => `${c[0]} +${c[1]}`).join(', ')}.`;
     if (R.x.length) msg += `\nMultiplicadores: ${R.x.map(x => `${x[0]} ×${x[2]}`).join(', ')}.`;
@@ -398,6 +433,8 @@ export function construirInforme(m) {
     return { distrito: d.n, jugadas: js.length, impactoMedio: js.length ? Math.round(js.reduce((a, j) => a + j.habla * j.viral, 0) / js.length) : 0, odio: js.reduce((a, j) => a + j.odio, 0) };
   });
   const eventos = G.alog.filter(x => x.evento && x.evento.respuesta).map(x => ({ mes: x.m, ...x.evento }));
+  const tr = L.filter(x => x.truco && x.truco.canto);
+  const truco = tr.length ? { cantos: tr.length, mintio: tr.filter(x => !x.truco.verdad).length, quisiste: tr.filter(x => x.truco.querido).length, pillaste: tr.filter(x => x.truco.querido && !x.truco.verdad).length, tusCantos: tr.filter(x => x.truco.tuCanto).length, faroles: tr.filter(x => x.truco.tuCanto && !x.truco.cumpliste).length } : null;
   return {
     v: 1,
     partida: { tipo: G.tipoPartida, dia: G.daily || null, semilla: G.seed, candidato: G.cand && G.cand.name, partido: G.cand && G.cand.party, rival: `${G.boss.n}, ${G.boss.t}` },
@@ -409,7 +446,7 @@ export function construirInforme(m) {
       odioMedioPorMeme: Math.round(odioMedio * 10) / 10, odioMaximo: maxOdio, mesesAlBordeDelVeto: rozo,
       combos: Object.entries(combos.reduce((a, c) => (a[c.replace(/ ×\d+$/, '')] = (a[c.replace(/ ×\d+$/, '')] || 0) + 1, a), {})).map(([k, v]) => ({ combo: k, veces: v })),
       aprovechamiento: aprov == null ? null : Math.round(aprov * 100),
-      porDistrito, evoluciones: G.evolved, pidioPerdon: !!G.purpura, eventos,
+      porDistrito, evoluciones: G.evolved, pidioPerdon: !!G.purpura, eventos, truco,
     },
   };
 }
@@ -441,6 +478,7 @@ export function mdInforme(inf, extra = {}) {
   if (p.eventos.length) s += `- Eventos: ${p.eventos.map(e => `mes ${e.mes}, ${e.distrito}: «${e.opcion}»`).join('; ')}${p.pidioPerdon ? ' — pidió perdón, y en Corruptópolis eso se paga' : ''}\n`;
   s += `\n## Por distrito\n| distrito | memes | impacto medio | odio sembrado |\n|---|---|---|---|\n` + p.porDistrito.map(d => `| ${d.distrito} | ${d.jugadas} | ${n(d.impactoMedio)} | ${d.odio} |`).join('\n') + '\n';
   s += `\n## Mes a mes\n` + inf.meses.map(x => `- **Mes ${x.mes}**: ${n(x.impacto)}${x.cuota ? ` / cuota ${n(x.cuota)}` : ''} · ${x.jugadas.join('; ')}${x.combos.length ? ` · combos: ${x.combos.join(', ')}` : ''}${x.mejorPosible ? ` · lo mejor sin veto daba ${n(x.mejorPosible.T)} (${x.mejorPosible.jugadas.map(j => `${j.meme} → ${j.distrito}`).join(', ')})` : ''}${x.evento ? ` · evento: ${x.evento}` : ''}${x.premio ? ` · premio: ${x.premio}` : ''}`).join('\n') + '\n';
+  if (p.truco) s += `\n## El truco\nEl rival cantó ${p.truco.cantos} veces y mintió ${p.truco.mintio}. Quisiste ${p.truco.quisiste} y le pillaste ${p.truco.pillaste} faroles. Cantaste ${p.truco.tusCantos} veces${p.truco.faroles ? `, ${p.truco.faroles} de farol` : ''}.\n`;
   if (inf.diario && inf.diario.length) s += `\n## Diario\n` + inf.diario.map(d => `${d.fin ? '' : d.mes + '. '}${d.lineas.join(' ')}`).join('\n') + '\n';
   if (inf.tiradas && inf.tiradas.length && extra.enlace) s += `\nRegistro de tiradas (${inf.tiradas.length}, con su semilla): ${extra.enlace.replace('/informe?id=', '/api/agente/informe?id=')}&tiradas=1\n`;
   if (extra.comparacion) s += `\n## Comparación del día\n${extra.comparacion}\n`;
@@ -521,7 +559,7 @@ export async function jugar(req, res) {
     if (!row || row.agente !== ag.id) return responder(res, 404, { md: `No encuentro esa partida. Empieza con ${base}/api/agente/jugar?a=${tok}&empezar=dia\n`, json: { error: 'partida' } }, fmt);
   }
   const G = row.estado;
-  const accion = ['candidato', 'evento', 'respuesta', 'cambiar', 'premio', 'jugar'].find(k => p.has(k));
+  const accion = ['candidato', 'evento', 'respuesta', 'cambiar', 'querer', 'cantar', 'premio', 'jugar'].find(k => p.has(k));
   let extra = '', status = 200;
   if (p.has('simular')) {
     extra = '### Simulación\n' + conPartida(G, mm => simular(mm, p));
@@ -720,6 +758,7 @@ Añade \`formato=json\` a cualquier URL si prefieres JSON. Si tienes MCP, conect
 - **Evoluciones (⚡).** Ciertas parejas de memes jugadas el mismo mes se fusionan en uno más fuerte.
 - **La bolsa (reglas v2).** Robas sin reemplazo: lo que ya salió va al descarte y solo vuelve cuando la bolsa se vacía y se baraja. El estado dice cuántos memes de cada familia quedan en la bolsa: cuenta antes de cambiar la mano.
 - **Pronóstico (reglas v2).** Cada mes ves el leak del mes siguiente y, si toca, la familia que va a censurar el Profeta. Uno de los memes del premio encaja siempre con ese leak (va marcado).
+- **El truco (reglas v2).** El contra-meme del rival se esconde: al empezar el mes, el jefe canta dónde cae, y puede mentir (cada jefe a su manera, y más cuanto más avanza la campaña; no se publica: se aprende). Con el canto ves una carta boca abajo de un color. \`querer=si\`: si mentía, ves dónde cae y tu distrito con más odio baja 2; si decía la verdad, +2 de odio en el distrito cantado. \`querer=no\`: no pasa nada y se revela al lanzar. \`cantar=DISTRITO\`: anuncias dónde vas a jugar; si te creen, mueve ahí su contra-meme. Si luego no juegas ahí, la Iglesia te cobra +1 de odio y no te creen hasta que cantes y cumplas.
 - **Registro.** Cada partida guarda su semilla y sus tiradas; al terminar, el informe enlaza el registro completo (\`&tiradas=1\`). El azar decide qué te toca, nunca si lo que jugaste funciona: la elección se gana si el impacto llega a la cuota.
 
 ## Acciones
@@ -728,6 +767,7 @@ Añade \`formato=json\` a cualquier URL si prefieres JSON. Si tienes MCP, conect
 - \`simular=CARTA:DISTRITO,...\` probar una jugada sin lanzarla (25 por mes)
 - \`jugar=CARTA:DISTRITO,...\` colocar y lanzar el mes
 - \`cambiar=1\` cambiar la mano
+- \`querer=si|no\` responder al canto del rival · \`cantar=DISTRITO\` tu propio canto (reglas v2)
 - \`premio=N\` o \`premio=saltar\`
 
 Cada enlace lleva \`paso=N\`. Si lo repites cuando la partida ya avanzó, no hace nada: puedes reintentar sin miedo.

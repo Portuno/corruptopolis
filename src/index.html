@@ -260,6 +260,15 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .leak{border:1px solid var(--odio);padding:8px 10px;font-size:14px;flex:none}
 .leak .eyebrow{color:var(--odio)}
 .port .leak{display:none}
+.truco{display:flex;flex-direction:column;gap:6px;border:1px dashed rgba(255,79,106,.55);padding:7px 8px;font-size:13px}
+.truco .canta{font-family:var(--f-display);font-size:15px;line-height:1.2}
+.truco .tr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.truco .boca{width:22px;height:30px;border-radius:3px;border:2px solid #0c1020;outline:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--dc) 0 5px,color-mix(in srgb,var(--dc) 55%,#0c1020) 5px 10px);flex:none}
+.truco .btn{padding:4px 9px;font-size:12px}
+.truco select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);font:inherit;font-size:12px;padding:3px 4px}
+.orow .on .dc{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dc);margin-right:6px;vertical-align:1px}
+.port .truco{font-size:10.5px;padding:4px 6px;gap:3px 8px;flex-direction:row;flex-wrap:wrap;align-items:center}.port .truco .canta{font-size:12px}.port .truco .boca{width:14px;height:20px}.port .truco .btn{padding:2px 6px;font-size:10px}.port .truco select{font-size:10px;padding:1px 2px}
+.port #s-run.truco-on{grid-template-rows:118px minmax(380px,1fr) 150px 420px}
 .ticker{flex:1;font-family:var(--f-mono);font-size:12px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .ticker div{border-left:2px solid var(--line);padding-left:8px;color:var(--dim)}
 .ticker div:first-child{color:var(--fg);border-color:var(--sodium)}
@@ -928,6 +937,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <div><b>Asesores.</b> Hasta cinco. Cambian las reglas a tu favor. Se eligen entre mes y mes junto con memes nuevos.</div>
     <div><b>Evoluciones.</b> Ciertas parejas de memes jugadas el mismo mes se fusionan en uno más fuerte. La carta te avisa con ⚡.</div>
     <div><b>El rival.</b> Uno de los tres jefes del Régimen te espera en las urnas. Cada mes pega un contrameme en un distrito. En los meses 4 y 8 activa su regla; en el 12 la usa con todo.</div>
+    <div><b>El truco.</b> El rival no enseña su contrameme: canta dónde cae, y puede mentir. <b>Quiero</b>: si mentía, lo ves y tu distrito más caliente baja 2 de odio; si decía la verdad, +2 de odio donde cantó. <b>No quiero</b>: nada, se destapa al lanzar. También puedes <b>cantar</b> tú: si te creen, mueve ahí su contrameme; si luego no vas, la Iglesia te lo cobra.</div>
     <div><b>Eventos ???</b> Tres veces por partida aparecen dos ??? en el mapa. Toca uno para atenderlo; el otro se pierde. El distrito importa: quien te habla es de ahí. Cada opción dice qué cambia… casi siempre.</div>
     <div><b>Reto del día.</b> Una ciudad igual para todos, una sola oportunidad al día. Al terminar copias tu resultado en cuadraditos: 🟩 arrasaste, 🟦 cumpliste, 🟥 caíste.</div>
     <div><b>Arrastrar.</b> También puedes arrastrar la carta directamente al distrito. Mientras eliges, abajo a la izquierda del mapa ves el meme en grande.</div>
@@ -959,6 +969,8 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
    DATOS
    ========================================================= */
 const LC=['var(--l0)','var(--l1)','var(--l2)','var(--l3)','var(--l4)','var(--l5)'];
+// Color de cada distrito (el punto junto a su nombre en el panel de odio; la carta boca abajo del truco lo usa)
+const DCOL=['#5fd4e0','#ffb547','#b48cff','#7ad36b','#6f9bff','#ff7a6a'];
 const PC=['#ff8a5c','#9aa4c4','#c99bff','#6fd3a0','#ffd25e','#5fd4e0'];
 function modoIcon(m,col){col=col||'currentColor';const st=`stroke="${col}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   const g=[`<path d="M13 2 L5 13 L11 13 L9 22 L19 9 L13 9Z" fill="${col}"/>`,
@@ -1254,7 +1266,7 @@ function renderCity(){
     }
     const o=G.odio[i],now=o+pend[i];
     const fill=now>=9?'#3a1626':now>=6?'#2a1a2c':'var(--block)';
-    const isLeak=G.leak.d===i,isCounter=G.counter===i;
+    const isLeak=G.leak.d===i,isCounter=contraVisto()===i,dudoso=isCounter&&G.canto&&!G.canto.visto;
     let add=0,prev='';
     if(selCard){const sc=cardScore(selCard,i);add=sc.o;const after=now+sc.o,veto=after>=VETO;
       const bw=196*z,bh=34*z;
@@ -1275,7 +1287,7 @@ function renderCity(){
       <text x="${gx+GW+6*z}" y="${gy+SH-1*z}" font-family="IBM Plex Mono,monospace" font-size="${13*z}" font-weight="600" fill="${shown>=9?'var(--odio)':'var(--dim)'}">${hide&&selCard?now:shown}/12</text>
       ${stuck.length?`<text x="${cx}" y="${gy+SH+18*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${11*z}" fill="var(--habla)">+${stuck.reduce((a,b)=>a+b.R*(has('bot')?10:5),0)} habla pegado</text>`:''}
       ${isLeak?`<g transform="translate(${p[0][0]+12},${p[0][1]+12}) scale(${z})"><rect width="62" height="20" fill="var(--odio)"/><text x="31" y="14" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#0c1020">LEAK +3</text></g>`:''}
-      ${isCounter?`<g transform="translate(${p[1][0]-46*z},${p[1][1]+8})"><circle cx="${17*z}" cy="${17*z}" r="${18*z}" fill="#0c1020" stroke="var(--odio)" stroke-width="2"/><g transform="translate(${z},${z}) scale(${.2*z})">${faceInner(G.boss.face)}</g></g>`:''}
+      ${isCounter?`<g transform="translate(${p[1][0]-46*z},${p[1][1]+8})"><circle cx="${17*z}" cy="${17*z}" r="${18*z}" fill="#0c1020" stroke="var(--odio)" stroke-width="2"/><g transform="translate(${z},${z}) scale(${.2*z})">${faceInner(G.boss.face)}</g>${dudoso?`<text x="${32*z}" y="${8*z}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="${18*z}" fill="var(--odio)" stroke="#0c1020" stroke-width="${3*z}" paint-order="stroke">?</text>`:''}</g>`:''}
       ${stuck.map((b,k)=>{const px=p[0][0]+(p[0][0]<500?18:20)+((k*47)%Math.max(40,(Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0])))-60)),py=Math.max(...p.map(q=>q[1]))-34-((k*23)%40);return `<g transform="translate(${px},${py}) rotate(${((k%3)-1)*4})"><rect width="26" height="20" fill="#f2eee3" stroke="#000" stroke-width="1"/><rect x="3" y="3" width="20" height="9" fill="${LC[b.lin==null?0:b.lin]}" opacity=".85"/><path d="M4 15 L22 15" stroke="#000" stroke-width="1.5"/></g>`}).join('')}
       ${G.qq&&G.qq.includes(i)&&G.phase==='play'?`<g class="qq" data-qq="${i}" pointer-events="all" role="button" aria-label="Evento en ${d.n}" transform="translate(${Math.max(...p.map(q=>q[0]))-40*z},${Math.min(...p.map(q=>q[1]))+30*z}) scale(${z})"><circle r="22" fill="#ffd25e" stroke="#0c1020" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="20" fill="#0c1020">???</text></g>`:''}
       </g>
@@ -1300,18 +1312,39 @@ function cityView(port){
   x0=Math.max(0,Math.min(1000-Math.min(w,1000),x0));
   return [x0,y0,w,h];
 }
+// El truco (reglas v2): el jefe canta dónde cae su contra-meme; quieres, no quieres o cantas tú
+function trucoHTML(){
+  const c=G.canto,b=G.boss,puede=G.phase==='play'&&!BUSY;
+  const tip=`El truco|${b.counter} ${b.n} canta dónde cae, y puede mentir. Quiero: si mentía, lo ves y tu distrito con más odio baja 2; si decía la verdad, +2 de odio en el distrito cantado. No quiero: nada; se destapa al lanzar. Cantar: dices dónde vas a jugar; si te creen, mueve ahí su contra-meme. Si luego no vas, la Iglesia te cobra +1 de odio y dejan de creerte hasta que cantes y cumplas.`;
+  let h=`<div class="truco" data-tip="${esc(tip)}">`;
+  h+=c.visto?`<div class="canta">Contra-meme: <b class="c-odio">${D[G.counter].n}</b></div><div class="hint">Cantó ${D[c.decl].n}${c.querido===true||c.destapado?(c.verdad?' · decía la verdad':' · ¡mentía!'):c.yo&&c.yo.creido?' · te creyó':''}</div>`
+    :`<div class="canta">«Mi contra-meme cae en <b class="c-odio">${D[c.decl].n}</b>»</div>`;
+  h+=`<div class="tr"><span class="boca" style="--dc:${DCOL[c.sena]}" aria-label="Carta boca abajo"></span>`;
+  if(c.querido==null)h+=`<button class="btn" data-truco="si" ${puede?'':'disabled'}>Quiero</button><button class="btn" data-truco="no" ${puede?'':'disabled'}>No quiero</button>`;
+  else h+=`<span class="hint">${c.querido?'Quisiste':'No quisiste'}</span>`;
+  h+=`</div>`;
+  if(!c.yo)h+=`<div class="tr"><select id="sel-cantar" aria-label="Distrito que cantas">${D.map((d,i)=>`<option value="${i}">${d.n}</option>`).join('')}</select><button class="btn" data-truco="cantar" ${puede?'':'disabled'}>Cantar</button><span class="hint">${G.creible===false?'no te creen':'te creen'}</span></div>`;
+  else h+=`<div class="hint">Cantaste ${D[c.yo.d].n} · ${c.yo.creido?'te creyó':'no te creyó'}</div>`;
+  return h+`</div>`;
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-truco]');if(!t||!G||!G.canto||BUSY||G.phase!=='play')return;
+  const k=t.dataset.truco;
+  if(k==='cantar'){const d=+($('#sel-cantar')||{}).value;if(!mCantar(d))return}else if(!mQuerer(k==='si'))return;
+  sfx.boss();renderRun();guardarPartida();
+  if(window.MEDIR)MEDIR('truco',{accion:k,mes:G.month,jefe:G.boss.id,tipo:tipoPartida()});
+});
 function renderSide(){
-  const b=G.boss,on=ruleOn();
+  const b=G.boss,on=ruleOn();$('#s-run').classList.toggle('truco-on',!!G.canto);
   let ruleTxt=on?b.rule:`Mes ${RULE_MONTHS.find(m=>m>=G.month)}: ${b.rule.split(':')[0]}`;
   if(on&&b.id==='profeta')ruleTxt+=` Hoy prohíbe: ${LIN[G.banned]}.`;
   if(on&&b.id==='desaforado'&&G.bardeo!=null)ruleTxt+=` Montó bronca en ${D[G.bardeo].n}.`;
   $('#rivalpanel').innerHTML=`<div class="head">${faceSVG(b.face,76)}<div style="min-width:0"><div class="eyebrow c-odio">Rival · mes ${RULE_MONTHS.find(m=>m>=G.month)===12?'12':RULE_MONTHS.find(m=>m>=G.month)}</div><h3 style="font-size:18px">${b.n}</h3><div class="hint">${b.t}</div></div></div>
     <div class="rule ${on?'on':''}">${esc(ruleTxt)}</div>
-    <div class="hint lore" data-tip="Contra-meme|${esc(b.counter)}">Contra-meme: <b class="c-odio">${D[G.counter].n}</b></div>${G.prox&&G.prox.ban>=0?`<div class="hint">El mes que viene censura: <b class="c-odio">${LIN[G.prox.ban]}</b></div>`:''}`;
+    ${G.canto?trucoHTML():`<div class="hint lore" data-tip="Contra-meme|${esc(b.counter)}">Contra-meme: <b class="c-odio">${D[G.counter].n}</b></div>`}${G.prox&&G.prox.ban>=0?`<div class="hint">El mes que viene censura: <b class="c-odio">${LIN[G.prox.ban]}</b></div>`:''}`;
   const c=G.cand;
   $('#candpanel').innerHTML=`<div class="cand-mini">${faceSVG(c.face,52)}<div style="min-width:0"><div class="eyebrow">${esc(c.party)}</div><b style="font-family:var(--f-display);font-size:16px">${esc(c.name)}</b><div class="hint" data-tip="${esc(c.trait.t)}|${esc(c.trait.d)} · ${esc(c.flaw.t)}: ${esc(c.flaw.d)}">${c.trait.t} · ${c.flaw.t}</div></div></div>`;
   const pend=pendOdio();
-  $('#odio').innerHTML=G.odio.map((o,i)=>{const closed=G.open&&!G.open.includes(i);const t=o+pend[i];return `<div class="orow ${t>=9?'hot':''} ${closed?'closed':''}"><span class="on">${D[i].n}</span><span class="seg">${Array.from({length:12},(_,k)=>`<i class="${k<o?'f':k<t?'p':''}"></i>`).join('')}</span><b>${closed?'cerrado':t+'/12'}</b></div>`}).join('');
+  $('#odio').innerHTML=G.odio.map((o,i)=>{const closed=G.open&&!G.open.includes(i);const t=o+pend[i];return `<div class="orow ${t>=9?'hot':''} ${closed?'closed':''}"><span class="on"><i class="dc" style="--dc:${DCOL[i]}"></i>${D[i].n}</span><span class="seg">${Array.from({length:12},(_,k)=>`<i class="${k<o?'f':k<t?'p':''}"></i>`).join('')}</span><b>${closed?'cerrado':t+'/12'}</b></div>`}).join('');
   $('#leak').innerHTML=`<div class="eyebrow">Leak · ${D[G.leak.d].n} · +3 viral</div>${esc(G.leak.t)}${G.prox?`<div class="hint mono" style="margin-top:4px;font-size:12px">Mes que viene: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?` · ${esc(b.n)} censurará ${LIN[G.prox.ban]}`:''}</div>`:''}`;
   $('#ticker').innerHTML=G.ticker.map(t=>`<div>${t}</div>`).join('');
 }
@@ -1374,7 +1407,9 @@ async function launch(){
   if(BUSY||G.phase!=='play'||!G.placed.length||!$('#splash').hidden)return;
   if(G.lv&&!lvCanLaunch())return;
   BUSY=true;G.sel=-1;guardarPartida(true);renderRun();lvHide();galHide();
+  const destapa=G.canto&&!G.canto.visto;
   const R=mScore();const q=R.q;const odio0=R.odio0;
+  if(destapa){renderCity();renderSide();banner(G.canto.verdad?`Contra-meme en ${D[G.counter].n}: no mentía`:`¡Mentía! Contra-meme en ${D[G.counter].n}`,'var(--odio)');await sleep(900)}
   let h=0,v=0,step=0;setScore(0,0);$('#sc-t').textContent='…';$('#sc-t').style.color='var(--fg)';
   const pace=G.month<=1?560:400;
   for(const [ei,e] of R.ev.entries()){

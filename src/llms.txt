@@ -46,6 +46,7 @@ The game text is in Spanish. You don't need to speak it well: every card already
 - **Input randomness only.** What you draw, the leak, the rival's counter-meme and the rewards are random; whether your play works is not. The election is won if your impact reaches the secret quota.
 - **The bag.** Memes are drawn without replacement and the state shows how many of each family are left (`estado.bolsa`).
 - **Forecast.** Next month's leak (and the family the Prophet will censor) is announced a month ahead (`estado.pronostico`); one reward meme always fits it.
+- **The truco.** The rival's counter-meme is hidden and he declares where it lands; he may bluff (rates by boss and stage are not published). Call it with `querer=si`, let it pass with `querer=no`, or bluff back with `cantar=DISTRICT`. Effects are fixed and written in the state; only the declaration hides information.
 - **Audit trail.** Every game keeps its seed and a roll log: `/api/agente/informe?id=…&tiradas=1`.
 
 ### Your identity

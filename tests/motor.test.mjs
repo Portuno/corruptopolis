@@ -190,3 +190,72 @@ test('autoguardado: la partida pasa por JSON a mitad de mes y sigue idéntica', 
   const g = m.mRestore(JSON.parse(JSON.stringify(m.G)));
   assert.ok(g.hand.every(c => g.deck.includes(c)) && g.placed.every(x => g.deck.includes(x.card)));
 });
+
+// El truco con el Régimen (reglas v2)
+function cantos(jefe, n) {
+  const c = { verdad: [0, 0, 0], total: [0, 0, 0], senaV: [0, 0], senaF: [0, 0] };
+  for (let i = 0, hechos = 0; hechos < n && i < n * 6; i++) {
+    m.mNewRun('TRUCO' + jefe + i, 0); if (m.G.boss.id !== jefe) continue; hechos++;
+    m.mStartRun(0);
+    for (let mes = 1; mes <= 12; mes++) {
+      m.G.month = mes; m.G.phase = 'play'; m.mStartMonth();
+      const k = m.G.canto, t = mes <= 4 ? 0 : mes <= 8 ? 1 : 2;
+      c.total[t]++; if (k.verdad) c.verdad[t]++;
+      assert.equal(k.verdad, k.decl === m.G.counter, 'verdad = cantó donde cae');
+      assert.notEqual(k.decl, -1);
+      if (k.verdad) { c.senaV[1]++; if (k.sena === k.decl) c.senaV[0]++; } else { c.senaF[1]++; if (k.sena === k.decl) c.senaF[0]++; }
+      assert.equal(m.contraVisto(), k.decl, 'mientras no se revela, se ve lo cantado');
+    }
+  }
+  return c;
+}
+test('truco: la tasa de farol medida queda a ±5 puntos de la declarada (dos jefes) y la seña acierta el 70 %', () => {
+  for (const jefe of ['profeta', 'desaforado']) {
+    const c = cantos(jefe, 400);
+    for (let t = 0; t < 3; t++) {
+      const medida = 1 - c.verdad[t] / c.total[t];
+      assert.ok(Math.abs(medida - m.FAROL[jefe][t]) <= 0.05, `${jefe} tramo ${t + 1}: ${(medida * 100).toFixed(1)} % frente a ${m.FAROL[jefe][t] * 100} %`);
+    }
+    assert.ok(Math.abs(c.senaV[0] / c.senaV[1] - 0.7) <= 0.05, 'seña con verdad');
+    assert.ok(Math.abs(c.senaF[0] / c.senaF[1] - 0.3) <= 0.05, 'seña con farol');
+  }
+});
+
+test('truco: querer, no querer, tu canto y el farol que cobra la Iglesia', () => {
+  let mentiras = 0, verdades = 0;
+  for (let i = 0; i < 200 && (mentiras < 5 || verdades < 5); i++) {
+    m.mNewRun('QUIERO' + i, 0); m.mStartRun(0); m.mStartMonth();
+    const k = m.G.canto, od = m.G.odio.slice(), real = m.G.counter;
+    const r = m.mQuerer(true);
+    assert.equal(m.mQuerer(false), null, 'se quiere una vez');
+    assert.equal(m.contraVisto(), real, 'queriendo, se ve dónde cae');
+    if (k.verdad) { verdades++; assert.equal(m.G.odio[k.decl], od[k.decl] + 2); }
+    else { mentiras++; assert.equal(r.real, real); assert.equal(m.G.odio.reduce((a, b) => a + b, 0), od.reduce((a, b) => a + b, 0) - r.baja); }
+  }
+  assert.ok(mentiras >= 5 && verdades >= 5);
+  // no querer: nada cambia y se revela al lanzar
+  m.mNewRun('NOQUIERO', 0); m.mStartRun(0); m.mStartMonth();
+  const od = m.G.odio.slice(); m.mQuerer(false);
+  assert.deepEqual(m.G.odio, od); assert.equal(m.G.canto.visto, false);
+  m.mPlace(0, 0); m.mScore(); assert.equal(m.G.canto.visto, true); assert.equal(m.contraVisto(), m.G.counter);
+  // tu canto: te creen y mueven el contra-meme; si no vas, la Iglesia cobra y dejan de creerte
+  m.mNewRun('FAROL', 0); m.mStartRun(0); m.mStartMonth();
+  const destino = (m.G.counter + 1) % 6, otro = (destino + 1) % 6;
+  assert.equal(m.mCantar(destino).creido, true); assert.equal(m.G.counter, destino);
+  const igl = m.G.odio[2];
+  const i0 = m.G.hand.findIndex((c, i) => !m.mPlaceError(i, otro)); m.mPlace(i0, otro);
+  const R = m.mScore(); m.mApply(R);
+  assert.equal(m.G.canto.yo.cumplido, false); assert.equal(m.G.creible, false);
+  assert.equal(m.G.odio[2], otro === 2 ? m.G.odio[2] : Math.max(0, igl - 1) + 1, 'la Iglesia cobra el farol');
+  // al mes siguiente no te creen; si cantas y cumples, vuelven a creerte
+  m.G.phase = 'play'; m.G.month++; m.mStartMonth();
+  const antes = m.G.counter; assert.equal(m.mCantar(otro).creido, false); assert.equal(m.G.counter, antes);
+  const i1 = m.G.hand.findIndex((c, i) => !m.mPlaceError(i, otro)); m.mPlace(i1, otro); m.mApply(m.mScore());
+  assert.equal(m.G.creible, true);
+});
+
+test('truco: solo en reglas v2', () => {
+  m.mNewRun('V1TRUCO', 0); m.G.reglas = 1; m.mStartRun(0); m.mStartMonth();
+  assert.equal(m.G.canto, null); assert.equal(m.contraVisto(), m.G.counter);
+  assert.equal(m.mQuerer(true), null); assert.equal(m.mCantar(0), null);
+});
