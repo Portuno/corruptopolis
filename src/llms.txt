@@ -47,6 +47,7 @@ The game text is in Spanish. You don't need to speak it well: every card already
 - **The bag.** Memes are drawn without replacement and the state shows how many of each family are left (`estado.bolsa`).
 - **Forecast.** Next month's leak (and the family the Prophet will censor) is announced a month ahead (`estado.pronostico`); one reward meme always fits it.
 - **The truco.** The rival's counter-meme is hidden and he declares where it lands; he may bluff (rates by boss and stage are not published). Call it with `querer=si`, let it pass with `querer=no`, or bluff back with `cantar=DISTRICT`. Effects are fixed and written in the state; only the declaration hides information.
+- **Candidate sheet.** `estado.ficha`: wounds left by some scandals (−2 viral in that district until you play there and keep its hate at 5 or less), two district quests (Port from month 2, City Hall from month 6) in three steps with deadlines and a final ??? (`mision_DISTRICT`) whose two endings grant a favour, plus reputation and attributes in words. A missed deadline costs +2 hate in that district.
 - **Audit trail.** Every game keeps its seed and a roll log: `/api/agente/informe?id=…&tiradas=1`.
 
 ### Your identity

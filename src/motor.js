@@ -58,6 +58,99 @@ function v2(){return G&&(G.reglas|0)>=2}
  *    que cantes y cumplas. */
 const FAROL={profeta:[.2,.3,.4],tecnocrata:[.3,.45,.6],desaforado:[.4,.55,.7]};
 function tramo(m){return m<=4?0:m<=8?1:2}
+/* ---------- v2 · la ficha del candidato: heridas, misiones, favores, reputación y atributos ----------
+ * Todo sin dados. La ficha vive dentro de la partida; el XP y los niveles del jugador siguen fuera.
+ *  - Heridas: algunos escándalos quedan abiertos en su distrito (−2 viral a cada meme que juegues ahí)
+ *    hasta que des la cara: un mes en que juegues ahí y su odio acabe en 5 o menos.
+ *  - Misiones: el Puerto (desde el mes 2) y el Cabildo (desde el mes 6), en tres pasos (problema, la
+ *    gente, el arreglo) con plazo; el arreglo es un ??? propio con dos finales, y cada final deja un favor.
+ *    Si se pasa un plazo, la misión falla y su distrito te lo cobra (+2 de odio).
+ *  - Reputación (por distrito) y atributos (puntería, audacia, arraigo) son palabras, no números. */
+const HERIDAS={
+  periodista:{t:'El dosier de las cloacas'},bots:{t:'La granja de bots'},hacker:{t:'El censo robado'},
+  sobre:{t:'El sobre gordo',sabe:1},atico:{t:'El ático de 1998',sabe:1}
+};
+const HERIDA_CIERRE=5, HERIDA_V=2;
+const QUESTS=[
+  {id:'puerto',d:0,n:'Las grúas del Puerto',desde:2,
+   pasos:[
+     {t:'El problema',txt:'La naviera quiere automatizar las grúas y los estibadores amenazan con huelga.',obj:'Juega un meme en el Puerto.',plazo:2},
+     {t:'La gente',txt:'Las familias de los estibadores te piden que des la cara.',obj:'Juega dos memes en el Puerto el mismo mes y que su odio acabe en 6 o menos.',plazo:2},
+     {t:'El arreglo',txt:'La asamblea decide mañana.',obj:'Atiende el ??? del Puerto: es la asamblea.',plazo:1}],
+   fin:{who:'Asamblea de estibadores',t:'La naviera ofrece grúas automáticas y prejubilaciones. Los estibadores quieren huelga. ¿Con quién estás?',
+     si:['Con los estibadores','Favor del muelle: +20 habla a lo que juegues en el Puerto el resto de la campaña · +2 odio en el Cabildo'],
+     no:['Con la naviera','Favor de la naviera: +1 cambio de mano cada mes · +3 odio en el Puerto']}},
+  {id:'cabildo',d:1,n:'La moción de la Biblioteca',desde:6,
+   pasos:[
+     {t:'El problema',txt:'El pleno del Cabildo vota vender el edificio de la Biblioteca Municipal a un fondo.',obj:'Juega un meme de la familia Verbo, donde sea.',plazo:2},
+     {t:'La gente',txt:'Las bibliotecarias recogen firmas en la puerta del Cabildo.',obj:'Juega en el Cabildo un meme que encaje ahí (encaje positivo).',plazo:2},
+     {t:'El arreglo',txt:'Mañana se vota la moción.',obj:'Atiende el ??? del Cabildo: es la votación.',plazo:1}],
+   fin:{who:'Portavoz de la plataforma de la Biblioteca',t:'Mañana se vota la venta. Puedes pararla en la calle o negociarla en los despachos.',
+     si:['Parar la venta en la calle','Favor de la Biblioteca: +2 viral a los memes de la familia Verbo el resto de la campaña · +2 odio en el Cabildo'],
+     no:['Negociar en los despachos','Favor del pleno: la cuota de cada mes de regla (4, 8 y 12) baja un 10 % · +1 odio en todas las facciones']}}
+];
+const FAVORES={muelle:'+20 habla en el Puerto',naviera:'+1 cambio de mano cada mes',biblioteca:'+2 viral a los memes Verbo',pleno:'cuota −10 % en los meses de regla'};
+function fichaOn(){return v2()&&!G.tut&&!G.lv}
+function fav(id){return !!(G.favores&&G.favores.includes(id))}
+function herida(d){return !!(G.heridas&&G.heridas.some(h=>h.d===d))}
+function abrirHerida(id,d){
+  if(!fichaOn()||!HERIDAS[id])return;G.heridas=G.heridas||[];if(G.heridas.some(h=>h.id===id))return;
+  G.heridas.push({id,d,t:HERIDAS[id].t,mes:G.month});
+  news(`<b>HERIDA</b> · «${esc(HERIDAS[id].t)}» queda abierta en ${D[d].n}: −${HERIDA_V} viral a lo que juegues ahí hasta que des la cara.`);
+  diarioNota(`Herida abierta en ${D[d].n}: ${HERIDAS[id].t}.`);
+}
+function questPaso(q){const st=G.quests&&G.quests[q.id];return st&&st.estado==='activa'?q.pasos[st.paso]:null}
+// Al empezar el mes: se abren misiones y, si una está en el arreglo, su ??? aparece en su distrito
+function questMes(){
+  if(!fichaOn())return;G.quests=G.quests||{};G.qQuest=null;
+  for(const q of QUESTS){
+    let st=G.quests[q.id];
+    if(!st&&G.month===q.desde){st=G.quests[q.id]={paso:0,hasta:G.month+q.pasos[0].plazo-1,estado:'activa'};news(`<b>MISIÓN</b> · ${esc(q.n)}: ${esc(q.pasos[0].txt)}`)}
+    if(st&&st.estado==='activa'&&st.paso===2&&G.qQuest==null)G.qQuest=q.d;
+  }
+}
+// Al lanzar: avanzan o fallan las misiones y se cierran heridas (R ya puntuado, odio ya actualizado)
+function questLanzar(R){
+  if(!fichaOn())return;
+  const en=d=>R.ev.filter(e=>e.d===d);
+  if(G.heridas&&G.heridas.length){
+    const cerradas=G.heridas.filter(h=>en(h.d).length&&G.odio[h.d]<=HERIDA_CIERRE);
+    for(const h of cerradas){news(`<b>HERIDA</b> · Diste la cara en ${D[h.d].n}: «${esc(h.t)}» se cierra.`);diarioNota(`Cerraste la herida de ${D[h.d].n}.`)}
+    G.heridas=G.heridas.filter(h=>!cerradas.includes(h));
+  }
+  for(const q of QUESTS){
+    const st=G.quests&&G.quests[q.id];if(!st||st.estado!=='activa')continue;
+    let ok=false;
+    if(q.id==='puerto'&&st.paso===0)ok=en(0).length>=1;
+    if(q.id==='puerto'&&st.paso===1)ok=en(0).length>=2&&G.odio[0]<=6;
+    if(q.id==='cabildo'&&st.paso===0)ok=R.ev.some(e=>e.card.lin===4);
+    if(q.id==='cabildo'&&st.paso===1)ok=en(1).some(e=>e.m>=1);
+    if(ok){st.paso++;st.hasta=G.month+q.pasos[st.paso].plazo;news(`<b>MISIÓN</b> · ${esc(q.n)}: ${esc(q.pasos[st.paso].txt)}`);diarioNota(`${q.n}: paso cumplido.`)}
+    else if(G.month>=st.hasta){st.estado='fallida';G.odio[q.d]+=2;news(`<b>MISIÓN</b> · ${esc(q.n)} fracasa: ${D[q.d].n} se acuerda de quién no apareció (+2 de odio).`);diarioNota(`${q.n}: fracasó.`)}
+  }
+}
+// El ??? del arreglo: sin dados (la cara del que habla no gasta azar)
+function questEvento(d){
+  const q=QUESTS.find(x=>x.d===d&&G.quests&&G.quests[x.id]&&G.quests[x.id].estado==='activa'&&G.quests[x.id].paso===2);if(!q)return null;
+  return {id:'q_'+q.id,quest:q.id,w:0,who:q.fin.who,t:q.fin.t,si:q.fin.si,no:q.fin.no};
+}
+function questFin(qid,si){
+  const q=QUESTS.find(x=>x.id===qid),st=G.quests[qid];if(!q||!st)return;
+  const fv=qid==='puerto'?(si?'muelle':'naviera'):(si?'biblioteca':'pleno');
+  (G.favores=G.favores||[]).push(fv);st.estado='cumplida';st.final=si?'si':'no';
+  if(qid==='puerto'){if(si)G.odio[1]+=2;else G.odio[0]+=3}
+  else{if(si)G.odio[1]+=2;else odioAll(1)}
+  news(`<b>MISIÓN</b> · ${esc(q.n)}: ${esc(si?q.fin.si[0]:q.fin.no[0])}. Ganas un favor: ${FAVORES[fv]}.`);
+  G.qQuest=null;
+}
+// Palabras de la ficha
+function reputacion(d){const o=G.odio[d],m=(G.board[d]||[]).length;
+  return o>=10?'al borde':o>=8?'te odian':m>=2&&o<=3?'te quieren':m>=1&&o<=5?'te conocen':m===0&&o<=3?'te ignoran':'te toleran'}
+function atributos(){
+  const h=G.hist||[],r=h.length?h.reduce((a,x)=>a+Math.min(3,x.q?x.T/x.q:1),0)/h.length:0,roce=G.roces|0,mem=(G.board||[]).reduce((a,l)=>a+l.length,0);
+  return {punteria:!h.length?'por ver':r>=1.6?'certera':r>=1.15?'justa':'al límite',audacia:!h.length?'por ver':roce>=3?'temeraria':roce>=1?'atrevida':'prudente',arraigo:mem>=7?'arraigada':mem>=3?'conocida':'de paso'};
+}
+
 function cantoRegimen(){
   const miente=rnd()<(FAROL[G.boss.id]||FAROL.tecnocrata)[tramo(G.month)];
   let decl=G.counter;if(miente){do{decl=ri(6)}while(decl===G.counter)}
@@ -115,6 +208,7 @@ function quota(m){
   let q=v2()&&!G.tut?QV2.base*Math.pow(QV2.g,m-1):180*Math.pow(1.43,m-1);
   if(G&&G.tut)q*=.6;
   if(G.cur&&m===G.month)q*=G.cur.q;else if(G.nx&&m===G.month+1)q*=G.nx.q;
+  if(G.favores&&G.favores.includes('pleno')&&RULE_MONTHS.includes(m))q*=.9;
   if(v2()&&!G.tut){if(m===4||m===8)q*=QV2.boss;if(m===12)q*=QV2.elec}else{if(m===4||m===8)q*=1.2;if(m===12)q*=1.5}
   if(has('encuesta'))q*=.85;
   if(G&&G.rel){q*=1-rx('q');if(m===4||m===8)q*=1-rx('qBoss');if(m===12)q*=1-rx('qElec')}
@@ -172,7 +266,7 @@ function mStartRun(ci){
 function mStartMonth(){
   G.cur=G.nx||freshNx();G.nx=freshNx();
   G.qq=null;if(G.evMonths&&G.evMonths.includes(G.month)){const a=ri(6);let b;do{b=ri(6)}while(b===a);G.qq=[a,b];tirada('???',`${D[a].n} y ${D[b].n}`)}
-  G.placed=[];G.swaps=Math.max(0,(G.cand.trait.id==='militante'?2:1)+G.cur.sw+rx('swap'));G.sel=-1;G.bardeo=null;
+  G.placed=[];G.swaps=Math.max(0,(G.cand.trait.id==='militante'?2:1)+G.cur.sw+rx('swap')+(fav('naviera')?1:0));G.sel=-1;G.bardeo=null;
   if((G.month===4||G.month===8)&&rx('reset')){odioAll(-rx('reset'));news(`<b>GRIMORIO</b> · La ciudad olvida: el odio baja ${rx('reset')} en todas partes.`)}
   if(v2()&&G.prox&&G.prox.mes===G.month){G.leak=G.prox.leak}
   else G.leak={d:G.month===1?1:ri(6),t:G.month===1?A09[0]:pick(A09.slice(1))};
@@ -185,6 +279,7 @@ function mStartMonth(){
   tirada('leak',D[G.leak.d].n);tirada('contra-meme',D[G.counter].n);
   if(G.banned>=0)tirada('familia censurada',LIN[G.banned]);if(G.bardeo!=null&&ruleOn()&&G.boss.id==='desaforado')tirada('bardeo',D[G.bardeo].n);
   if(v2())cantoRegimen();
+  questMes();
   // v2 · pronóstico: el leak (y la familia censurada, si toca) del mes que viene se sortean ya y se anuncian
   if(v2()&&G.month<12){const m2=G.month+1;G.prox={mes:m2,leak:{d:ri(6),t:pick(A09.slice(1))},ban:G.boss.id==='profeta'&&RULE_MONTHS.includes(m2)?ri(6):-1};
     tirada('pronóstico',`mes ${m2}: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?`, censura ${LIN[G.prox.ban]}`:''}`)}
@@ -296,6 +391,7 @@ function pickEvent(){
 }
 // Abre el ??? del distrito d. Devuelve el evento, o null si no se puede.
 function mOpenEvent(d){
+  if(G.phase==='play'&&G.qQuest===d){const ev=questEvento(d);if(ev){const rs=G.rs;G.ev=ev;G.evD=d;G.phase='event';G.sel=-1;G.evFace=randFace();G.rs=rs;return ev}}
   if(G.phase!=='play'||!G.qq||!G.qq.includes(d))return null;
   const ev=G.lv===2?(EVENTS.find(e=>e.id==='periodista')||pickEvent()):pickEvent();G.evUsed.push(ev.id);G.ev=ev;G.evD=d;G.phase='event';G.sel=-1;
   G.evFace=ev.who==='boss'?G.boss.face:randFace();
@@ -303,8 +399,11 @@ function mOpenEvent(d){
 }
 function mAnswerEvent(yes){
   if(G.phase!=='event')return false;
+  if(G.ev&&G.ev.quest){questFin(G.ev.quest,yes);tirada('misión',`${G.ev.quest}: ${yes?G.ev.si[0]:G.ev.no[0]}`);diarioNota(`${D[G.evD].n}: ${yes?G.ev.si[0]:G.ev.no[0]}.`);G.phase='play';return true}
+  const od0=G.odio.slice();
   const rs0=G.rs;applyEvent(G.ev,yes,G.evD);if(rx('evento'))G.cur.evRel=1;
   if(G.rs!==rs0)tirada('resultado del evento',`${G.ev.id}: ${G.ticker[0]?G.ticker[0].replace(/<[^>]+>/g,''):'sin novedad'}`);
+  if(yes&&HERIDAS[G.ev.id]&&(!HERIDAS[G.ev.id].sabe||G.odio[G.evD]-od0[G.evD]>=4))abrirHerida(G.ev.id,G.evD);
   diarioNota(`Atendiste el ??? de ${D[G.evD].n}: ${yes?G.ev.si[0]:G.ev.no[0]}.`);news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
   G.qq=null;G.phase='play';
   return true;
@@ -319,6 +418,7 @@ function cardScore(card,d){
   if(fl('aburrido'))h-=10;
   if(c.trait.id==='calle'&&card.terr==='castizo')h+=20;
   if(d===c.home)h+=25+rx('hHome');
+  if(d===0&&fav('muelle'))h+=20;
   if(G.rel)h+=rx('h')+rx('hl'+card.lin)+rx('hm'+card.modo);
   if(has('puntero')&&d===G.leak.d)h+=40;
   if(has('tiktoker')&&card.R<=3)h+=30;
@@ -331,6 +431,8 @@ function cardScore(card,d){
   if(G.rel)v+=rx('v')+rx('vl'+card.lin)+rx('vm'+card.modo)+(ruleOn()?rx('vRule'):0)+(G.odio[d]>=6?rx('vOdio'):0)+(G.cur&&G.cur.evRel?rx('evento'):0);
   if(G.cur){v+=G.cur.v+G.cur.dv[d]}
   if(c.trait.id==='carisma')v+=1;
+  if(card.lin===4&&fav('biblioteca'))v+=2;
+  if(herida(d))v-=HERIDA_V;
   if(c.trait.id==='nativo'&&card.lin===5)v+=2;
   if(c.trait.id==='orador'&&card.lin===4)v+=2;
   if(c.trait.id==='academico'&&card.lin===3)v+=2;
@@ -399,6 +501,7 @@ function mApply(R){
   G.odio=G.odio.map((o,i)=>touched.has(i)?o:Math.max(0,o-1-rx('cool')));
   if(G.canto&&G.canto.yo){const y=G.canto.yo;y.cumplido=touched.has(y.d);
     if(y.cumplido)G.creible=true;else{G.creible=false;G.odio[2]+=1;news(`<b>TRUCO</b> · Cantaste ${D[y.d].n} y no fuiste: la Iglesia te lo cobra, +1 de odio. Ya no te creen.`)}}
+  questLanzar(R);if(fichaOn()&&Math.max(...G.odio)>=9)G.roces=(G.roces|0)+1;
   G.board.forEach(l=>l.forEach(b=>b.life--));G.board=G.board.map(l=>l.filter(b=>b.life>0));
   const lifeAdj=fl('lento')?-1:0;
   R.ev.forEach(e=>G.board[e.d].push({lin:e.card.lin,R:e.card.R,life:Math.max(1,Math.ceil(e.card.N/2)+lifeAdj+(has('abuela')&&e.card.modo===1?1:0)),name:e.card.name}));

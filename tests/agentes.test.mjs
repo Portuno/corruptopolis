@@ -90,3 +90,36 @@ test('el truco por la API: canto, querer, cantar e informe', async () => {
   assert.match(s.mensaje || s.msg || JSON.stringify(s), /Truco: cantó .*la Iglesia te cobra/);
   if (s.estado.truco) assert.equal(s.estado.truco.teCreen, false);
 });
+
+test('la ficha por la API: misiones, reputación y atributos; el informe cuenta las misiones', async () => {
+  const e = await J(A.entrar, '/api/agente/entrar?soy=agente&nombre=Probador_Ficha&modelo=prueba');
+  let s = await J(A.jugar, `/api/agente/jugar?a=${e.token}&empezar=practica`);
+  s = await J(A.jugar, ruta(s.acciones.candidato1));
+  const f = s.estado.ficha;
+  assert.ok(f && Array.isArray(f.heridas) && f.misiones.length === 2 && f.reputacion.puerto && f.atributos.arraigo, JSON.stringify(f));
+  assert.equal(f.misiones[0].estado, 'por llegar');
+  const md = await llamar(A.jugar, ruta(s.acciones.estado));
+  assert.match(md.body, /## Ficha del candidato/);
+  // juega hasta el final atendiendo cualquier ??? de misión
+  let vioMision = false;
+  for (let k = 0; k < 200 && s.estado.partida.fase !== 'final'; k++) {
+    const est = s.estado, a = s.acciones; let u;
+    const mis = Object.keys(a).find(x => x.startsWith('mision_'));
+    if (est.ficha && est.ficha.misiones.some(q => q.estado === 'activa')) vioMision = true;
+    if (est.partida.fase === 'evento') u = a.responderSi;
+    else if (est.partida.fase === 'premio') u = a.saltar;
+    else if (mis) u = a[mis];
+    else if (est.partida.fase === 'jugar') {
+      const ab = est.distritos.filter(d => d.abierto).map(d => d.clave), op = [];
+      for (const c of est.mano) for (const [d, x] of Object.entries(c.porDistrito)) if (ab.includes(d)) op.push([x.impacto ?? 50, c.n, d, x.odio]);
+      op.sort((p, q) => q[0] - p[0]); const us = new Set(), od = Object.fromEntries(est.distritos.map(d => [d.clave, d.odio])), j = [];
+      for (const [, n, d, o] of op) { if (j.length >= Math.min(3, est.mes.maxMemes)) break; if (us.has(n) || od[d] + o >= 10) continue; us.add(n); od[d] += o; j.push(`${n}:${d}`); }
+      u = a.jugar.replace('CARTA:DISTRITO,CARTA:DISTRITO', (j.length ? j : [`${est.mano[0].n}:${ab[0]}`]).join(','));
+    } else u = a.estado;
+    s = await J(A.jugar, ruta(u));
+  }
+  assert.equal(s.estado.partida.fase, 'final');
+  const inf = await J(A.informe, ruta(s.acciones.informe));
+  assert.ok(Array.isArray(inf.perfil.misiones) && inf.perfil.misiones.length === 2);
+  if (inf.meses && inf.meses.length >= 2) assert.ok(vioMision, 'en el mes 2 empieza la misión del Puerto');
+});

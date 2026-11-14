@@ -259,3 +259,76 @@ test('truco: solo en reglas v2', () => {
   assert.equal(m.G.canto, null); assert.equal(m.contraVisto(), m.G.counter);
   assert.equal(m.mQuerer(true), null); assert.equal(m.mCantar(0), null);
 });
+
+// La ficha del candidato (reglas v2): heridas, misiones y favores
+function nueva(sem, reglas = 2) { m.mNewRun(sem, 0); m.G.reglas = reglas; m.mStartRun(0); m.mStartMonth(); return m.G; }
+function sigMes() { m.G.phase = 'play'; m.G.month++; m.mStartMonth(); }
+function jugarEn(d, n = 1) { let k = 0; const orden = m.G.hand.map((c, i) => i).sort((a, b) => m.cardScore(m.G.hand[a], d).o - m.cardScore(m.G.hand[b], d).o); for (const i of orden) { if (k >= n) break; if (!m.mPlaceError(i, d)) { m.mPlace(i, d); k++; } } assert.equal(k, n, 'hay cartas para ' + d); const R = m.mScore(); m.mApply(R); return R; }
+const forzarEvento = (id, d) => { m.G.ev = m.EVENTS.find(e => e.id === id); m.G.evD = d; m.G.phase = 'event'; };
+
+test('ficha: los escándalos abren heridas que restan viral hasta que das la cara', () => {
+  const G = nueva('HERIDA1');
+  const c = G.hand[0], v0 = m.cardScore(c, 3).v;
+  forzarEvento('periodista', 3); m.mAnswerEvent(true);
+  assert.equal(G.heridas.length, 1); assert.equal(G.heridas[0].d, 3);
+  G.cur.dv[3] = 0; assert.equal(m.cardScore(c, 3).v, Math.max(0, v0 - 2));
+  // dar la cara: jugar ahí y que el odio acabe en 5 o menos
+  G.odio[3] = 0; jugarEn(3);
+  assert.equal(G.heridas.length, 0, 'herida cerrada');
+  // «no» no abre herida; y una herida no se repite
+  const H = nueva('HERIDA2'); forzarEvento('bots', 2); m.mAnswerEvent(false); assert.ok(!H.heridas || !H.heridas.length);
+});
+
+test('ficha: el sobre y el ático solo dejan herida si se sabe', () => {
+  let con = 0, sin = 0;
+  for (let i = 0; i < 60 && (con < 3 || sin < 3); i++) {
+    const G = nueva('SOBRE' + i); G.odio[4] = 0; forzarEvento(i % 2 ? 'sobre' : 'atico', 4);
+    m.mAnswerEvent(true);
+    const se = G.odio[4] >= 4, h = !!(G.heridas && G.heridas.length);
+    assert.equal(h, se); se ? con++ : sin++;
+  }
+  assert.ok(con >= 3 && sin >= 3);
+});
+
+test('ficha: la misión del Puerto en tres pasos, con favor, sin gastar azar', () => {
+  const G = nueva('PUERTO1'); sigMes();
+  assert.equal(G.quests.puerto.paso, 0); assert.equal(G.quests.puerto.estado, 'activa');
+  jugarEn(0); assert.equal(G.quests.puerto.paso, 1);
+  sigMes(); G.odio[0] = 0; jugarEn(0, 2); assert.equal(G.quests.puerto.paso, 2);
+  sigMes(); assert.equal(G.qQuest, 0);
+  const rs = G.rs, ev = m.mOpenEvent(0);
+  assert.equal(ev.quest, 'puerto'); assert.equal(G.rs, rs, 'el arreglo no gasta azar');
+  const c1 = G.odio[1]; m.mAnswerEvent(true);
+  assert.equal(G.quests.puerto.estado, 'cumplida'); assert.equal(JSON.stringify(G.favores), '["muelle"]'); assert.equal(G.odio[1], c1 + 2);
+  const c = G.hand[0]; const h = m.cardScore(c, 0).h; G.favores = []; assert.equal(m.cardScore(c, 0).h, Math.max(0, h - 20)); G.favores = ['muelle'];
+  assert.equal(G.qQuest, null);
+});
+
+test('ficha: si se pasa el plazo, la misión falla y su distrito lo cobra', () => {
+  const G = nueva('PUERTO2'); sigMes(); G.odio[0] = 0;
+  const otro = [1, 2, 3, 4, 5].find(d => G.hand.some((c, i) => !m.mPlaceError(i, d)));
+  jugarEn(otro); assert.equal(G.quests.puerto.estado, 'activa', 'el primer paso tiene dos meses');
+  sigMes(); G.odio[0] = 0; const otro2 = [1, 2, 3, 4, 5].find(d => G.hand.some((c, i) => !m.mPlaceError(i, d))); jugarEn(otro2);
+  assert.equal(G.quests.puerto.estado, 'fallida'); assert.equal(G.odio[0], 2);
+});
+
+test('ficha: la misión del Cabildo, sus favores, la reputación y los atributos', () => {
+  const G = nueva('CABILDO1'); while (G.month < 6) sigMes();
+  assert.equal(G.quests.cabildo.paso, 0);
+  // paso 1: un meme Verbo
+  G.hand.push({ ...G.deck.find(c => c.lin === 4) || G.hand[0], lin: 4, uid: 9999 }); G.deck.push(G.hand.at(-1));
+  const iv = G.hand.findIndex(c => c.lin === 4), dv = [0, 1, 2, 3, 4, 5].find(d => !m.mPlaceError(iv, d)); m.mPlace(iv, dv); m.mApply(m.mScore());
+  assert.equal(G.quests.cabildo.paso, 1);
+  sigMes(); const ie = G.hand.findIndex((c, i) => m.M[c.lin][1] >= 1 && !m.mPlaceError(i, 1));
+  if (ie >= 0) { m.mPlace(ie, 1); m.mApply(m.mScore()); assert.equal(G.quests.cabildo.paso, 2); sigMes(); m.mOpenEvent(1); m.mAnswerEvent(false); assert.ok(G.favores.includes('pleno')); }
+  const q8 = (() => { const f = G.favores; G.favores = ['pleno']; const a = m.quota(8); G.favores = []; const b = m.quota(8); G.favores = f; return [a, b]; })();
+  assert.ok(q8[0] < q8[1]);
+  for (let d = 0; d < 6; d++) assert.ok(['al borde', 'te odian', 'te quieren', 'te conocen', 'te ignoran', 'te toleran'].includes(m.reputacion(d)));
+  const at = m.atributos(); assert.ok(at.punteria && at.audacia && at.arraigo);
+});
+
+test('ficha: nada de esto en v1 ni en la formación', () => {
+  const G = nueva('FICHAV1', 1); sigMes();
+  assert.ok(!G.quests && G.qQuest == null);
+  forzarEvento('periodista', 3); m.mAnswerEvent(true); assert.ok(!G.heridas);
+});

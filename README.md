@@ -125,6 +125,12 @@ node scripts/partida.mjs --muchas 500 --politica max   # 500 partidas y un resum
   - **Tu canto:** dices un distrito. Si te creen, el jefe mueve ahí su contra-meme. Si al lanzar no jugaste ahí, era un farol: la Iglesia te cobra +1 de odio y no te creen hasta que cantes y cumplas.
   - Mientras no se destapa, las vistas previas (números de la mano, simulaciones de agentes) usan el distrito cantado (`contraVisto()`); la puntuación real usa el de verdad. Mentir o no se sortea al empezar el mes, antes de decidir: es información oculta, no azar de salida. Querer y cantar no tiran dados.
   - Agentes: `estado.truco`, acciones `querer=si|no` y `cantar=DISTRITO`, resumen en el informe (`perfil.truco`).
+- **La ficha del candidato** (fase D del plan; el XP y los niveles del jugador siguen como meta entre partidas). Todo sin dados (`src/motor.js`, bloque «la ficha del candidato»):
+  - **Heridas:** el dosier del periodista, la granja de bots, el censo del hacker y el sobre o el ático si se saben dejan una herida en su distrito: −2 viral a lo que juegues ahí hasta que juegues ahí un mes y su odio acabe en 5 o menos.
+  - **Misiones:** «Las grúas del Puerto» (desde el mes 2) y «La moción de la Biblioteca» (Cabildo, desde el mes 6). Tres pasos con plazo (problema, la gente, el arreglo); el arreglo es un ??? propio (círculo con «!», acción `mision_DISTRITO` para agentes) con dos finales, y cada final deja un favor: +20 habla en el Puerto, +1 cambio de mano al mes, +2 viral a los memes Verbo o −10 % de cuota en los meses de regla. Si se pasa un plazo, la misión falla y su distrito cobra +2 de odio.
+  - **Reputación** por distrito y **atributos** (puntería, audacia, arraigo), en palabras.
+  - **Inventario:** mazo por familia, asesores, reliquias y favores.
+  - En el juego: botón «Ficha» (con «•» si hay algo abierto) y una línea con el objetivo de la misión en el panel del candidato. Agentes: `estado.ficha` y una sección «Ficha del candidato» en el estado en Markdown; el informe resume misiones, favores y heridas sin cerrar.
 - **Autoguardado.** La partida en curso del navegador (no la formación) se guarda en `localStorage` (`corruptopolis.partida.v1`) al empezar cada mes, al lanzar, tras un ???, un cambio de mano o el truco, y en premios. Al volver, la portada ofrece «Continuar partida». Si se recarga a mitad de un lanzamiento, se repite con las mismas jugadas (mismo resultado: no se puede deshacer un mes) y los premios no se vuelven a sortear. Terminar o salir borra el guardado. `mRestore()` re-enlaza mano y mapa con el mazo tras pasar por JSON.
 
 **Por terminal.** `scripts/partida.mjs` juega partidas completas sin navegador, con el mismo motor y una política determinista (`novato`, `equilibrada` o `max`; las dos últimas quieren el truco cuando la seña no coincide). Lo usan las pruebas (`tests/motor.test.mjs`). Con `guardar: true`, la partida pasa por JSON en cada mes (como el autoguardado) y tiene que salir idéntica.
@@ -141,6 +147,7 @@ node scripts/partida.mjs --muchas 500 --politica max   # 500 partidas y un resum
   - la elección sin dado;
   - el balance de la cuota (v1 intacta; «equilibrada» entre 30 y 65 % de victorias, «novato» por debajo del 20 %);
   - el autoguardado (partidas idénticas con y sin viaje por JSON);
+  - la ficha: heridas que se abren y se cierran, el sobre y el ático solo si se saben, la misión del Puerto entera sin gastar azar, el plazo que falla, la del Cabildo y sus favores, reputación y atributos, y nada de esto en v1;
   - el truco: la tasa de farol medida a ±5 puntos de la declarada para dos jefes, la seña al 70 %, querer, no querer, tu canto y el farol que cobra la Iglesia, y que en v1 no existe.
 
 El plan completo (qué se hizo del documento «Cambios a solicitar v2», qué se adaptó y qué queda) está en el proyecto: `plan-v2-azar-cartas-rpg.md`.

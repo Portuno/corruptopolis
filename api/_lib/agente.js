@@ -122,7 +122,7 @@ function vista(m) {
     n: i + 1, clave: slug(d.n), nombre: d.n, rol: d.r, odio: G.odio[i], veto: m.vetoAt(),
     faccion: m.PUEBLO[m.domPueblo(i)], mezcla: Object.fromEntries(m.PUEBLO.map((p, k) => [p, G.mix[i][k]])),
     memoria: G.board[i].length, leak: G.leak.d === i, contraMeme: m.contraVisto() === i,
-    abierto: !G.open || G.open.includes(i), evento: !!(G.qq && G.qq.includes(i)),
+    abierto: !G.open || G.open.includes(i), evento: !!(G.qq && G.qq.includes(i)) || G.qQuest === i,
   }));
   v.leak = { distrito: D[G.leak.d].n, texto: G.leak.t, efecto: '+3 de viral a lo que juegues ahí' };
   if (G.banned >= 0) v.censura = `Este mes ${G.boss.n} censura la familia ${m.LIN[G.banned]}: su habla vale 0.`;
@@ -145,6 +145,8 @@ function vista(m) {
   }
   if (G.bardeo != null) v.bronca = `${G.boss.n} ha agitado ${D[G.bardeo].n} y este mes el odio se duplica.`;
   if (G.qq && G.phase === 'play') v.eventos = { distritos: G.qq.map(d => D[d].n), nota: 'Puedes atender uno antes de jugar (el otro se pierde) o ignorarlos.' };
+  if (G.qQuest != null && G.phase === 'play') v.eventoMision = { distrito: D[G.qQuest].n, nota: 'Es el arreglo de una misión: atiéndelo antes de jugar (no cuenta como los otros ???). Si lo dejas pasar este mes, la misión fracasa.' };
+  if ((G.reglas | 0) >= 2 && G.cand) v.ficha = fichaVista(m);
   if (G.phase === 'event') {
     const ev = G.ev, d = G.evD;
     v.evento = { distrito: D[d].n, quien: ev.who === 'boss' ? `${G.boss.n}, ${G.boss.t}` : m.evText(ev.who, d), dice: m.evText(ev.t, d), si: { opcion: ev.si[0], efecto: m.evText(ev.si[1], d) }, no: { opcion: ev.no[0], efecto: m.evText(ev.no[1], d) } };
@@ -170,6 +172,30 @@ function vista(m) {
   v.teletipo = G.ticker.slice(0, 6).map(sinHtml);
   return v;
 }
+// La ficha del candidato (reglas v2): heridas, misiones, favores, reputación y atributos
+function fichaVista(m) {
+  const G = m.G, D = m.D;
+  return {
+    heridas: (G.heridas || []).map(h => ({ titulo: h.t, distrito: D[h.d].n, efecto: `−2 viral a cada meme que juegues en ${D[h.d].n}`, cierre: `Juega en ${D[h.d].n} un mes y que su odio acabe en 5 o menos` })),
+    misiones: m.QUESTS.map(q => {
+      const st = G.quests && G.quests[q.id];
+      if (!st) return { nombre: q.n, distrito: D[q.d].n, estado: 'por llegar', empieza: `mes ${q.desde}` };
+      const p = q.pasos[Math.min(st.paso, 2)];
+      return { nombre: q.n, distrito: D[q.d].n, estado: st.estado, paso: `${st.paso + 1}/3 · ${p.t}`, situacion: p.txt, objetivo: st.estado === 'activa' ? p.obj : null, hastaElMes: st.estado === 'activa' ? st.hasta : null, final: st.final ? (st.final === 'si' ? q.fin.si[0] : q.fin.no[0]) : null };
+    }),
+    favores: (G.favores || []).map(f => ({ favor: f, efecto: m.FAVORES[f] })),
+    reputacion: Object.fromEntries(D.map((d, i) => [slug(d.n), m.reputacion(i)])),
+    atributos: m.atributos(),
+  };
+}
+function fichaMd(f) {
+  let s = `\n## Ficha del candidato\n`;
+  for (const q of f.misiones) s += q.estado === 'activa' ? `- **Misión ${q.nombre}** (${q.paso}): ${q.situacion} **Objetivo:** ${q.objetivo} Plazo: hasta el mes ${q.hastaElMes}. Si fracasa, +2 de odio en ${q.distrito}.\n` : q.estado === 'por llegar' ? `- Misión ${q.nombre}: empieza en el ${q.empieza}.\n` : `- Misión ${q.nombre}: ${q.estado}${q.final ? ` («${q.final}»)` : ''}.\n`;
+  for (const h of f.heridas) s += `- **Herida** «${h.titulo}» en ${h.distrito}: ${h.efecto}. Se cierra si: ${h.cierre}.\n`;
+  if (f.favores.length) s += `- Favores: ${f.favores.map(x => x.efecto).join('; ')}.\n`;
+  s += `- Reputación: ${Object.entries(f.reputacion).map(([k, v]) => `${k} ${v}`).join(', ')}. Puntería ${f.atributos.punteria}, audacia ${f.atributos.audacia}, arraigo ${f.atributos.arraigo}.\n`;
+  return s;
+}
 // Mes de regla del Tecnócrata: en pantalla se esconden los números de los memes; aquí también.
 function algoritmo(m) { const G = m.G; return m.ruleOn() && G.boss.id === 'tecnocrata' && !G.seeAll; }
 function faseDe(G) { return !G.cand ? 'candidato' : G.phase === 'play' ? 'jugar' : G.phase === 'event' ? 'evento' : G.phase === 'reward' ? 'premio' : G.phase === 'end' ? 'final' : G.phase; }
@@ -184,6 +210,7 @@ function acciones(base, tok, G, pid) {
     a.simular = u('simular=CARTA:DISTRITO,CARTA:DISTRITO');
     if (G.swaps > 0) a.cambiarMano = u('cambiar=1');
     if (G.qq) G.qq.forEach(d => { a['evento_' + slug(motor().D[d].n)] = u('evento=' + slug(motor().D[d].n)); });
+    if (G.qQuest != null) a['mision_' + slug(motor().D[G.qQuest].n)] = u('evento=' + slug(motor().D[G.qQuest].n));
     if (G.canto && G.canto.querido == null) { a.querer = u('querer=si'); a.noQuerer = u('querer=no'); }
     if (G.canto && !G.canto.yo) a.cantar = u('cantar=DISTRITO');
   }
@@ -238,12 +265,14 @@ function mdEstado(m, v, a, extra, despues) {
   if (v.bronca) s += v.bronca + '\n';
   if (v.algoritmo) s += `**${v.algoritmo}**\n`;
   if (v.eventos) s += `**???** en ${v.eventos.distritos.join(' y ')}: ${v.eventos.nota}\n`;
+  if (v.eventoMision) s += `**??? de misión** en ${v.eventoMision.distrito}: ${v.eventoMision.nota}\n`;
   s += `\n## Distritos (veto si una facción llega a ${m.vetoAt()} de odio)\n| distrito | odio | facción mayoritaria | memoria | notas |\n|---|---|---|---|---|\n`;
   v.distritos.forEach(d => { s += `| ${d.clave} | ${d.odio}/${d.veto} | ${d.faccion} (${d.mezcla[d.faccion]}%) | ${d.memoria} | ${[d.leak && 'leak', d.contraMeme && 'contra-meme', d.evento && '???', !d.abierto && 'cerrado'].filter(Boolean).join(', ')} |\n`; });
   if (v.evento) {
     const e = v.evento;
     s += `\n## Evento en ${e.distrito}\n${e.quien}: «${e.dice}»\n- si: **${e.si.opcion}** — ${e.si.efecto}\n- no: **${e.no.opcion}** — ${e.no.efecto}\n`;
   }
+  if (v.ficha) s += fichaMd(v.ficha);
   if (v.mano) {
     s += `\n## Tu mano (cada celda: habla×viral=impacto si lo juegas solo, +odio que suma)\n` + tablaMano(m, v);
     s += `Los combos suman viral aparte: 2 de la misma familia +2, 3 = Tridente +5, distritos vecinos +1 por par, 3 del mismo modo +3, 2 en el mismo distrito +2. La ciudad recuerda: lo jugado meses antes suma habla. ⚡ = evoluciona si lo juegas el mismo mes que su pareja.\n`;
@@ -290,6 +319,7 @@ function aplicar(m, p) {
     const d = distrito(m, p.get('evento'));
     if (G.placed.length) return err('Atiende el evento antes de jugar memes.');
     const ev = d >= 0 ? m.mOpenEvent(d) : null; if (!ev) return err('No hay ??? en ese distrito.');
+    if (ev.quest) { mesLog(G).mision = { id: ev.quest, distrito: D[d].n }; return { ok: true, msg: `Abres el arreglo de la misión en ${D[d].n}. Responde sí o no.` }; }
     mesLog(G).evento = { id: ev.id, distrito: D[d].n, dice: m.evText(ev.t, d) };
     return { ok: true, msg: `Abres el ??? de ${D[d].n}. Responde sí o no.` };
   }
@@ -435,6 +465,7 @@ export function construirInforme(m) {
   const eventos = G.alog.filter(x => x.evento && x.evento.respuesta).map(x => ({ mes: x.m, ...x.evento }));
   const tr = L.filter(x => x.truco && x.truco.canto);
   const truco = tr.length ? { cantos: tr.length, mintio: tr.filter(x => !x.truco.verdad).length, quisiste: tr.filter(x => x.truco.querido).length, pillaste: tr.filter(x => x.truco.querido && !x.truco.verdad).length, tusCantos: tr.filter(x => x.truco.tuCanto).length, faroles: tr.filter(x => x.truco.tuCanto && !x.truco.cumpliste).length } : null;
+  const misiones = (G.reglas | 0) >= 2 ? m.QUESTS.map(q => { const st = G.quests && G.quests[q.id]; return { nombre: q.n, estado: st ? st.estado : 'no llegó', final: st && st.final ? (st.final === 'si' ? q.fin.si[0] : q.fin.no[0]) : null }; }) : null;
   return {
     v: 1,
     partida: { tipo: G.tipoPartida, dia: G.daily || null, semilla: G.seed, candidato: G.cand && G.cand.name, partido: G.cand && G.cand.party, rival: `${G.boss.n}, ${G.boss.t}` },
@@ -447,6 +478,7 @@ export function construirInforme(m) {
       combos: Object.entries(combos.reduce((a, c) => (a[c.replace(/ ×\d+$/, '')] = (a[c.replace(/ ×\d+$/, '')] || 0) + 1, a), {})).map(([k, v]) => ({ combo: k, veces: v })),
       aprovechamiento: aprov == null ? null : Math.round(aprov * 100),
       porDistrito, evoluciones: G.evolved, pidioPerdon: !!G.purpura, eventos, truco,
+      misiones, favores: (G.favores || []).map(f => m.FAVORES[f]), heridasAbiertas: (G.heridas || []).map(h => `${h.t} (${m.D[h.d].n})`),
     },
   };
 }
@@ -478,6 +510,7 @@ export function mdInforme(inf, extra = {}) {
   if (p.eventos.length) s += `- Eventos: ${p.eventos.map(e => `mes ${e.mes}, ${e.distrito}: «${e.opcion}»`).join('; ')}${p.pidioPerdon ? ' — pidió perdón, y en Corruptópolis eso se paga' : ''}\n`;
   s += `\n## Por distrito\n| distrito | memes | impacto medio | odio sembrado |\n|---|---|---|---|\n` + p.porDistrito.map(d => `| ${d.distrito} | ${d.jugadas} | ${n(d.impactoMedio)} | ${d.odio} |`).join('\n') + '\n';
   s += `\n## Mes a mes\n` + inf.meses.map(x => `- **Mes ${x.mes}**: ${n(x.impacto)}${x.cuota ? ` / cuota ${n(x.cuota)}` : ''} · ${x.jugadas.join('; ')}${x.combos.length ? ` · combos: ${x.combos.join(', ')}` : ''}${x.mejorPosible ? ` · lo mejor sin veto daba ${n(x.mejorPosible.T)} (${x.mejorPosible.jugadas.map(j => `${j.meme} → ${j.distrito}`).join(', ')})` : ''}${x.evento ? ` · evento: ${x.evento}` : ''}${x.premio ? ` · premio: ${x.premio}` : ''}`).join('\n') + '\n';
+  if (p.misiones) s += `\n## Misiones\n` + p.misiones.map(q => `- ${q.nombre}: ${q.estado}${q.final ? ` («${q.final}»)` : ''}`).join('\n') + '\n' + (p.favores && p.favores.length ? `- Favores: ${p.favores.join('; ')}\n` : '') + (p.heridasAbiertas && p.heridasAbiertas.length ? `- Heridas sin cerrar: ${p.heridasAbiertas.join('; ')}\n` : '');
   if (p.truco) s += `\n## El truco\nEl rival cantó ${p.truco.cantos} veces y mintió ${p.truco.mintio}. Quisiste ${p.truco.quisiste} y le pillaste ${p.truco.pillaste} faroles. Cantaste ${p.truco.tusCantos} veces${p.truco.faroles ? `, ${p.truco.faroles} de farol` : ''}.\n`;
   if (inf.diario && inf.diario.length) s += `\n## Diario\n` + inf.diario.map(d => `${d.fin ? '' : d.mes + '. '}${d.lineas.join(' ')}`).join('\n') + '\n';
   if (inf.tiradas && inf.tiradas.length && extra.enlace) s += `\nRegistro de tiradas (${inf.tiradas.length}, con su semilla): ${extra.enlace.replace('/informe?id=', '/api/agente/informe?id=')}&tiradas=1\n`;
@@ -759,6 +792,7 @@ Añade \`formato=json\` a cualquier URL si prefieres JSON. Si tienes MCP, conect
 - **La bolsa (reglas v2).** Robas sin reemplazo: lo que ya salió va al descarte y solo vuelve cuando la bolsa se vacía y se baraja. El estado dice cuántos memes de cada familia quedan en la bolsa: cuenta antes de cambiar la mano.
 - **Pronóstico (reglas v2).** Cada mes ves el leak del mes siguiente y, si toca, la familia que va a censurar el Profeta. Uno de los memes del premio encaja siempre con ese leak (va marcado).
 - **El truco (reglas v2).** El contra-meme del rival se esconde: al empezar el mes, el jefe canta dónde cae, y puede mentir (cada jefe a su manera, y más cuanto más avanza la campaña; no se publica: se aprende). Con el canto ves una carta boca abajo de un color. \`querer=si\`: si mentía, ves dónde cae y tu distrito con más odio baja 2; si decía la verdad, +2 de odio en el distrito cantado. \`querer=no\`: no pasa nada y se revela al lanzar. \`cantar=DISTRITO\`: anuncias dónde vas a jugar; si te creen, mueve ahí su contra-meme. Si luego no juegas ahí, la Iglesia te cobra +1 de odio y no te creen hasta que cantes y cumplas.
+- **La ficha (reglas v2).** \`estado.ficha\` lleva tus heridas, misiones, favores, reputación por distrito y atributos (en palabras). **Heridas:** algunos escándalos (el dosier, la granja de bots, el censo robado, el sobre o el ático si se saben) quedan abiertos en su distrito: −2 viral a lo que juegues ahí hasta que juegues ahí un mes y su odio acabe en 5 o menos. **Misiones:** el Puerto desde el mes 2 y el Cabildo desde el mes 6, en tres pasos con plazo; el tercero es un ??? de misión (acción \`mision_DISTRITO\`) con dos finales, y cada final deja un favor para el resto de la campaña. Si se pasa un plazo, la misión fracasa y su distrito te cobra +2 de odio.
 - **Registro.** Cada partida guarda su semilla y sus tiradas; al terminar, el informe enlaza el registro completo (\`&tiradas=1\`). El azar decide qué te toca, nunca si lo que jugaste funciona: la elección se gana si el impacto llega a la cuota.
 
 ## Acciones

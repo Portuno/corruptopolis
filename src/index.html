@@ -268,6 +268,18 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .truco select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);font:inherit;font-size:12px;padding:3px 4px}
 .orow .on .dc{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dc);margin-right:6px;vertical-align:1px}
 .port .truco{font-size:10.5px;padding:4px 6px;gap:3px 8px;flex-direction:row;flex-wrap:wrap;align-items:center}.port .truco .canta{font-size:12px}.port .truco .boca{width:14px;height:20px}.port .truco .btn{padding:2px 6px;font-size:10px}.port .truco select{font-size:10px;padding:1px 2px}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 22px;font-size:14px}
+.ficha .hint,.ficha b{white-space:normal}
+.ficha section{display:flex;flex-direction:column;gap:6px}
+.ficha h3{font-size:15px;margin:0;color:var(--sodium)}
+.ficha .rp{display:flex;justify-content:space-between;gap:10px}
+.ficha .dc{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dc);margin-right:6px}
+.ficha .it{border-left:3px solid var(--line);padding:4px 8px}
+.ficha .it.on{border-color:var(--habla)}.ficha .it.bad{border-color:var(--odio)}.ficha .it.ok{border-color:var(--ok)}
+.port .ficha{grid-template-columns:minmax(0,1fr);font-size:12px}
+.fichal{font-size:12px;color:var(--fg);border-left:3px solid var(--habla);padding:2px 6px;margin-top:4px;cursor:pointer}
+.fichal.bad{border-color:var(--odio)}
+.port .fichal{font-size:10px}
 .port #s-run.truco-on{grid-template-rows:118px minmax(380px,1fr) 150px 420px}
 .ticker{flex:1;font-family:var(--f-mono);font-size:12px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .ticker div{border-left:2px solid var(--line);padding-left:8px;color:var(--dim)}
@@ -811,7 +823,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
       <span class="chip ch num" id="sc-h">0</span><span class="x">×</span><span class="chip mu num" id="sc-v">0</span><span class="x">=</span><span class="tot num" id="sc-t">0</span>
     </div>
     <div class="tb"><span class="eyebrow">Asesores</span><div class="advs" id="advs"></div></div>
-    <div class="tb" style="flex-direction:row;gap:6px;align-items:center"><button class="btn" id="b-mus" title="Música" aria-label="Música">♪</button><button class="btn" id="b-fs2" title="Pantalla completa" aria-label="Pantalla completa">⛶</button><button class="btn" id="b-quit">Salir</button></div>
+    <div class="tb" style="flex-direction:row;gap:6px;align-items:center"><button class="btn" id="b-mus" title="Música" aria-label="Música">♪</button><button class="btn" id="b-fs2" title="Pantalla completa" aria-label="Pantalla completa">⛶</button><button class="btn" id="b-ficha" title="Ficha del candidato" hidden>Ficha</button><button class="btn" id="b-quit">Salir</button></div>
   </div>
 
   <div class="panel map" id="map"><svg id="city" viewBox="0 0 1000 600" role="img" aria-label="Mapa de Corruptópolis"></svg><div id="peek" hidden></div></div>
@@ -866,6 +878,10 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <div class="splash" id="splash" hidden></div>
 <div class="portada" id="portada" hidden></div>
 <div class="overlay" id="lvpick" hidden><div class="modal" style="width:620px;max-width:100%"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Formación del MCC</div><h2 style="font-size:28px">Repetir un nivel</h2></div><button class="btn" data-lvclose>Cerrar</button></div><div class="mmenu" id="lvpick-list" style="width:100%"></div></div></div>
+<div class="overlay" id="ficha" style="grid-template-columns:minmax(0,1fr)" hidden role="dialog" aria-modal="true" aria-labelledby="fi-title"><div class="modal" style="width:820px;max-width:100%;min-width:0;max-height:92vh;box-sizing:border-box">
+  <div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="fi-eye" style="white-space:normal">Ficha del candidato</div><h2 id="fi-title" style="margin:0">Ficha</h2></div><button class="btn" id="fi-close" aria-label="Cerrar">✕</button></div>
+  <div id="fi-body" class="ficha" style="overflow:auto;flex:1;min-height:0"></div>
+</div></div>
 <div class="overlay" id="diario" hidden role="dialog" aria-modal="true" aria-labelledby="di-title"><div class="modal" style="width:760px;max-width:100%;max-height:92vh">
   <div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="di-eye">Diario de campaña</div><h2 id="di-title" style="margin:0">Lo que pasó, mes a mes</h2></div><button class="btn" id="di-close" aria-label="Cerrar">✕</button></div>
   <pre id="di-text" class="mono" style="white-space:pre-wrap;margin:0;overflow:auto;flex:1;min-height:0;font-size:13px;line-height:1.55"></pre>
@@ -937,6 +953,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
     <div><b>Asesores.</b> Hasta cinco. Cambian las reglas a tu favor. Se eligen entre mes y mes junto con memes nuevos.</div>
     <div><b>Evoluciones.</b> Ciertas parejas de memes jugadas el mismo mes se fusionan en uno más fuerte. La carta te avisa con ⚡.</div>
     <div><b>El rival.</b> Uno de los tres jefes del Régimen te espera en las urnas. Cada mes pega un contrameme en un distrito. En los meses 4 y 8 activa su regla; en el 12 la usa con todo.</div>
+    <div><b>La ficha.</b> Tu candidato lleva una ficha (botón «Ficha»): misiones en el Puerto y el Cabildo con tres pasos y plazo, heridas que dejan algunos escándalos hasta que das la cara, favores, reputación por distrito y atributos. Las misiones se cierran con un ??? propio (el círculo con «!»).</div>
     <div><b>El truco.</b> El rival no enseña su contrameme: canta dónde cae, y puede mentir. <b>Quiero</b>: si mentía, lo ves y tu distrito más caliente baja 2 de odio; si decía la verdad, +2 de odio donde cantó. <b>No quiero</b>: nada, se destapa al lanzar. También puedes <b>cantar</b> tú: si te creen, mueve ahí su contrameme; si luego no vas, la Iglesia te lo cobra.</div>
     <div><b>Eventos ???</b> Tres veces por partida aparecen dos ??? en el mapa. Toca uno para atenderlo; el otro se pierde. El distrito importa: quien te habla es de ahí. Cada opción dice qué cambia… casi siempre.</div>
     <div><b>Reto del día.</b> Una ciudad igual para todos, una sola oportunidad al día. Al terminar copias tu resultado en cuadraditos: 🟩 arrasaste, 🟦 cumpliste, 🟥 caíste.</div>
@@ -1289,7 +1306,7 @@ function renderCity(){
       ${isLeak?`<g transform="translate(${p[0][0]+12},${p[0][1]+12}) scale(${z})"><rect width="62" height="20" fill="var(--odio)"/><text x="31" y="14" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#0c1020">LEAK +3</text></g>`:''}
       ${isCounter?`<g transform="translate(${p[1][0]-46*z},${p[1][1]+8})"><circle cx="${17*z}" cy="${17*z}" r="${18*z}" fill="#0c1020" stroke="var(--odio)" stroke-width="2"/><g transform="translate(${z},${z}) scale(${.2*z})">${faceInner(G.boss.face)}</g>${dudoso?`<text x="${32*z}" y="${8*z}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="${18*z}" fill="var(--odio)" stroke="#0c1020" stroke-width="${3*z}" paint-order="stroke">?</text>`:''}</g>`:''}
       ${stuck.map((b,k)=>{const px=p[0][0]+(p[0][0]<500?18:20)+((k*47)%Math.max(40,(Math.max(...p.map(q=>q[0]))-Math.min(...p.map(q=>q[0])))-60)),py=Math.max(...p.map(q=>q[1]))-34-((k*23)%40);return `<g transform="translate(${px},${py}) rotate(${((k%3)-1)*4})"><rect width="26" height="20" fill="#f2eee3" stroke="#000" stroke-width="1"/><rect x="3" y="3" width="20" height="9" fill="${LC[b.lin==null?0:b.lin]}" opacity=".85"/><path d="M4 15 L22 15" stroke="#000" stroke-width="1.5"/></g>`}).join('')}
-      ${G.qq&&G.qq.includes(i)&&G.phase==='play'?`<g class="qq" data-qq="${i}" pointer-events="all" role="button" aria-label="Evento en ${d.n}" transform="translate(${Math.max(...p.map(q=>q[0]))-40*z},${Math.min(...p.map(q=>q[1]))+30*z}) scale(${z})"><circle r="22" fill="#ffd25e" stroke="#0c1020" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="20" fill="#0c1020">???</text></g>`:''}
+      ${(G.qq&&G.qq.includes(i)||G.qQuest===i)&&G.phase==='play'?`<g class="qq" data-qq="${i}" pointer-events="all" role="button" aria-label="${G.qQuest===i&&!(G.qq&&G.qq.includes(i))?'Misión':'Evento'} en ${d.n}" transform="translate(${Math.max(...p.map(q=>q[0]))-40*z},${Math.min(...p.map(q=>q[1]))+30*z}) scale(${z})"><circle r="22" fill="${G.qQuest===i?'#5fd4e0':'#ffd25e'}" stroke="#0c1020" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="20" fill="#0c1020">${G.qQuest===i?'!':'???'}</text></g>`:''}
       </g>
       ${placedHere.map((x,j)=>`<g class="pl" data-pl="${x.k}" transform="translate(${cx-66*z+j*10},${gy+SH+26*z+j*12}) scale(${z})"><rect width="132" height="26" fill="var(--panel2)" stroke="${LC[x.card.lin]}" stroke-width="2"/><text x="66" y="17" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="var(--fg)">${esc(x.card.name.slice(0,17))} ✕</text></g>`).join('')}
       ${prev}
@@ -1312,6 +1329,34 @@ function cityView(port){
   x0=Math.max(0,Math.min(1000-Math.min(w,1000),x0));
   return [x0,y0,w,h];
 }
+// La ficha del candidato (reglas v2): línea corta en el panel y la ficha entera en un modal
+function fichaLinea(){
+  if(!G.quests)return '';
+  const q=QUESTS.find(x=>G.quests[x.id]&&G.quests[x.id].estado==='activa'),h=(G.heridas||[])[0];
+  if(q){const st=G.quests[q.id];return `<div class="fichal" data-ficha="1">Misión · ${esc(q.pasos[st.paso].obj)} <span class="hint">(hasta el mes ${st.hasta})</span></div>`}
+  if(h)return `<div class="fichal bad" data-ficha="1">Herida en ${D[h.d].n} · −${HERIDA_V} viral ahí</div>`;
+  return '';
+}
+function fichaHTML(){
+  const it=(cls,t,d)=>`<div class="it ${cls}"><b>${t}</b>${d?`<div class="hint">${d}</div>`:''}</div>`;
+  const mis=QUESTS.map(q=>{const st=G.quests[q.id];
+    if(!st)return it('',`${esc(q.n)} · ${D[q.d].n}`,`Empieza en el mes ${q.desde}.`);
+    const p=q.pasos[Math.min(st.paso,2)];
+    if(st.estado==='activa')return it('on',`${esc(q.n)} · paso ${st.paso+1} de 3: ${esc(p.t)}`,`${esc(p.txt)}<br><b>Objetivo:</b> ${esc(p.obj)} Hasta el mes ${st.hasta}. Si fracasa, +2 de odio en ${D[q.d].n}.`);
+    if(st.estado==='cumplida')return it('ok',`${esc(q.n)} · cumplida`,`Elegiste «${esc(st.final==='si'?q.fin.si[0]:q.fin.no[0])}».`);
+    return it('bad',`${esc(q.n)} · fracasó`,`${D[q.d].n} se acuerda.`)}).join('');
+  const her=(G.heridas||[]).map(h=>it('bad',`«${esc(h.t)}» · ${D[h.d].n}`,`−${HERIDA_V} viral a lo que juegues ahí. Se cierra si juegas ahí un mes y su odio acaba en ${HERIDA_CIERRE} o menos.`)).join('')||'<div class="hint">Ninguna. Algunos escándalos dejan herida.</div>';
+  const fav=(G.favores||[]).map(f=>it('ok',FAVORES[f],'')).join('')||'<div class="hint">Todavía ninguno. Las misiones los dan.</div>';
+  const rep=D.map((d,i)=>`<div class="rp"><span><i class="dc" style="--dc:${DCOL[i]}"></i>${d.n}</span><b>${reputacion(i)}</b></div>`).join('');
+  const at=atributos();
+  const advs=G.adv.map(id=>(ADV.find(a=>a.id===id)||{}).n).filter(Boolean);
+  const fam=LIN.map((l,k)=>[l,G.deck.filter(c=>c.lin===k).length]).filter(x=>x[1]);
+  return `<section><h3>Misiones</h3>${mis}</section><section><h3>Heridas</h3>${her}</section>
+    <section><h3>Reputación</h3>${rep}</section>
+    <section><h3>Atributos</h3>${it('',`Puntería: ${at.punteria}`,'Cuánto pasas la cuota.')}${it('',`Audacia: ${at.audacia}`,'Cuántas veces rozaste el veto.')}${it('',`Arraigo: ${at.arraigo}`,'Cuánto recuerda la ciudad de ti.')}</section>
+    <section style="grid-column:1/-1"><h3>Inventario</h3>${it('',`Mazo: ${G.deck.length} memes`,fam.map(x=>`${x[0]} ${x[1]}`).join(' · '))}${it('',`Asesores: ${advs.length?advs.map(esc).join(', '):'ninguno'}`,'')}${G.rel&&G.rel.length?it('',`Reliquias: ${G.rel.length}`,''):''}<div style="margin-top:4px"><b>Favores</b></div>${fav}</section>`;
+}
+function openFicha(){if(!G||!G.quests)return;$('#fi-eye').textContent=`Ficha · ${G.cand.name} · mes ${G.month} de 12`;$('#fi-body').innerHTML=fichaHTML();$('#ficha').hidden=false}
 // El truco (reglas v2): el jefe canta dónde cae su contra-meme; quieres, no quieres o cantas tú
 function trucoHTML(){
   const c=G.canto,b=G.boss,puede=G.phase==='play'&&!BUSY;
@@ -1342,7 +1387,8 @@ function renderSide(){
     <div class="rule ${on?'on':''}">${esc(ruleTxt)}</div>
     ${G.canto?trucoHTML():`<div class="hint lore" data-tip="Contra-meme|${esc(b.counter)}">Contra-meme: <b class="c-odio">${D[G.counter].n}</b></div>`}${G.prox&&G.prox.ban>=0?`<div class="hint">El mes que viene censura: <b class="c-odio">${LIN[G.prox.ban]}</b></div>`:''}`;
   const c=G.cand;
-  $('#candpanel').innerHTML=`<div class="cand-mini">${faceSVG(c.face,52)}<div style="min-width:0"><div class="eyebrow">${esc(c.party)}</div><b style="font-family:var(--f-display);font-size:16px">${esc(c.name)}</b><div class="hint" data-tip="${esc(c.trait.t)}|${esc(c.trait.d)} · ${esc(c.flaw.t)}: ${esc(c.flaw.d)}">${c.trait.t} · ${c.flaw.t}</div></div></div>`;
+  $('#candpanel').innerHTML=`<div class="cand-mini">${faceSVG(c.face,52)}<div style="min-width:0"><div class="eyebrow">${esc(c.party)}</div><b style="font-family:var(--f-display);font-size:16px">${esc(c.name)}</b><div class="hint" data-tip="${esc(c.trait.t)}|${esc(c.trait.d)} · ${esc(c.flaw.t)}: ${esc(c.flaw.d)}">${c.trait.t} · ${c.flaw.t}</div>${fichaLinea()}</div></div>`;
+  $('#b-ficha').hidden=!G.quests;if(G.quests){const act=QUESTS.some(x=>G.quests[x.id]&&G.quests[x.id].estado==='activa')||(G.heridas&&G.heridas.length);$('#b-ficha').textContent=act?'Ficha •':'Ficha'}
   const pend=pendOdio();
   $('#odio').innerHTML=G.odio.map((o,i)=>{const closed=G.open&&!G.open.includes(i);const t=o+pend[i];return `<div class="orow ${t>=9?'hot':''} ${closed?'closed':''}"><span class="on"><i class="dc" style="--dc:${DCOL[i]}"></i>${D[i].n}</span><span class="seg">${Array.from({length:12},(_,k)=>`<i class="${k<o?'f':k<t?'p':''}"></i>`).join('')}</span><b>${closed?'cerrado':t+'/12'}</b></div>`}).join('');
   $('#leak').innerHTML=`<div class="eyebrow">Leak · ${D[G.leak.d].n} · +3 viral</div>${esc(G.leak.t)}${G.prox?`<div class="hint mono" style="margin-top:4px;font-size:12px">Mes que viene: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?` · ${esc(b.n)} censurará ${LIN[G.prox.ban]}`:''}</div>`:''}`;
@@ -1906,6 +1952,9 @@ $('#b-swap').onclick=swapHand;
 function copiarTxt(t,btn){const lab=btn.textContent,hecho=()=>{btn.textContent='Copiado ✓';setTimeout(()=>{btn.textContent=lab},1600)};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(hecho,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');hecho()}catch(e){}a.remove()})}
 $('#b-diario').onclick=()=>{if(!G)return;$('#di-text').textContent=diarioTexto()||'Esta partida no tiene diario.';$('#di-eye').textContent=G.daily?`Diario · reto del día #${G.daily}`:'Diario de campaña';$('#di-seed').textContent=`Semilla ${G.seed} · reglas v${G.reglas||1} · ${(G.tiradas||[]).length} tiradas`;$('#diario').hidden=false;if(window.MEDIR)MEDIR('pantalla',{p:'diario'})};
 $('#di-close').onclick=()=>{$('#diario').hidden=true};
+$('#b-ficha').onclick=openFicha;$('#fi-close').onclick=()=>{$('#ficha').hidden=true};
+$('#ficha').addEventListener('click',e=>{if(e.target.id==='ficha')$('#ficha').hidden=true});
+document.addEventListener('click',e=>{if(e.target.closest('[data-ficha]'))openFicha()});
 $('#diario').addEventListener('click',e=>{if(e.target.id==='diario')$('#diario').hidden=true});
 $('#di-copy').onclick=e=>copiarTxt(`CORRUPTÓPOLIS · ${G.cand.name} contra ${G.boss.n} · semilla ${G.seed}\n${diarioTexto()}`,e.currentTarget);
 $('#di-tir').onclick=e=>copiarTxt(registroTexto(),e.currentTarget);
@@ -1922,6 +1971,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#elec').hidden){if((e.key==='Enter'||e.key===' ')&&!$('#el-verdict').hidden){e.preventDefault();closeElection()}return}
   if(!$('#lvpick').hidden){if(e.key==='Escape')$('#lvpick').hidden=true;return}
   if(!$('#diario').hidden){if(e.key==='Escape')$('#diario').hidden=true;return}
+  if(!$('#ficha').hidden){if(e.key==='Escape')$('#ficha').hidden=true;return}
   if(!$('#portada').hidden){hidePortada()}
   if(window.vnKey&&vnKey(e))return;
   if(curScreen==='end'&&e.key==='Enter'){if(G&&G.lv)lvNext();else newRun();return}

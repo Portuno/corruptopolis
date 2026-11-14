@@ -25,7 +25,7 @@ function load() {
       get G() { return G; }, set G(v) { G = v; },
       D, POOL, EVO, ADV, LIN, PUEBLO, MODO_ES, MODO_D, MONTHS, BOSSES, EVENTS, APOLOGY, ADJ, DIARIOS, PACK, VETO, RULE_MONTHS, DAY0,
       evText, esc, seedHash, dayNum,
-      mNewRun, mRestore, mStartRun, mQuerer, mCantar, contraVisto, FAROL, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
+      mNewRun, mRestore, mStartRun, mQuerer, mCantar, contraVisto, FAROL, QUESTS, HERIDAS, FAVORES, reputacion, atributos, questEvento, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
       cardScore, turnScore, quota, maxPlays, ruleOn, isElection, pollEstimate, domPueblo, encaje,
       mScore, mApply, mOutcome, mOffers, mTakeOffer, mSkipOffer, mNextMonth, electionData, mVerdict, emojiGrid,
       RELIQ, relFx, relInfo, RELIQ_HX, rx, vetoAt, bolsaInfo, registroTexto, diarioTexto, DIA_V2, M, QV2,

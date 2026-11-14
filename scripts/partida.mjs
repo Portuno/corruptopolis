@@ -66,6 +66,8 @@ export function jugarPartida({ semilla = 'TERMINAL', dia = 0, politica = 'equili
       recargar();
       let G = m.G;
       // ??? : si hay, se atiende el primero y se acepta (salvo los que son pedir perdón)
+      // misión (v2): el arreglo se atiende siempre que aparece (las políticas no persiguen los pasos a propósito)
+      if (G.qQuest != null && politica !== 'novato') { if (m.mOpenEvent(G.qQuest)) m.mAnswerEvent(true); }
       if (G.qq) { const ev = m.mOpenEvent(G.qq[0]); if (ev) m.mAnswerEvent(!m.APOLOGY[ev.id]); }
       // el truco (v2): «novato» nunca quiere; las otras quieren cuando la seña no coincide con lo cantado
       if (G.canto && G.canto.querido == null) m.mQuerer(politica !== 'novato' && G.canto.sena !== G.canto.decl);
