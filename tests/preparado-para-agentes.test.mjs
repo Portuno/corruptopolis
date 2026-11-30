@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { prefiereMarkdown, decidir, apiExiste, cuerpo404Markdown } from '../middleware.js';
 import { errorJson, pideJson, responder } from '../api/_lib/agente.js';
-import mcpHandler, { paginaMcp, paginaMcpMd } from '../api/mcp.js';
+import mcpHandler, { paginaMcp, paginaMcpMd, TOOLS } from '../api/mcp.js';
 
 const SITE = 'https://ejemplo.test';
 const b = spawnSync(process.execPath, ['scripts/build.mjs'], { env: { ...process.env, SITE_URL: SITE, CONTACT_EMAIL: 'contacto@ejemplo.test' }, encoding: 'utf8' });
@@ -180,3 +180,16 @@ test('servidor MCP: página para personas y Markdown por GET; 405 al resto', asy
   const m = await llamar('text/markdown'); assert.equal(m.status, 200); assert.match(m.h['content-type'], /markdown/);
   const s = await llamar('text/event-stream'); assert.equal(s.status, 405);
 });
+
+test('servidor MCP: cada herramienta declara si sólo lee y ninguna destruye', () => {
+  const lectura = ['corruptopolis_informe', 'corruptopolis_ranking', 'corruptopolis_perfil', 'corruptopolis_reliquias', 'corruptopolis_autor'];
+  assert.equal(TOOLS.length, 9);
+  for (const t of TOOLS) {
+    assert.equal(typeof t.annotations?.readOnlyHint, 'boolean', t.name);
+    assert.equal(t.annotations.readOnlyHint, lectura.includes(t.name), t.name);
+    assert.notEqual(t.annotations.destructiveHint, true, t.name);
+    assert.equal(t.annotations.openWorldHint, false, t.name);
+  }
+  assert.equal(TOOLS.find(t => t.name === 'corruptopolis_accion').annotations.idempotentHint, true);
+});
+

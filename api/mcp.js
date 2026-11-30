@@ -63,6 +63,19 @@ const TOOLS = [
   },
 ];
 
+// Anotaciones MCP: qué herramientas sólo leen (un cliente las puede usar sin pedir
+// confirmación, y un agente sabe qué es seguro probar) y que ninguna destruye nada.
+// accion y yo se pueden reintentar sin efecto doble: un paso viejo se ignora y
+// renombrarse dos veces igual deja lo mismo. El juego es un mundo cerrado.
+const LECTURA = new Set(['corruptopolis_informe', 'corruptopolis_ranking', 'corruptopolis_perfil', 'corruptopolis_reliquias', 'corruptopolis_autor']);
+const REINTENTABLES = new Set(['corruptopolis_accion', 'corruptopolis_yo']);
+for (const t of TOOLS) {
+  t.annotations = LECTURA.has(t.name)
+    ? { readOnlyHint: true, openWorldHint: false }
+    : { readOnlyHint: false, destructiveHint: false, idempotentHint: REINTENTABLES.has(t.name), openWorldHint: false };
+}
+export { TOOLS };
+
 // Llama a un manejador HTTP de /api/agente con una petición simulada y devuelve su texto
 function interno(handler, req, path, q) {
   return new Promise((resolve, reject) => {
