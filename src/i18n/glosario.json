@@ -1,7 +1,15 @@
 {
  "_nota": "Lo que el traductor automático (scripts/traducir.mjs) recibe en cada tanda. Cambiarlo no retraduce nada por sí solo: hace falta --todo.",
  "estilo": "Corruptópolis es un juego de sátira política de ficción: un roguelike de memes. Tono irónico, seco y corto, como un cartel o un botón. Registro informal (tú/du/tu/you), nunca usted salvo que el idioma no tenga otro. Nada de nombres reales de personas, partidos ni medios. Si aparece una palabrota, censúrala con asteriscos. Las etiquetas cortas en mayúsculas siguen en mayúsculas. No añadas explicaciones ni comillas alrededor.",
- "no_traducir": ["Corruptópolis", "Joaquín K. Galturn", "Galturn", "MCC", "NaN", "AR", "ES", "JP"],
+ "no_traducir": [
+  "Corruptópolis",
+  "Joaquín K. Galturn",
+  "Galturn",
+  "MCC",
+  "NaN",
+  "El Fotógrapher",
+  "Terreta Hub"
+ ],
  "terminos": {
   "meme": "Se queda como «meme» (o su adaptación habitual en ese idioma: mème, мем, ミーム…).",
   "El Régimen": "El poder establecido del juego, con mayúscula: The Regime, O Regime, Le Régime, Das Regime…",

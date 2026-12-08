@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 const DIR = 'src/i18n';
 const leer = p => JSON.parse(readFileSync(p, 'utf8'));
 const huella = v => createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 10);
+export const etiquetas = s => (String(s).match(/<\/?[a-z][a-z0-9]*/gi) || []).map(x => x.toLowerCase()).sort().join(',');
 export const marcas = s => (String(s).match(/\{\w+\}/g) || []).sort();
 const igualesMarcas = (a, b) => JSON.stringify(marcas(a)) === JSON.stringify(marcas(b));
 
@@ -50,8 +51,11 @@ export function validar(fuente, trad, { idioma, noTraducir = [] } = {}) {
   }
   if (typeof trad !== 'string' || !trad.trim()) return 'vacío';
   if (!igualesMarcas(fuente, trad)) return `marcadores distintos (${marcas(fuente).join(' ')} → ${marcas(trad).join(' ')})`;
-  for (const t of noTraducir) if (String(fuente).includes(t) && !trad.includes(t)) return `cambió «${t}»`;
+  // Como palabra entera: «AR» no cuenta dentro de «LANZAR»
+  const palabra = t => new RegExp('(^|[^\\p{L}\\p{N}])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^\\p{L}\\p{N}])', 'u');
+  for (const t of noTraducir) if (palabra(t).test(String(fuente)) && !trad.includes(t)) return `cambió «${t}»`;
   if (/<[a-z]/i.test(trad) && !/<[a-z]/i.test(fuente)) return 'metió HTML';
+  if (etiquetas(trad) !== etiquetas(fuente)) return 'cambió las etiquetas HTML';
   if (String(fuente).length > 12 && trad.length > String(fuente).length * 3) return 'demasiado largo';
   return '';
 }

@@ -580,7 +580,7 @@ function diarioTexto(){return (G.diario||[]).map(d=>`${d.fin?'Final:':d.mes+'.'}
 function mNextMonth(){G.phase='play';G.month++;mStartMonth()}
 
 /* ---------- elecciones (mes 12): T = cuota secreta → 50 % ---------- */
-function pctTxt(x){return x.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+'%'}
+function pctTxt(x){const o={minimumFractionDigits:1,maximumFractionDigits:1},I=typeof globalThis!=='undefined'&&globalThis.CORRUPTO_I18N;return (I?I.num(x,o):x.toLocaleString('es-ES',o))+'%'}
 function voteShare(T,q){const r=Math.max(.05,T/q);let s=50+15*Math.log2(r);s=r>=1?Math.max(s,50.2):Math.min(s,49.8);return Math.max(18,Math.min(82,s))}
 function pollEstimate(T){
   // ruido fijo por combinación de jugadas: no titila, pero miente hasta ±5 puntos

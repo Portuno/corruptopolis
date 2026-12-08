@@ -177,14 +177,15 @@ test('registro: la ola de Babel son 72 idiomas sin repetir, más variantes; cada
 });
 
 const marcas = s => (String(s).match(/\{\w+\}/g) || []).sort().join(',');
-test('catálogos: mismas claves que el español, mismos marcadores {x} y plurales completos', () => {
+test('catálogos: solo claves del español (el inglés, todas), mismos marcadores {x} y plurales completos', () => {
   const claves = Object.keys(ES).filter(k => k[0] !== '_');
   for (const c of CATS.filter(c => c !== 'es')) {
     const cat = json(`src/i18n/${c}.json`);
-    const meta = REG.idiomas.find(x => x.codigo === c);
     const k = Object.keys(cat).filter(x => x[0] !== '_');
-    if (meta.variante_de) { for (const x of k) assert.ok(claves.includes(x), `${c}: ${x} no existe en es`); }
-    else assert.deepEqual(k.slice().sort(), claves.slice().sort(), c);
+    for (const x of k) assert.ok(claves.includes(x), `${c}: ${x} no existe en es`);
+    // Lo que falta en un idioma sale en inglés (y si no, en español): el inglés tiene que estar completo
+    if (c === 'en') assert.deepEqual(k.slice().sort(), claves.slice().sort(), 'en.json cubre todas las claves');
+    if (cat._meta && cat._meta.cobertura && !cat._meta.variante_de) assert.equal(cat._meta.cobertura, `${k.length}/${claves.length}`, `${c}: cobertura al día`);
     const cats = new Intl.PluralRules(c).resolvedOptions().pluralCategories;
     for (const x of k) {
       const v = cat[x], o = ES[x];
@@ -263,4 +264,31 @@ test('traductor: valida marcadores, plurales, nombres intocables y respuestas en
   assert.match(sim.salida['bandera.cerrar'], /⟦ko⟧/);
   const hecho = await traducirIdioma('en', { fuente: ES, glosario: G, simular: true, log: () => {} });
   assert.equal(hecho.salida['bandera.cerrar'], 'Close', 'lo traducido y vigente se conserva');
+});
+
+// ---------------------------------------------------------------- fase I2.1: las pantallas de index.html
+test('pantallas: cada clave que usa index.html existe en español e inglés', () => {
+  const html = readFileSync('src/index.html', 'utf8');
+  const EN = json('src/i18n/en.json');
+  const usadas = new Set([
+    ...[...html.matchAll(/tt\(\s*'([a-z0-9_.\-]+)'/g)].map(m => m[1]),
+    ...[...html.matchAll(/tt\([^()]*?\?'(ui\.[a-z0-9_.\-]+)':'(ui\.[a-z0-9_.\-]+)'/g)].flatMap(m => [m[1], m[2]]),
+    ...[...html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)].map(m => m[1]),
+    ...[...html.matchAll(/data-i18n-attr="([^"]+)"/g)].flatMap(m => m[1].split(';').map(p => p.split(':')[1])),
+  ]);
+  assert.ok(usadas.size > 400, `se usan ${usadas.size} claves`);
+  for (const k of usadas) { assert.ok(k in ES, `falta en es.json: ${k}`); assert.ok(k in EN, `falta en en.json: ${k}`); }
+});
+
+test('pantallas: no queda texto en español suelto en index.html (salvo el río del paquete, fase I2.4)', async () => {
+  const { auditar } = await import('../scripts/textos-sueltos.mjs');
+  const sueltos = auditar('src/index.html').filter(h => !/RÍO APRENDIZ/.test(h.texto));
+  assert.deepEqual(sueltos, []);
+});
+
+test('pantallas: los textos con HTML traducidos traen las mismas etiquetas que el español', () => {
+  for (const c of CATS.filter(c => c !== 'es')) {
+    const cat = json(`src/i18n/${c}.json`);
+    for (const [k, v] of Object.entries(cat)) if (k[0] !== '_' && typeof v === 'string' && /</.test(ES[k] || '')) assert.equal(I.etiquetas(v), I.etiquetas(ES[k]), `${c}:${k}`);
+  }
 });

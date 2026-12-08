@@ -294,7 +294,8 @@
       if (r.ok) { bandera = B.leer(); chip.classList.add('nuevo'); }
     }
     const paisIdioma = bandera && bandera.tipo === 'pais' ? bandera.codigo : det.pais;
-    await I.iniciar({ pais: paisIdioma });
+    // El juego ya arrancó los idiomas antes de dibujar; si no (otra página), los arranca el selector
+    await (window.CORRUPTO_I18N_LISTO || I.iniciar({ pais: paisIdioma }));
     pintarChip();
     if (!ov.hidden) pintar();
   })();

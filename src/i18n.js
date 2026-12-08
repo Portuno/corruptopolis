@@ -136,14 +136,22 @@
   }
 
   // Marca de la interfaz: data-i18n="clave" (texto), data-i18n-attr="placeholder:clave;title:clave"
+  // Lista de etiquetas de un texto con HTML: una traducción solo se usa si trae las mismas que el español
+  const etiquetas = s => (String(s).match(/<\/?[a-z][a-z0-9]*/gi) || []).map(x => x.toLowerCase()).sort().join(',');
   function aplicar(el) {
     const raiz = el || (root.document && root.document.body);
     if (!raiz || !raiz.querySelectorAll) return;
-    raiz.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.getAttribute('data-i18n')); });
+    // Una clave que falta deja el texto que ya había (el español escrito en la página)
+    raiz.querySelectorAll('[data-i18n]').forEach(n => { const k = n.getAttribute('data-i18n'), v = t(k); if (v !== k) n.textContent = v; });
+    raiz.querySelectorAll('[data-i18n-html]').forEach(n => {
+      const k = n.getAttribute('data-i18n-html'), v = t(k); if (v === k) return;
+      const fuente = cats[FUENTE] && cats[FUENTE][k];
+      n.innerHTML = fuente == null || etiquetas(v) === etiquetas(fuente) ? v : fuente;
+    });
     raiz.querySelectorAll('[data-i18n-attr]').forEach(n => {
       for (const par of n.getAttribute('data-i18n-attr').split(';')) {
         const [attr, clave] = par.split(':').map(s => s && s.trim());
-        if (attr && clave) n.setAttribute(attr, t(clave));
+        if (attr && clave && t(clave) !== clave) n.setAttribute(attr, t(clave));
       }
     });
   }
@@ -188,12 +196,13 @@
     if (!cadena.length) cadena = [FUENTE];
     // Plurales y números siguen al idioma de los textos que de verdad se muestran: ko sin catálogo → en, no ko
     actual = cadena[0] === c || cadena[0] === c.split('-')[0] ? c : cadena[0];
-    // <html lang dir> solo cuando toda la interfaz pasa por aquí (fase I2). Mientras tanto, cada pieza
-    // traducida (p. ej. el selector de bandera) se pone su propio lang y dir.
     const doc = root.document;
-    if (o.documento && doc && doc.documentElement) { doc.documentElement.lang = c; doc.documentElement.dir = direccion(c); }
+    // El dir de toda la página espera a la fase I2.6 (el juego todavía no se dibuja en espejo)
+    if (o.documento && doc && doc.documentElement) { doc.documentElement.lang = actual; if (o.dirDocumento) doc.documentElement.dir = direccion(actual); }
     if (o.guardar) { try { root.localStorage && root.localStorage.setItem(CLAVE, c); } catch (e) {} }
-    try { root.dispatchEvent && typeof CustomEvent !== 'undefined' && root.dispatchEvent(new CustomEvent('corrupto:idioma', { detail: { idioma: c } })); } catch (e) {}
+    if (o.guardar && doc && doc.documentElement) doc.documentElement.lang = actual;
+    // El aviso es para los cambios en vivo; el arranque no avisa (la pantalla todavía no se dibujó)
+    if (!o.inicial) { try { root.dispatchEvent && typeof CustomEvent !== 'undefined' && root.dispatchEvent(new CustomEvent('corrupto:idioma', { detail: { idioma: actual } })); } catch (e) {} }
     return actual;
   }
 
@@ -206,14 +215,14 @@
     let navegador = [];
     try { navegador = (root.navigator && (root.navigator.languages && root.navigator.languages.length ? root.navigator.languages : [root.navigator.language])) || []; } catch (e) {}
     const r = resolver({ elegido, navegador, pais: o.pais || '' });
-    await fijar(r.idioma, { fetch: o.fetch, documento: o.documento });
+    await fijar(r.idioma, { fetch: o.fetch, documento: o.documento, inicial: true });
     return r;
   }
 
   root.CORRUPTO_I18N = {
     FUENTE, canon, base, catalogoDe, cadenaDe, direccion,
     registrar, tiene, fijarRegistro, idiomas, disponible, resolver,
-    t, plural, num, aplicar, nombreIdioma, cargarCatalogo, cargarRegistro, fijar, iniciar,
+    t, plural, num, aplicar, etiquetas, nombreIdioma, cargarCatalogo, cargarRegistro, fijar, iniciar,
     get actual() { return actual; }, get cadena() { return cadena.slice(); },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -114,6 +114,13 @@ node scripts/traducir.mjs --idiomas ko --simular             # sin red ni clave:
 
 Cada clave guarda la huella del español del que salió, así una segunda pasada solo traduce lo nuevo. Todo pasa el mismo control que las pruebas: marcadores `{x}` idénticos, plurales con las formas que usa cada idioma, «Corruptópolis» y «Galturn» sin traducir.
 
+**Fase I2 · todo el juego traducible.** Las pantallas de `index.html` ya no llevan texto propio: el HTML fijo usa `data-i18n` (texto), `data-i18n-html` (texto con `<b>` y similares) y `data-i18n-attr` (placeholder, title, aria-label), y el JavaScript usa `tt('clave', {vars})` y `nf(número)`. El juego espera a los textos del idioma antes de dibujar (como mucho 1,5 s) y, si se cambia de idioma en la portada, vuelve a dibujar la pantalla. Una clave nueva se escribe en `src/i18n/es.json` y en `en.json` (el inglés es el respaldo y tiene que estar completo); el resto lo lleva `scripts/traducir.mjs`. Para ver qué texto en español queda dentro del código:
+
+```bash
+node scripts/textos-sueltos.mjs                 # resumen por archivo (la meta de la I2 es 0)
+node scripts/textos-sueltos.mjs src/motor.js    # el detalle de un archivo
+```
+
 **Banderas en Windows.** Windows no dibuja banderas emoji. El selector carga la fuente «Twemoji Country Flags» (CC BY 4.0, de Twitter) solo para esos caracteres: primero desde `/fuentes/TwemojiCountryFlags.woff2` y, si no está, desde jsDelivr. Para no depender de un tercero, copia ese archivo del paquete npm `country-flag-emoji-polyfill` (`dist/TwemojiCountryFlags.woff2`) a `src/fuentes/`.
 
 ## El azar y las reglas v2
