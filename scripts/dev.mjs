@@ -31,6 +31,8 @@ createServer(async (req, res) => {
   // el mismo middleware que en Vercel (negociación de Markdown y 404 para agentes)
   if (!/\.[a-z0-9]+$/i.test(path) && !/^\/_(vercel|next)\//.test(path)) {
     const hdrs = new Headers(); for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') hdrs.set(k, v);
+    // En local no hay borde de Vercel: DEV_PAIS=AR npm run dev simula el país del visitante (bandera)
+    if (process.env.DEV_PAIS && !hdrs.has('x-vercel-ip-country')) hdrs.set('x-vercel-ip-country', process.env.DEV_PAIS);
     const r = await decidir(new Request(`http://127.0.0.1:${port}${req.url}`, { method: req.method, headers: hdrs }));
     if (r) { res.statusCode = r.status; r.headers.forEach((v, k) => res.setHeader(k, v)); return res.end(req.method === 'HEAD' ? undefined : Buffer.from(await r.arrayBuffer())); }
   }

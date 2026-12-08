@@ -1,0 +1,391 @@
+{
+ "_nota": "Registro de idiomas de Corruptópolis. nivel 0 = original; 1 = meta: revisado por una persona nativa («revisado»: true cuando ya lo está); 2 = traducción automática con NaN, revisable (la «ola de Babel»: 72 idiomas); cualquier otro idioma que pida un navegador entra como nivel 3, bajo demanda. estado «listo» = hay catálogo publicado en /i18n/<codigo>.json.",
+ "fuente": "es",
+ "babel": 72,
+ "idiomas": [
+  {
+   "codigo": "es",
+   "nivel": 0,
+   "estado": "listo",
+   "voz": true
+  },
+  {
+   "codigo": "es-AR",
+   "nivel": 1,
+   "estado": "listo",
+   "variante_de": "es",
+   "voz": true,
+   "revisado": false
+  },
+  {
+   "codigo": "en",
+   "nivel": 1,
+   "estado": "listo",
+   "voz": true,
+   "revisado": false
+  },
+  {
+   "codigo": "pt",
+   "nivel": 1,
+   "estado": "listo",
+   "voz": true,
+   "revisado": false
+  },
+  {
+   "codigo": "fr",
+   "nivel": 1,
+   "estado": "listo",
+   "voz": true,
+   "revisado": false
+  },
+  {
+   "codigo": "it",
+   "nivel": 1,
+   "estado": "listo",
+   "voz": true,
+   "revisado": false
+  },
+  {
+   "codigo": "de",
+   "nivel": 1,
+   "estado": "listo",
+   "revisado": false
+  },
+  {
+   "codigo": "ca",
+   "nivel": 2,
+   "estado": "listo",
+   "revisado": false
+  },
+  {
+   "codigo": "gl",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "eu",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "nl",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "pl",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ro",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ru",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "uk",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "el",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "cs",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "sk",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "hu",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "bg",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "hr",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "sr",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "sl",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "sv",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "da",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "nb",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "fi",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "lt",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "lv",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "et",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "sq",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "is",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ga",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ar",
+   "nivel": 2,
+   "estado": "listo",
+   "revisado": false
+  },
+  {
+   "codigo": "he",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "fa",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "tr",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ur",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "hi",
+   "nivel": 2,
+   "estado": "pendiente",
+   "voz": true
+  },
+  {
+   "codigo": "bn",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "pa",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "mr",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "gu",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ta",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "te",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "kn",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ml",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ne",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "si",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "zh-Hans",
+   "nivel": 2,
+   "estado": "pendiente",
+   "voz": true
+  },
+  {
+   "codigo": "zh-Hant",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ja",
+   "nivel": 2,
+   "estado": "listo",
+   "voz": true,
+   "revisado": false
+  },
+  {
+   "codigo": "ko",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "vi",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "th",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "id",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ms",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "fil",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ka",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "hy",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "az",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "kk",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "uz",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "mn",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "sw",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "am",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ha",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "yo",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "zu",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "af",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "qu",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "gn",
+   "nivel": 2,
+   "estado": "pendiente"
+  },
+  {
+   "codigo": "ht",
+   "nivel": 2,
+   "estado": "pendiente"
+  }
+ ]
+}

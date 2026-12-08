@@ -14,6 +14,10 @@ src/
   formacion.js      niveles 1–3 guiados (la Formación del MCC)
   galturn.js        Joaquín K. Galturn: retrato, diálogo que se escribe y sus apariciones
   nan.js            voz y textos generados (habla con /api/nan, nunca con NaN directamente)
+  i18n.js           idiomas: catálogos, cadena de respaldo, plurales, números y dirección (árabe, hebreo…)
+  i18n/             catálogos por idioma (es.json es la fuente), registro de los 72 de la ola de Babel y glosario
+  banderas.js       la bandera = el grupo: 250 países (nombres con Intl en cualquier idioma) y banderas diseñadas
+  bandera-ui.js     chip «Juegas por…» de la portada y selector de país, diseño de bandera e idioma
   packs/            contenido por país + idioma
     index.js        detecta país e idioma y elige paquete (hoy solo hay es-ES)
     es-ES/datos.js  ciudad, distritos, memes, jefes, eventos, titulares…
@@ -40,7 +44,9 @@ api/medir.js      recibe los eventos de medición
 server.json       ficha del servidor MCP para el registro oficial
 api/_lib/         motor en el servidor, almacén (Supabase) y lógica de agentes
 scripts/build.mjs   copia src/ a dist/ y escribe config.js con las variables de entorno
-scripts/dev.mjs     servidor local con las mismas rutas /api (lee .env)
+scripts/dev.mjs     servidor local con las mismas rutas /api (lee .env); DEV_PAIS=AR simula el país del visitante
+scripts/traducir.mjs  traduce los catálogos con NaN, una vez y guardado (ver «Versión internacional»)
+sql/                SQL nuevo dentro del repo, desde el 008 (los anteriores siguen en supabase/, fuera de git)
 supabase/         SQL local (no se publica; está en .gitignore)
 vercel.json         build, carpeta de salida y cabeceras
 ```
@@ -49,7 +55,7 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
 
 ## 1. Supabase
 
-1. **SQL Editor → New query**: pega los SQL locales de `supabase/` (no están en el repositorio): primero `001_schema.sql`, luego `002_web.sql` y al final `003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final. Para los agentes de IA, `004_agentes.sql`, después `006_agentes_identidad.sql` y `007_liga_agentes.sql`; para los memes de los jugadores y la medición, `005_memes_y_medicion.sql`.
+1. **SQL Editor → New query**: pega los SQL locales de `supabase/` (no están en el repositorio): primero `001_schema.sql`, luego `002_web.sql` y al final `003_password_auth.sql`. Los tres se pueden repetir sin romper nada. Si vuelves a ejecutar el 001, ejecuta el 003 otra vez al final. Para los agentes de IA, `004_agentes.sql`, después `006_agentes_identidad.sql` y `007_liga_agentes.sql`; para los memes de los jugadores y la medición, `005_memes_y_medicion.sql`. Para la versión internacional (banderas y grupos), `sql/008_grupos_banderas.sql`, que sí está en el repositorio.
 2. **Authentication → Sign In / Providers → Email**: activado, y **desactiva «Confirm email»**. El registro pide usuario, contraseña y un correo opcional, y la cuenta queda creada al momento, sin enlace ni código. El correo solo sirve para poder entrar también con él; no se envía ningún mensaje.
 3. **Authentication → Sign In / Providers → Allow anonymous sign-ins**: activado. Así quien juega sin cuenta entra en el ranking como «Anónimo» (se abre una sesión anónima al terminar su primera partida). Si luego se registra o entra, esas partidas pasan a su cuenta y la anónima se borra. Si está desactivado, las partidas sin cuenta esperan en el navegador hasta que se registre, como antes.
 4. **Authentication → URL Configuration**
@@ -93,6 +99,22 @@ npm test                # pruebas: motor (partidas completas), API de agentes y 
 node scripts/partida.mjs --semilla PRUEBA1 --tiradas   # una partida entera por terminal, con diario y tiradas
 node scripts/partida.mjs --muchas 500 --politica max   # 500 partidas y un resumen de balance
 ```
+
+## Versión internacional (fase I1: banderas e idiomas)
+
+**La bandera es el grupo.** En la portada, un chip dice por qué bandera juegas. La primera vez se propone la del país de tu conexión: el middleware responde `/api/pais` con la cabecera `x-vercel-ip-country` que pone el borde de Vercel, sin guardar ni devolver la IP (en local, `DEV_PAIS=AR npm run dev`). Si no responde, queda la pista de la zona horaria de `packs/index.js`. El jugador puede elegir cualquiera de los 250 países de Unicode/CLDR o diseñar una bandera propia (12 patrones, 18 colores, 12 emblemas geométricos, nombre y lema), que funda un grupo nuevo. Hoy la elección vive en el navegador; `sql/008_grupos_banderas.sql` deja lista la base: grupos, `unirse_a_grupo()` con 7 días entre cambios, aportes por partida, el estado de cada bandera en los últimos 7 días y la liga de banderas del reto del día (mediana, desde 3 MCC).
+
+**Idiomas.** `i18n.js` sirve el juego en el idioma del jugador: el que elija, si no el del navegador, si no el del país de su bandera, si no inglés y por último español. Las variantes heredan (`es-AR` solo trae el voseo). `i18n/idiomas.json` registra los 72 idiomas de la ola de Babel con su nivel (0 original, 1 revisado por una persona, 2 automático). Hoy hay catálogo de la capa de bandera e idioma en es, es-AR, en, pt, fr, it, de, ca, ar y ja; el resto del juego sigue en español hasta la fase I2 (extraer los textos de `index.html`, el motor y los paquetes).
+
+```bash
+NAN_API_KEY=sk-… node scripts/traducir.mjs --idiomas ko,ru   # lo que falte o haya cambiado, con NaN
+NAN_API_KEY=sk-… node scripts/traducir.mjs --nivel 2         # toda la ola de Babel pendiente
+node scripts/traducir.mjs --idiomas ko --simular             # sin red ni clave: prueba el circuito
+```
+
+Cada clave guarda la huella del español del que salió, así una segunda pasada solo traduce lo nuevo. Todo pasa el mismo control que las pruebas: marcadores `{x}` idénticos, plurales con las formas que usa cada idioma, «Corruptópolis» y «Galturn» sin traducir.
+
+**Banderas en Windows.** Windows no dibuja banderas emoji. El selector carga la fuente «Twemoji Country Flags» (CC BY 4.0, de Twitter) solo para esos caracteres: primero desde `/fuentes/TwemojiCountryFlags.woff2` y, si no está, desde jsDelivr. Para no depender de un tercero, copia ese archivo del paquete npm `country-flag-emoji-polyfill` (`dist/TwemojiCountryFlags.woff2`) a `src/fuentes/`.
 
 ## El azar y las reglas v2
 

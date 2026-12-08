@@ -1,0 +1,19 @@
+{
+ "_nota": "Lo que el traductor automático (scripts/traducir.mjs) recibe en cada tanda. Cambiarlo no retraduce nada por sí solo: hace falta --todo.",
+ "estilo": "Corruptópolis es un juego de sátira política de ficción: un roguelike de memes. Tono irónico, seco y corto, como un cartel o un botón. Registro informal (tú/du/tu/you), nunca usted salvo que el idioma no tenga otro. Nada de nombres reales de personas, partidos ni medios. Si aparece una palabrota, censúrala con asteriscos. Las etiquetas cortas en mayúsculas siguen en mayúsculas. No añadas explicaciones ni comillas alrededor.",
+ "no_traducir": ["Corruptópolis", "Joaquín K. Galturn", "Galturn", "MCC", "NaN", "AR", "ES", "JP"],
+ "terminos": {
+  "meme": "Se queda como «meme» (o su adaptación habitual en ese idioma: mème, мем, ミーム…).",
+  "El Régimen": "El poder establecido del juego, con mayúscula: The Regime, O Regime, Le Régime, Das Regime…",
+  "habla": "Mitad de la puntuación: cuánto se habla de ti. En inglés «Talk».",
+  "viral": "Multiplicador de difusión. En inglés «Viral».",
+  "odio": "Enojo acumulado de una facción; con 12 hay veto. En inglés «Hate».",
+  "cuota": "Impacto mínimo de cada mes. En inglés «Quota».",
+  "leak": "Filtración del mes. Puede quedarse como «leak».",
+  "bulo": "Montaje o noticia falsa (modo de difusión). En inglés «Hoax».",
+  "aduana": "Revisión con IA de lo que suben los jugadores, como metáfora de frontera: customs, alfândega, douane, Zoll…",
+  "bandera": "Flag. También es el grupo al que pertenece el jugador.",
+  "grupo": "La comunidad de jugadores de una bandera.",
+  "fundar": "Crear una bandera nueva, como quien funda una nación."
+ }
+}

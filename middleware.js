@@ -1,11 +1,13 @@
 // Corruptópolis · Routing Middleware de Vercel (sirve para cualquier framework; aquí, sitio estático + /api).
 //
-// Solo actúa en tres casos; el resto pasa sin tocar:
+// Solo actúa en cuatro casos; el resto pasa sin tocar:
 // 1. Negociación de Markdown: si el cliente prefiere `text/markdown` (Accept) en la portada, /developers o
 //    /docs, devuelve la versión en Markdown con `Content-Type: text/markdown` y `Vary: Accept`.
 // 2. 404 para agentes: si prefiere Markdown y la página no existe, responde 404 con un cuerpo en Markdown
 //    que explica el error y enlaza llms.txt, la documentación y el sitemap.
 // 3. Rutas /api/* que no existen: 404 en JSON con código, mensaje y pista (nunca la página HTML de error).
+// 4. /api/pais: el país del visitante para proponerle su bandera (versión internacional). Lo resuelve
+//    aquí, sin función de servidor: el borde de Vercel ya lo trae en una cabecera. No se guarda ni se devuelve la IP.
 //
 // Las funciones son puras y se exportan para las pruebas (tests/middleware.test.mjs) y el servidor local.
 
@@ -19,8 +21,21 @@ export const config = {
 export const MARKDOWN = { '/': '/index.md', '/developers': '/developers.md', '/docs': '/developers.md' };
 
 // Rutas /api que existen (funciones y reescrituras de vercel.json). Cualquier otra /api/* es un 404 JSON.
-const API = /^\/api\/(agente(\/(entrar|jugar|informe|ranking|perfil|yo|autor|reliquias))?|mcp|memes|medir|nan\/[a-z0-9_-]+)\/?$/i;
+const API = /^\/api\/(agente(\/(entrar|jugar|informe|ranking|perfil|yo|autor|reliquias))?|mcp|memes|medir|pais|nan\/[a-z0-9_-]+)\/?$/i;
 export const apiExiste = path => API.test(path);
+
+// País (ISO 3166-1 alfa-2) que pone el borde de Vercel. «XX» (desconocido) y «T1» (Tor) no cuentan.
+export function paisDeCabeceras(headers) {
+  const c = String((headers && headers.get('x-vercel-ip-country')) || '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(c) && c !== 'XX' && c !== 'T1' ? c : '';
+}
+export function respuestaPais(request) {
+  const pais = paisDeCabeceras(request.headers);
+  return new Response(request.method === 'HEAD' ? null : JSON.stringify({ pais, fuente: pais ? 'red' : 'ninguna' }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' },
+  });
+}
 
 // q de un tipo en la cabecera Accept (0 si no aparece; los comodines cuentan con su q)
 function calidad(accept, tipo) {
@@ -80,6 +95,7 @@ export async function decidir(request, buscar = fetch) {
   const path = url.pathname.replace(/\/+$/, '') || '/';
   const origen = url.origin;
 
+  if (path === '/api/pais') return respuestaPais(request);
   if (path.startsWith('/api/') || path === '/api') {
     if (path === '/api' || apiExiste(path)) return undefined;
     return new Response(JSON.stringify(error404Api(path, origen), null, 1), {

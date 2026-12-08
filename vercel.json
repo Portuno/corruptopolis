@@ -23,7 +23,16 @@
       ]
     },
     {
-      "source": "/(index.html|config.js|online.js|motor.js|formacion.js|galturn.js|nan.js|medir.js|memes.js|proyectos.js|reliquias.js)?",
+      "source": "/(index.html|config.js|online.js|motor.js|formacion.js|galturn.js|nan.js|medir.js|memes.js|proyectos.js|reliquias.js|i18n.js|banderas.js|bandera-ui.js)?",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/i18n/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

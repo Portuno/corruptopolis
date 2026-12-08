@@ -1,0 +1,21 @@
+{
+ "_meta": {
+  "idioma": "es-AR",
+  "nivel": 1,
+  "origen": "claude",
+  "revisado": false,
+  "fecha": "2026-12-08",
+  "nota": "Variante rioplatense (voseo): solo las claves que cambian; el resto sale de es.",
+  "variante_de": "es"
+ },
+ "bandera.explica": "Cada partida suma a tu bandera: los memes que jugás cambian el estado de tu grupo, y las banderas compiten entre sí.",
+ "bandera.chip.juegas_por": "Jugás por",
+ "bandera.chip.sin": "Elegí tu bandera",
+ "bandera.detectada.nada": "No sabemos desde dónde jugás. Elegí tu bandera.",
+ "bandera.buscar": "Buscá un país o un código (AR, ES, JP…)",
+ "bandera.sin_resultados": "Ningún país se llama así. Probá otro nombre o diseñá tu propia bandera.",
+ "bandera.disenar.titulo": "Fundá tu propia bandera",
+ "bandera.error.patron": "Elegí un patrón.",
+ "bandera.error.color": "Usá los colores de la paleta.",
+ "idioma.explica": "Manda el que elijas. Si no elegís, el de tu navegador; si no lo tenemos, el de tu bandera."
+}
