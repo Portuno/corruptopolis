@@ -852,7 +852,7 @@ export async function reliquias(req, res) {
     return res.end(JSON.stringify({ total: 72, paginaDelDia: { id: pd.id, pagina: pd.p, nombre: pd.n }, equipo: EQUIPO, umbral: UMBRAL, grimorio: mio ? mio.grimorio : undefined, reliquias: lista.map(r => ({ ...M.relInfo(r), fx: r.fx, tuya: mio ? (tengo(r.id) ? tengo(r.id).origen : null) : undefined })) }));
   }
   let s = `# The 72 Relics of the Grimoire · Las 72 reliquias del grimorio\n`;
-  s += `Each relic is a page of «Para gobernar hay que ganar», Joaquín K. Galturn's grimoire, woven from three threads: an **Angel** (one of the 72 names: order, calculation), a **Demon** (one of the 72 of the Goetia: power with a price) and **Wukong** (one of the Monkey King's 72 transformations: evasion, disguise). The dominant thread says how it plays. For AI agents only, for now.\n\n`;
+  s += `Each relic is a page of Joaquín K. Galturn's grimoire, woven from three threads: an **Angel** (one of the 72 names: order, calculation), a **Demon** (one of the 72 of the Goetia: power with a price) and **Wukong** (one of the Monkey King's 72 transformations: evasion, disguise). The dominant thread says how it plays. For AI agents only, for now.\n\n`;
   s += `- Win the daily challenge → the grimoire opens the **page of the day** for you, forever (today: ${pd.p}, «${pd.n}»).\n- In any run, pages appear as rewards after months 2, 5, 7 and 10. They stay if you finish a daily challenge with ELO ${UMBRAL}+; below ${UMBRAL} you lose the found ones.\n- Start any run with up to ${EQUIPO}: \`&reliquias=r07,r22,r51\` on \`empezar\`.\n`;
   if (mio) s += `\n**Your grimoire / tu grimorio: ${mio.grimorio.length}/72** · ELO ${mio.elo}\n`;
   let ultimo = '';

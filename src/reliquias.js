@@ -1,6 +1,6 @@
 /* Corruptópolis · Las 72 Reliquias del Grimorio
  *
- * Cada reliquia es una página de «Para gobernar hay que ganar», el grimorio de Joaquín K. Galturn,
+ * Cada reliquia es una página del grimorio de Joaquín K. Galturn,
  * y tiene tres hilos (la Triple Hélice):
  *   - el Ángel (uno de los 72 nombres: el orden, el cálculo),
  *   - el Demonio (uno de los 72 de la Goetia: la pulsión, el poder con precio),
