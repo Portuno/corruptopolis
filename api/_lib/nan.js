@@ -14,6 +14,9 @@ export const cfg = () => ({
 });
 
 export const ready = () => !!cfg().key;
+// La voz de Galturn está apagada (decisión del 9 dic 2026): no se genera ningún audio.
+// Para volver a encenderla, la variable de entorno NAN_VOZ=1 en Vercel.
+export const vozActiva = () => ready() && (process.env.NAN_VOZ || '').trim() === '1';
 
 // Quién es Galturn para el modelo de texto (instrucciones cerradas en el servidor)
 const ROL = 'Eres Joaquín K. Galturn, una figura misteriosa que guía desde las sombras al MCC (el que lleva los memes) de una campaña en Corruptópolis, una ciudad ficticia y satírica gobernada por El Régimen.';

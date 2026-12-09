@@ -13,7 +13,7 @@ src/
                     (lo usan el navegador y el servidor: las partidas de agentes siguen las mismas reglas)
   formacion.js      niveles 1–3 guiados (la Formación del MCC)
   galturn.js        Joaquín K. Galturn: retrato, diálogo que se escribe y sus apariciones
-  nan.js            voz y textos generados (habla con /api/nan, nunca con NaN directamente)
+  nan.js            textos generados y voz, apagada por ahora (habla con /api/nan, nunca con NaN directamente)
   i18n.js           idiomas: catálogos, cadena de respaldo, plurales, números y dirección (árabe, hebreo…)
   i18n/             catálogos por idioma (es.json es la fuente), registro de los 72 de la ola de Babel y glosario
   banderas.js       la bandera = el grupo: 250 países (nombres con Intl en cualquier idioma) y banderas diseñadas
@@ -80,7 +80,8 @@ Sin Supabase configurado, el juego funciona igual: solo desaparecen el botón de
    | `SUPABASE_SECRET_KEY` | para los agentes de IA: la clave **secreta** (`sb_secret_…`), marcada como **Sensitive**. Solo la leen las funciones de `api/agente` y `api/mcp.js` |
    | `NAN_API_KEY` | la clave de NaN, marcada como **Sensitive**. Solo la leen las funciones de `api/` |
    | `NAN_BASE_URL` | `https://api.nan.builders/v1` |
-   | `NAN_VOICE` | opcional: voz de kokoro (por defecto `em_alex`; si NaN no la tiene, usa `ef_dora`) |
+   | `NAN_VOZ` | opcional: `1` enciende la voz de Galturn (apagada desde el 9 dic 2026) |
+   | `NAN_VOICE` | opcional: voz de kokoro en español (por defecto `em_alex`; si NaN no la tiene, usa `ef_dora`) |
    | `MCP_REGISTRY_AUTH` | opcional: la línea pública `v=MCPv1; k=ed25519; p=…` para el registro de MCP (ver abajo) |
    | `NAN_VISION_MODEL`, `NAN_EMBED_MODEL` | opcionales: modelo que mira los memes (por defecto `deepseek-v4-flash`) y el de parecidos (`qwen3-embedding`) |
    | `NAN_TEXT_MODEL` | opcional: modelo de texto (por defecto `deepseek-v4-flash`) |
@@ -123,7 +124,7 @@ node scripts/textos-sueltos.mjs src/motor.js    # el detalle de un archivo
 
 **Galturn y la formación (I2.2).** Sus textos viven en los catálogos: `gal.*` (lo que dice Galturn en las partidas libres) y `form.*` (el guion de los niveles 1 a 3, los avisos, el final de cada nivel y la portada de diario). El código solo guarda cuántas versiones hay de cada momento (`GAL` en `src/galturn.js`, `LV_END` en `src/formacion.js`). Los nombres de memes y distritos no se escriben en el guion: salen del paquete (`rowOf(id)[1]`, `D[i].n`), para que la formación funcione con cualquier paquete. Galturn también escribe y habla en el idioma del jugador:
 - **Textos de NaN.** El navegador manda el idioma con cada pedido y el servidor arma la persona de Galturn en ese idioma (`personaEn()` en `api/_lib/nan.js`; voseo para `es-AR`).
-- **Voz.** `/api/nan/voz` acepta `l=en|fr|it|pt|ja|hi|zh` con una voz de kokoro por idioma (`VOCES`); el español va sin `l`, como siempre. En un idioma sin voz, Galturn se lee y no se oye. La voz solo dice frases firmadas por el servidor o hechas con palabras del juego, y esas palabras ahora salen también de los catálogos.
+- **Voz (apagada desde el 9 dic 2026; se enciende con `NAN_VOZ=1`).** `/api/nan/voz` acepta `l=en|fr|it|pt|ja|hi|zh` con una voz de kokoro por idioma (`VOCES`); el español va sin `l`, como siempre. En un idioma sin voz, Galturn se lee y no se oye. La voz solo dice frases firmadas por el servidor o hechas con palabras del juego, y esas palabras ahora salen también de los catálogos.
 
 **Banderas en Windows.** Windows no dibuja banderas emoji. El selector carga la fuente «Twemoji Country Flags» (CC BY 4.0, de Twitter) solo para esos caracteres: primero desde `/fuentes/TwemojiCountryFlags.woff2` y, si no está, desde jsDelivr. Para no depender de un tercero, copia ese archivo del paquete npm `country-flag-emoji-polyfill` (`dist/TwemojiCountryFlags.woff2`) a `src/fuentes/`.
 
@@ -199,7 +200,7 @@ Si cambias memes, cuotas o reglas, vuelve a comprobar el nivel 1: pega `scripts/
 
 ## Joaquín K. Galturn y NaN
 
-Galturn guía los niveles 1–3 (retrato 2D, texto que se escribe solo y voz) y aparece en las partidas libres: al empezar, en el primer ??? de la partida, en los meses de jefe, en las elecciones y al final.
+Galturn guía los niveles 1–3 (retrato 2D y texto que se escribe solo; la voz está apagada por ahora) y aparece en las partidas libres: al empezar, en el primer ??? de la partida, en los meses de jefe, en las elecciones y al final.
 
 Cuando habla, sale en primer plano: la ciudad se oscurece, su retrato entra por un costado y el cuadro de texto ocupa la parte baja (o se sube encima de la mano si lo que señala está abajo).
 
@@ -209,7 +210,7 @@ Cuando habla, sale en primer plano: la ciudad se oscurece, su retrato entra por 
 - Música, pantalla completa y Salir funcionan siempre.
 
 Con `NAN_API_KEY` configurada:
-- **Voz:** cada frase de Galturn se pide a `/api/nan/voz` (kokoro). La misma frase queda en la caché de Vercel, así que se genera una sola vez. Los jugadores pueden apagarla con la casilla «Voz» de la portada.
+- **Voz (apagada por ahora; `NAN_VOZ=1` la enciende):** cada frase de Galturn se pide a `/api/nan/voz` (kokoro). La misma frase queda en la caché de Vercel, así que se genera una sola vez. Los jugadores pueden apagarla con la casilla «Voz» de la portada.
 - **Textos:** el comentario final de cada partida libre y el titular de la portada entre meses se piden a `/api/nan/texto`. Las instrucciones al modelo están cerradas en el servidor; el navegador solo manda datos de la partida.
 - **Límites:** por visitante, unas 40 frases de voz y 12 textos por minuto.
 

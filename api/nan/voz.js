@@ -1,13 +1,14 @@
 // GET /api/nan/voz?t=<frase>[&l=<idioma>] → MP3 con la voz de Joaquín K. Galturn (kokoro en NaN)
 // Sin «l», en español (como siempre). Con «l», la voz de ese idioma; si no hay, 400.
+// Apagada desde el 9 dic 2026: responde 503 salvo que la variable NAN_VOZ valga 1.
 // La misma frase se sirve desde la caché de Vercel: cada frase se genera una sola vez.
-import { cfg, ready, limited, upstream, clean, sendJson, firmaOk, delJuego, VOCES } from '../_lib/nan.js';
+import { cfg, vozActiva, limited, upstream, clean, sendJson, firmaOk, delJuego, VOCES } from '../_lib/nan.js';
 
 const MAX = 420;
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return sendJson(res, 405, { error: 'método' });
-  if (!ready()) return sendJson(res, 503, { error: 'sin voz' });
+  if (!vozActiva()) return sendJson(res, 503, { error: 'voz apagada' }); // apagada salvo NAN_VOZ=1
   if (req.headers['sec-fetch-site'] === 'cross-site') return sendJson(res, 403, { error: 'origen' });
   const url = new URL(req.url, 'http://x');
   // una sola forma de pedir cada frase: sin parámetros extra y con el texto ya limpio (una entrada de caché por frase)

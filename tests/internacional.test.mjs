@@ -353,3 +353,24 @@ test('Galturn: escribe y habla en el idioma del jugador; la voz dice frases del 
   const cliente = readFileSync('src/nan.js', 'utf8').match(/const VOCES = new Set\((\[[^\]]+\])\)/)[1];
   assert.deepEqual(JSON.parse(cliente.replace(/'/g, '"')).sort(), [...conVoz].sort(), 'el navegador pide voz en los mismos idiomas');
 });
+
+test('voz de Galturn: apagada salvo NAN_VOZ=1 (el estado lo dice y el audio no se genera)', async () => {
+  const llamar = async (mod, url) => {
+    const { default: h } = await import(mod);
+    const res = { statusCode: 0, cab: {}, cuerpo: '', setHeader(k, v) { this.cab[k] = v; }, end(b) { this.cuerpo = String(b || ''); } };
+    await h({ method: 'GET', url, headers: {}, socket: {} }, res);
+    return { status: res.statusCode, json: res.cuerpo ? JSON.parse(res.cuerpo) : null };
+  };
+  const antes = { k: process.env.NAN_API_KEY, v: process.env.NAN_VOZ };
+  try {
+    process.env.NAN_API_KEY = 'clave-de-prueba'; delete process.env.NAN_VOZ;
+    assert.deepEqual((await llamar('../api/nan/estado.js', '/api/nan/estado')).json, { voz: false, texto: true });
+    const v = await llamar('../api/nan/voz.js', '/api/nan/voz?t=Hola');
+    assert.equal(v.status, 503); assert.equal(v.json.error, 'voz apagada');
+    process.env.NAN_VOZ = '1';
+    assert.deepEqual((await llamar('../api/nan/estado.js', '/api/nan/estado')).json, { voz: true, texto: true });
+  } finally {
+    if (antes.k == null) delete process.env.NAN_API_KEY; else process.env.NAN_API_KEY = antes.k;
+    if (antes.v == null) delete process.env.NAN_VOZ; else process.env.NAN_VOZ = antes.v;
+  }
+});
