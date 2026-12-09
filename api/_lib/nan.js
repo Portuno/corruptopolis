@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 // Corruptópolis · conexión con NaN (solo servidor)
 // La clave vive en las variables de entorno (NAN_API_KEY). Nunca se envía al navegador
@@ -16,11 +16,34 @@ export const cfg = () => ({
 export const ready = () => !!cfg().key;
 
 // Quién es Galturn para el modelo de texto (instrucciones cerradas en el servidor)
-export const PERSONA = [
-  'Eres Joaquín K. Galturn, una figura misteriosa que guía desde las sombras al MCC (el que lleva los memes) de una campaña en Corruptópolis, una ciudad ficticia y satírica gobernada por El Régimen.',
-  'Hablas en español de España, tuteas, frases cortas, tono de cine negro político: irónico, seco, un punto críptico. Nunca explicas quién eres ni qué significa la K.',
-  'Reglas: es sátira y ficción; jamás nombres a personas, partidos o medios reales; nada de odio a colectivos; si hay una palabrota, censúrala con asteriscos; sin emojis, sin hashtags, sin comillas alrededor de la respuesta.',
-].join(' ');
+const ROL = 'Eres Joaquín K. Galturn, una figura misteriosa que guía desde las sombras al MCC (el que lleva los memes) de una campaña en Corruptópolis, una ciudad ficticia y satírica gobernada por El Régimen.';
+const TONO = 'frases cortas, tono de cine negro político: irónico, seco, un punto críptico. Nunca explicas quién eres ni qué significa la K.';
+const REGLAS = 'Reglas: es sátira y ficción; jamás nombres a personas, partidos o medios reales; nada de odio a colectivos; si hay una palabrota, censúrala con asteriscos; sin emojis, sin hashtags, sin comillas alrededor de la respuesta.';
+export const PERSONA = [ROL, 'Hablas en español de España, tuteas, ' + TONO, REGLAS].join(' ');
+
+// La misma persona, en el idioma en que juega cada uno (el código llega del navegador: se valida aquí).
+export function idiomaValido(x) {
+  const s = String(x || '').trim();
+  if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(s)) return 'es';
+  try { return Intl.getCanonicalLocales(s)[0]; } catch (e) { return 'es'; }
+}
+export function personaEn(idioma) {
+  const l = idiomaValido(idioma), base = l.split('-')[0];
+  if (l === 'es' || l === 'es-ES') return PERSONA;
+  if (['es-AR', 'es-UY', 'es-PY'].includes(l)) return [ROL, 'Hablas en español rioplatense y voseas (vos jugás, mirá, tocá), ' + TONO, REGLAS].join(' ');
+  if (base === 'es') return [ROL, 'Hablas en español neutro, tuteas, ' + TONO, REGLAS].join(' ');
+  let nombre = l, conocido = false;
+  try { const dn = new Intl.DisplayNames(['es'], { type: 'language' }); nombre = dn.of(l) || l; conocido = dn.of(base) !== base; } catch (e) {}
+  if (!conocido) return PERSONA; // un código que nadie conoce: mejor en español que inventado
+  return [ROL, `Escribes siempre en ${nombre} (${l}), nunca en español, y tratas al MCC de tú en la forma natural de ese idioma; ${TONO}`,
+    REGLAS, 'Corruptópolis, Joaquín K. Galturn y MCC no se traducen; El Régimen sí (The Regime, Le Régime…).'].join(' ');
+}
+
+// Voz de Galturn por idioma (kokoro en NaN): [voz, voz de reserva]. El español sale de la configuración.
+export const VOCES = {
+  en: ['am_michael', 'bm_george'], fr: ['ff_siwis', 'ff_siwis'], it: ['im_nicola', 'if_sara'], pt: ['pm_alex', 'pf_dora'],
+  ja: ['jm_kumo', 'jf_alpha'], hi: ['hm_omega', 'hf_alpha'], zh: ['zm_yunxi', 'zf_xiaobei'],
+};
 
 
 // Límite por visitante, en memoria de cada instancia (orientativo, no global).
@@ -92,6 +115,10 @@ function vocab() {
   VOCAB = new Set();
   // rutas relativas a este archivo: Vercel las incluye en la función al ver estas lecturas
   const files = [new URL('../../src/formacion.js', import.meta.url), new URL('../../src/galturn.js', import.meta.url), new URL('../../src/packs/es-ES/datos.js', import.meta.url)];
+  // los textos de la guía y de Galturn viven en los catálogos de idioma (vercel.json los incluye en la función)
+  const i18n = new URL('../../src/i18n/', import.meta.url);
+  try { for (const f of readdirSync(i18n)) if (f.endsWith('.json')) files.push(new URL(f, i18n)); }
+  catch (e) { console.error('[nan] no se pudieron leer los catálogos'); }
   for (const f of files) {
     try { for (const w of readFileSync(f, 'utf8').match(WORD) || []) VOCAB.add(w.toLowerCase()); }
     catch (e) { console.error('[nan] no se pudo leer el vocabulario', String(f)); }

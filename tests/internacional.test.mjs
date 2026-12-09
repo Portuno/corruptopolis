@@ -292,3 +292,64 @@ test('pantallas: los textos con HTML traducidos traen las mismas etiquetas que e
     for (const [k, v] of Object.entries(cat)) if (k[0] !== '_' && typeof v === 'string' && /</.test(ES[k] || '')) assert.equal(I.etiquetas(v), I.etiquetas(ES[k]), `${c}:${k}`);
   }
 });
+
+// ---------------------------------------------------------------- fase I2.2: Galturn y la formación
+const GUIA = ['src/formacion.js', 'src/galturn.js'];
+test('guía: cada clave de Galturn y la formación existe en español e inglés (también las que se arman al vuelo)', () => {
+  const EN = json('src/i18n/en.json');
+  const usadas = new Set();
+  for (const f of GUIA) {
+    const js = readFileSync(f, 'utf8');
+    // toda clave aparece escrita entera entre comillas (en tt() o en un ternario dentro de tt())
+    for (const m of js.matchAll(/'((?:gal|form|ui)\.[a-z0-9_.\-]*[a-z0-9_\-])'/g)) usadas.add(m[1]);
+  }
+  // claves armadas al vuelo: Galturn (cuántas versiones hay de cada momento), finales de nivel, etiquetas y niveles
+  const gal = readFileSync('src/galturn.js', 'utf8');
+  const GAL = Function(`return ${gal.match(/const GAL = (\{[^}]+\})/)[1]}`)();
+  for (const [k, n] of Object.entries(GAL)) for (let i = 1; i <= n; i++) usadas.add(n > 1 ? `gal.${k}.${i}` : `gal.${k}`);
+  ['limpia', 'sucia', 'veto', 'cuota', 'urnas', 'purpura'].forEach(k => usadas.add('gal.fin.' + k));
+  [1, 2, 3].forEach(n => { usadas.add(`gal.nivel.${n}`); usadas.add(`form.pick.${n}`); });
+  const form = readFileSync('src/formacion.js', 'utf8');
+  const END = Function(`return ${form.match(/const LV_END = (\{[^;]+\});/)[1]}`)();
+  for (const [n, e] of Object.entries(END)) { for (let i = 1; i <= e.learn; i++) usadas.add(`form.fin.${n}.learn.${i}`); for (let i = 1; i <= e.opens; i++) usadas.add(`form.fin.${n}.open.${i}`); }
+  ['sel', 'place', 'launch', 'event', 'reward'].forEach(k => usadas.add('form.tag.' + k));
+  for (const k of [...usadas]) if (k.endsWith('.')) usadas.delete(k); // prefijos de las claves armadas al vuelo
+  assert.ok(usadas.size > 140, `se usan ${usadas.size} claves`);
+  for (const k of usadas) { assert.ok(k in ES, `falta en es.json: ${k}`); assert.ok(k in EN, `falta en en.json: ${k}`); }
+  // y ninguna clave gal.* o form.* sobra
+  for (const k of Object.keys(ES).filter(k => /^(gal|form)\./.test(k))) assert.ok(usadas.has(k), `clave sin uso: ${k}`);
+});
+
+test('guía: no queda texto en español suelto en Galturn ni en la formación', async () => {
+  const { auditar } = await import('../scripts/textos-sueltos.mjs');
+  // lo que el auditor confunde con texto: el nombre propio, clases CSS y una consulta de medios
+  const ruido = /^(JOAQUÍN K\. GALTURN|coach gal( vn free)?|\(prefers-reduced-motion: reduce\)|form\.fin\. \. \.)$/;
+  for (const f of GUIA) assert.deepEqual(auditar(f).filter(h => !ruido.test(h.texto.trim())), [], f);
+});
+
+test('guía: los nombres de memes y distritos salen del paquete, no del guion', () => {
+  const form = readFileSync('src/formacion.js', 'utf8');
+  for (const nombre of ['Cabildo', 'Universidad', 'La Casta', 'Cara de Troll']) assert.ok(!form.includes(nombre), `«${nombre}» escrito en la guía`);
+  for (const k of Object.keys(ES).filter(k => /^(gal|form)\./.test(k))) assert.ok(!/Cabildo|Universidad|La Casta|Cara de Troll/.test(JSON.stringify(ES[k])), k);
+});
+
+test('Galturn: escribe y habla en el idioma del jugador; la voz dice frases del juego en cualquier idioma', async () => {
+  const N = await import('../api/_lib/nan.js');
+  const EN = json('src/i18n/en.json');
+  assert.equal(N.personaEn('es'), N.PERSONA);
+  assert.equal(N.personaEn('<script>'), N.PERSONA);
+  assert.equal(N.personaEn('xx-YY'), N.PERSONA);
+  assert.match(N.personaEn('es-AR'), /voseas/);
+  assert.match(N.personaEn('en'), /inglés \(en\)/);
+  assert.match(N.personaEn('ja'), /japonés/);
+  // la voz solo dice frases del juego: las de la guía en español y en inglés valen; una cualquiera, no
+  assert.ok(N.delJuego(ES['gal.inicio.3']), 'frase de Galturn en español');
+  assert.ok(N.delJuego(EN['gal.inicio.3']), 'frase de Galturn en inglés');
+  assert.ok(N.delJuego(ES['form.n1.m2.odio'].replace(/<[^>]+>/g, '')), 'frase de la guía');
+  assert.ok(!N.delJuego('Compra criptomonedas hoy mismo con descuento'), 'frase ajena al juego');
+  // hay voz donde el registro dice que la hay, y en ningún otro idioma
+  const conVoz = new Set(REG.idiomas.filter(x => x.voz).map(x => x.codigo.split('-')[0]));
+  assert.deepEqual([...conVoz].sort(), ['es', ...Object.keys(N.VOCES)].sort());
+  const cliente = readFileSync('src/nan.js', 'utf8').match(/const VOCES = new Set\((\[[^\]]+\])\)/)[1];
+  assert.deepEqual(JSON.parse(cliente.replace(/'/g, '"')).sort(), [...conVoz].sort(), 'el navegador pide voz en los mismos idiomas');
+});

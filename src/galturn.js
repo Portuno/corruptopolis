@@ -38,13 +38,14 @@ function galturnSVG(size) {
 }
 
 /* ---------- cuadro de diálogo ---------- */
+const GAL_NOMBRE = 'JOAQUÍN K. GALTURN'; // nombre propio: no se traduce
 // sub: línea pequeña bajo el nombre; parts: {note, warn, txt}; buttons: HTML
 function galDialog(sub, parts, buttons) {
   const p = parts || {};
   return `<div class="gal-pic">${galturnSVG(150)}</div>
   <div class="gal-box">
-    <div class="gal-name">JOAQUÍN K. GALTURN${sub ? `<span> · ${sub}</span>` : ''}</div>
-    <div class="gbody" title="Toca para leerlo entero">${p.note ? `<div class="note">${p.note}</div>` : ''}${p.warn ? `<div class="wtxt">${p.warn}</div>` : ''}${p.txt ? `<div class="txt">${p.txt}</div>` : ''}</div>
+    <div class="gal-name">${GAL_NOMBRE}${sub ? `<span> · ${sub}</span>` : ''}</div>
+    <div class="gbody" title="${tt('gal.leer_entero')}">${p.note ? `<div class="note">${p.note}</div>` : ''}${p.warn ? `<div class="wtxt">${p.warn}</div>` : ''}${p.txt ? `<div class="txt">${p.txt}</div>` : ''}</div>
     ${buttons ? `<div class="cb">${buttons}</div>` : ''}
   </div>`;
 }
@@ -197,45 +198,15 @@ window.addEventListener('resize', () => setTimeout(() => {
   else if (VN.el && !VN.el.hidden) { vnPaint(); vnDock(VN.el, VN.marks); }
 }, 80));
 
-/* ---------- apariciones en partidas libres ---------- */
-const GAL = {
-  inicio: [
-    c => `Otra campaña. ${c.cand} cree que la ha elegido el pueblo. Déjale creerlo.`,
-    c => `${c.boss} lleva años en el balcón. Los balcones se caen desde abajo, nunca desde arriba.`,
-    c => 'Tres memes al mes. Ni uno más. La ciudad tiene la memoria corta y el rencor largo.',
-    c => 'El odio no se ve hasta que te veta. Mira las rayitas antes de lanzar, no después.',
-    c => `Empieza donde menos te esperen. ${c.boss} vigila el Cabildo; el resto de la ciudad duerme.`,
-  ],
-  primera: [c => 'Nivel 4. Se acabó la escuela: ahora el mapa es tuyo y los errores también. Estaré mirando.'],
-  qq: [
-    c => 'Dos ??? en el mapa. Son puertas: abres una y la otra se cierra sola.',
-    c => 'Esos ??? no son regalos, son preguntas. Y aquí las preguntas cobran intereses.',
-  ],
-  jefe: [
-    c => `${c.boss} mueve ficha: ${c.regla}. No le mires a él; mira el mapa.`,
-    c => `Mes de regla. ${c.regla}. Quien llega a este mes sin preparar el mazo, no sale de él.`,
-  ],
-  elec: [c => 'Mes doce. Nadie te dirá la cuota. Juega como si toda la ciudad te mirara, porque te mira.'],
-  fin: {
-    limpia: c => 'Has ganado sin que nadie te odie lo bastante. Es raro. Disfrútalo poco.',
-    sucia: c => `Has ganado. ${c.distrito} no te lo va a perdonar, pero eso ya es otra campaña.`,
-    veto: c => `Te vetaron en ${c.distrito}. El odio no avisa dos veces, y tenías el mapa delante.`,
-    cuota: c => `Te quedaste corto en ${c.mes}. La ciudad cambió de tema. Siempre cambia de tema.`,
-    urnas: c => `${c.boss} sigue en el balcón. La próxima vez llega al mes doce con más ruido del que puedas contar.`,
-    purpura: c => 'Pediste perdón. Te lo dije sin decírtelo: aquí el que se disculpa ya ha perdido.',
-  },
-  // cierres de la formación
-  nivel: {
-    1: 'Ahí lo tienes: el odio. Nadie te veta por lo que dices, sino por cuántas veces lo dices en el mismo sitio.',
-    2: 'El jefe no juega a tu juego: cambia la cuota cuando le conviene. Hay que llegar a él con el mazo hecho.',
-    3: 'Has visto el recuento desde dentro. La próxima campaña la juegas tú, sin mí al lado. O casi.',
-  },
-};
-const galPick = a => a[Math.floor(Math.random() * a.length)];
+/* ---------- apariciones en partidas libres ----------
+ * Lo que dice vive en los catálogos (claves gal.*); aquí solo cuántas versiones hay de cada momento. */
+const GAL = { inicio: 5, primera: 1, qq: 2, jefe: 2, elec: 1 };
+const galTxt = (k, c) => tt('gal.' + k, c);
+const galPick = (kind, c) => galTxt(GAL[kind] > 1 ? `${kind}.${1 + Math.floor(Math.random() * GAL[kind])}` : kind, c);
 function galCtx() {
   const b = G && G.boss, c = G && G.cand;
   const hot = G ? G.odio.indexOf(Math.max(...G.odio)) : 0;
-  return { cand: c ? c.name : '', boss: b ? b.n : 'El Régimen', regla: b ? String(b.rule).split(':')[0] : '', distrito: D[hot] ? D[hot].n : '', mes: G ? MONTHS[G.month - 1] : '' };
+  return { cand: c ? c.name : '', boss: b ? b.n : tt('ui.elec.el_regimen'), regla: b ? String(b.rule).split(':')[0] : '', distrito: D[hot] ? D[hot].n : '', sede: D[1] ? D[1].n : '', mes: G ? MONTHS[G.month - 1] : '' };
 }
 
 let galQ = [], galTimer = null;
@@ -249,7 +220,7 @@ function galHide() {
 function galSay(text, anchor, marks) {
   const el = galEl(); if (!el || !text) return;
   el.className = 'coach gal vn free';
-  el.innerHTML = galDialog(anchor === 'end' ? 'tras el recuento' : 'desde las sombras', { txt: text }, '<span class="more">▼ toca para seguir</span><button class="go" data-galx>Seguir ▸</button>');
+  el.innerHTML = galDialog(tt(anchor === 'end' ? 'gal.sub.recuento' : 'gal.sub.sombras'), { txt: text }, `<span class="more">${tt('gal.toca_seguir')}</span><button class="go" data-galx>${tt('gal.seguir')}</button>`);
   el._galLast = null; el.hidden = false;
   const mk = (marks || []).filter(Boolean);
   vnShow('gal', { el, mode: 'talk', marks: mk, onBlocked: () => { if (!vnTyped()) vnFinishTyping(); else galHide(); } });
@@ -264,7 +235,7 @@ function galFlush() {
   const sp = document.getElementById('splash'), pp = document.getElementById('portada'), el = galEl();
   if ((sp && !sp.hidden) || (pp && !pp.hidden) || (el && !el.hidden)) return;
   const kind = galQ.shift(), c = galCtx();
-  const t = kind === 'primera' ? galPick(GAL.primera)(c) : GAL[kind] ? galPick(GAL[kind])(c) : '';
+  const t = GAL[kind] ? galPick(kind, c) : '';
   const mk = kind === 'jefe' ? [document.getElementById('rivalpanel')] : kind === 'qq' ? Array.from(document.querySelectorAll('#city .qq')) : kind === 'elec' ? [document.querySelector('#s-run .tb.quota')] : [];
   if (t) galSay(t, 'side', mk);
 }
@@ -290,7 +261,7 @@ function galRunEnd(kind) {
   if (!G || G.lv) return;
   const g = G, c = galCtx(), maxO = Math.max(...G.odio);
   const key = kind === 'purpura' ? 'purpura' : kind === 'win' ? (maxO <= 6 ? 'limpia' : 'sucia') : kind === 'veto' ? 'veto' : G.elec ? 'urnas' : 'cuota';
-  const fallback = GAL.fin[key](c);
+  const fallback = galTxt('fin.' + key, c);
   const ctx = {
     verdict: $('#e-verdict') ? $('#e-verdict').textContent : '', cand: G.cand.name, partido: G.cand.party, jefe: G.boss.n,
     meses: G.hist.length, puntos: G.puntos || 0, odioMax: maxO, gano: kind === 'win', purpura: !!G.purpura,

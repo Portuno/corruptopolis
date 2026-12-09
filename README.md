@@ -121,6 +121,10 @@ node scripts/textos-sueltos.mjs                 # resumen por archivo (la meta d
 node scripts/textos-sueltos.mjs src/motor.js    # el detalle de un archivo
 ```
 
+**Galturn y la formación (I2.2).** Sus textos viven en los catálogos: `gal.*` (lo que dice Galturn en las partidas libres) y `form.*` (el guion de los niveles 1 a 3, los avisos, el final de cada nivel y la portada de diario). El código solo guarda cuántas versiones hay de cada momento (`GAL` en `src/galturn.js`, `LV_END` en `src/formacion.js`). Los nombres de memes y distritos no se escriben en el guion: salen del paquete (`rowOf(id)[1]`, `D[i].n`), para que la formación funcione con cualquier paquete. Galturn también escribe y habla en el idioma del jugador:
+- **Textos de NaN.** El navegador manda el idioma con cada pedido y el servidor arma la persona de Galturn en ese idioma (`personaEn()` en `api/_lib/nan.js`; voseo para `es-AR`).
+- **Voz.** `/api/nan/voz` acepta `l=en|fr|it|pt|ja|hi|zh` con una voz de kokoro por idioma (`VOCES`); el español va sin `l`, como siempre. En un idioma sin voz, Galturn se lee y no se oye. La voz solo dice frases firmadas por el servidor o hechas con palabras del juego, y esas palabras ahora salen también de los catálogos.
+
 **Banderas en Windows.** Windows no dibuja banderas emoji. El selector carga la fuente «Twemoji Country Flags» (CC BY 4.0, de Twitter) solo para esos caracteres: primero desde `/fuentes/TwemojiCountryFlags.woff2` y, si no está, desde jsDelivr. Para no depender de un tercero, copia ese archivo del paquete npm `country-flag-emoji-polyfill` (`dist/TwemojiCountryFlags.woff2`) a `src/fuentes/`.
 
 ## El azar y las reglas v2

@@ -118,7 +118,7 @@
   "functions": {
     "api/nan/*.js": {
       "maxDuration": 20,
-      "includeFiles": "src/{formacion.js,galturn.js,packs/es-ES/datos.js}"
+      "includeFiles": "src/{formacion.js,galturn.js,packs/es-ES/datos.js,i18n/*.json}"
     },
     "api/agente/*.js": {
       "maxDuration": 20,

@@ -54,9 +54,7 @@ function startLevel(n) {
     return;
   }
   renderCand(); $('#mode-msg').textContent = '';
-  $('#cand-eye').textContent = n === 2
-    ? 'Nivel 2 · Elige candidato: su base suma +25 de habla en un distrito; cada uno trae una virtud y un defecto'
-    : 'Nivel 3 · La campaña entera: elige con quién vas hasta las urnas';
+  $('#cand-eye').textContent = tt(n === 2 ? 'form.cand.n2' : 'form.cand.n3');
   show('cand');
 }
 // Llamado por startRun() antes del primer mes
@@ -146,23 +144,23 @@ function lvBest(q, byT) {
   }
   return { ok: bestOk, any: bestAny };
 }
-function playTxt(r) { return r.placed.map(x => `«${esc(x.card.name)}» en ${D[x.d].n}`).join(', '); }
+function playTxt(r) { return r.placed.map(x => tt('form.jugada', { meme: esc(x.card.name), d: D[x.d].n })).join(', '); }
 
 /* ---------- lanzar: ayudas y desenlaces ---------- */
 function lvCanLaunch() {
   G.mercy = false;
   const gd = G.gd, st = lvStep();
-  if (st && st.k !== 'launch' && st.k !== 'free') { lvSay(st.k === 'next' ? 'Primero lee y pulsa «Seguir».' : 'Sigue el paso marcado.'); return false; }
+  if (st && st.k !== 'launch' && st.k !== 'free') { lvSay(tt(st.k === 'next' ? 'form.aviso.lee_primero' : 'form.aviso.sigue_paso')); return false; }
   if (G.lv === 2 && G.month === 4) return true; // la contraofensiva se lanza igual
   const q = quota(G.month), r = lvEval(G.placed), elec = isElection();
   if (G.lv === 1 && G.month === 3 && r.T < q) {
-    lvSay(`Te faltan <b>${(q - r.T).toLocaleString('es-ES')}</b> para la cuota de ${q.toLocaleString('es-ES')}. Con dos distritos y estos cinco memes, solo se llega <b>cargando una facción</b>: suma memes y mira el odio que anticipa el mapa.`, 'warn', 'quota');
+    lvSay(tt('form.aviso.falta_n1', { x: q - r.T, q }), 'warn', 'quota');
     return false;
   }
   let mercy = false;
   if (!elec && r.T < q) {
     if (lvBest(q).ok) {
-      lvSay(`Te faltan <b>${(q - r.T).toLocaleString('es-ES')}</b> para la cuota. Suma otro meme o prueba otro distrito.`, 'warn', 'quota');
+      lvSay(tt('form.aviso.falta', { x: q - r.T }), 'warn', 'quota');
       return false;
     }
     mercy = true; // no hay jugada que llegue sin veto: el Régimen deja pasar el mes
@@ -172,11 +170,11 @@ function lvCanLaunch() {
     if (G.lv === 1 && G.month === 3) {
       if (gd.vetoOk) return true;
       gd.vetoOk = true; gd.tries++;
-      lvSay(`Ya lo ves: con estos cinco memes y dos distritos, <b>cualquier jugada que llegue a la cuota satura una facción</b>. ${D[d].n} llegaría a ${r.odio[d]}/12. Pulsa LANZAR y mira qué pasa.`, 'warn', 'dist:' + d);
+      lvSay(tt('form.aviso.veto_n1', { d: D[d].n, o: r.odio[d] }), 'warn', 'dist:' + d);
       return false;
     }
     if (lvBest(elec ? 0 : q).ok) {
-      lvSay(`Esto te veta: ${D[d].n} llegaría a <b>${r.odio[d]}/12</b>. Mueve algún meme a otro distrito o juega menos.`, 'warn', 'dist:' + d);
+      lvSay(tt('form.aviso.veto', { d: D[d].n, o: r.odio[d] }), 'warn', 'dist:' + d);
       return false;
     }
     mercy = true;
@@ -192,8 +190,8 @@ function lvOutcome(T, q, vetoF) {
     G.mercy = false;
     G.odio = G.odio.map(o => Math.min(VETO - 1, o));
     if (isElection()) return () => runElection(T, lvElectionQ(T, q)); // a las urnas igual
-    G.gd.note = 'Este mes no había jugada buena posible. El Régimen te deja pasar: <b>quiere verte en las urnas</b>.';
-    return () => { const g = G; G.phase = 'between'; sfx.win(); banner('TE DEJAN PASAR', 'var(--warn)'); setTimeout(() => { if (G !== g) return; tutHit('launch'); if (G.lv === 1) nextMonth(); else openReward(); renderCoach(); }, 700); };
+    G.gd.note = tt('form.misericordia');
+    return () => { const g = G; G.phase = 'between'; sfx.win(); banner(tt('form.banner_pasar'), 'var(--warn)'); setTimeout(() => { if (G !== g) return; tutHit('launch'); if (G.lv === 1) nextMonth(); else openReward(); renderCoach(); }, 700); };
   }
   G.mercy = false;
   // Nivel 1: si alguien aguanta el mes 3 sin veto (las pruebas dicen que no se puede), el nivel termina igual.
@@ -208,64 +206,49 @@ function lvAfterMonth(T, q, before) {
 }
 function lvMonthNote(T, q, before) {
   const ch = G.odio.map((o, i) => ({ i, a: before[i], b: o })).filter(x => x.a !== x.b && (!G.open || G.open.includes(x.i)));
-  const od = ch.length ? ' Odio: ' + ch.map(x => `${D[x.i].n} ${x.a}→<b>${x.b}</b>`).join(', ') + '.' : '';
-  return `${T >= q * 2 ? '¡Arrasaste!' : 'Cuota cumplida:'} ${T.toLocaleString('es-ES')} de ${q.toLocaleString('es-ES')}.${od}`;
+  const od = ch.length ? ' ' + tt('form.nota.odio', { lista: ch.map(x => `${D[x.i].n} ${nf(x.a)}→<b>${nf(x.b)}</b>`).join(', ') }) : '';
+  return tt(T >= q * 2 ? 'form.nota.arrasaste' : 'form.nota.cumplida', { t: T, q }) + od;
 }
 function lvSplashExtra(kind, extra) {
-  if (G.lv === 2 && kind === 'mid') return `${extra} Además compra toda la conversación de la ciudad: este mes la cuota salta a ${G.q4.toLocaleString('es-ES')}.`;
+  if (G.lv === 2 && kind === 'mid') return `${extra} ${tt('form.splash_q4', { q: G.q4 })}`;
   return extra;
 }
 // Nivel 3: la cuota secreta queda un 10 % por encima de lo que logres. El Régimen gana el recuento por poco.
 function lvElectionQ(T, q) { const Q = G.lv === 3 ? Math.max(q, Math.ceil(T / 0.9)) : q; G.elecQ = Q; G.elecT = T; return Q; }
 
-/* ---------- final de cada nivel ---------- */
-const LV_END = {
-  1: {
-    learn: ['El impacto de un meme es <b>habla × viral</b>: si su familia encaja con el distrito, el viral se multiplica.',
-            'Cada meme <b>quema odio</b> en la facción de su distrito. Si una llega a 12, te vetan.',
-            'Con pocos distritos y siempre los mismos memes, el odio solo sube. <b>Repartir y alternar</b> es lo que lo enfría.'],
-    opens: ['Más distritos: empiezas con tres y se abre uno por mes', 'Memes nuevos entre mes y mes', 'Cambiar la mano', 'Los eventos ???', 'El primer jefe del Régimen'],
-    sub: k => `Es lo que pasa cuando se satura una facción. No había forma de evitarlo: dos distritos, cinco memes fijos y una cuota que sube.`
-  },
-  2: {
-    learn: ['La cuota sube cada mes, y en los meses <b>4, 8 y 12</b> el jefe del Régimen aprieta con su regla.',
-            'Para aguantar al jefe hay que llegar <b>preparado</b>: memes que encajen, asesores, combos y evoluciones.',
-            'Los eventos ??? cambian odio, viral o tu mazo. Atiendes uno y el otro se pierde.'],
-    opens: ['La campaña entera: doce meses', 'Los tres asaltos del jefe', 'Las elecciones y el escrutinio en directo'],
-    sub: k => `En el mes 4, ${G.boss.n} lanzó su contraofensiva: la cuota saltó a ${(G.q4 || 0).toLocaleString('es-ES')} y tu mejor jugada daba ${(G.q4max || 0).toLocaleString('es-ES')}. Así cae una campaña que llega al jefe sin prepararse.`
-  },
-  3: {
-    learn: ['Cumplir cada mes no basta: las elecciones se deciden <b>distrito a distrito</b>.',
-            'En el recuento cuenta lo que encendiste en cada distrito, lo que dejaste pegado y el odio que acumulaste.',
-            'El mes 12 no enseña la cuota: solo una encuesta con margen de error.'],
-    opens: ['La campaña libre, sin guía', 'Ranking universal y del día', 'XP, reliquias y colección', 'Los tres jefes del Régimen'],
-    sub: k => G.elec ? `La cuota secreta de las urnas pedía ${(G.elecQ || 0).toLocaleString('es-ES')}. En una primera campaña, el voto cautivo del Régimen pesa más que tu ruido. La próxima la preparas tú.` : `Esta vez la campaña cayó antes de las urnas. La próxima la preparas tú.`
-  }
-};
+/* ---------- final de cada nivel ----------
+ * Los textos viven en los catálogos (form.fin.<nivel>.*); aquí solo cuántos hay de cada lista. */
+const LV_END = { 1: { learn: 3, opens: 5 }, 2: { learn: 3, opens: 3 }, 3: { learn: 3, opens: 4 } };
+const lvLista = (n, k, cuantos) => Array.from({ length: cuantos }, (_, i) => tt(`form.fin.${n}.${k}.${i + 1}`));
+function lvEndSub(n) {
+  if (n === 2) return tt('form.fin.2.sub', { boss: G.boss.n, q: G.q4 || 0, max: G.q4max || 0 });
+  if (n === 3) return G.elec ? tt('form.fin.3.sub_urnas', { q: G.elecQ || 0 }) : tt('form.fin.3.sub_antes');
+  return tt('form.fin.1.sub');
+}
 function lvTrack(done) {
-  return `<div class="lvtrack">${[1, 2, 3, 4].map(n => `<span class="${n <= done ? 'ok' : n === done + 1 ? 'now' : ''}"><b><em>${n <= done ? '✓' : n}</em></b>${n === 4 ? 'Libre' : 'Nivel ' + n}</span>`).join('<i></i>')}</div>`;
+  return `<div class="lvtrack">${[1, 2, 3, 4].map(n => `<span class="${n <= done ? 'ok' : n === done + 1 ? 'now' : ''}"><b><em>${n <= done ? '✓' : n}</em></b>${n === 4 ? tt('form.track_libre') : tt('form.nivel_n', { n })}</span>`).join('<i></i>')}</div>`;
 }
 function lvEnd(kind) {
   const n = G.lv, E = LV_END[n];
   const first = (S.camp | 0) < n;
   if (n === 3 && (S.camp | 0) < 3) S.galNext4 = 1; // la primera partida libre la recibe Galturn
   S.camp = Math.max(S.camp | 0, n); save();
-  $('#e-eye').textContent = `Nivel ${n} · Formación del MCC · no cuenta para el ranking`;
-  $('#e-sub').textContent += ' ' + E.sub(kind);
-  $('#e-extra').innerHTML = `<div class="lvlearn"><div class="eyebrow">Lo que aprendiste</div>${E.learn.map(t => `<div class="li">▸ ${t}</div>`).join('')}</div>`;
-  $('#e-file').innerHTML = `<div class="eyebrow">${n < 3 ? 'Se abre en el nivel ' + (n + 1) : 'Se abre el nivel 4'}</div>
-    <h3 style="font-size:24px">${n < 3 ? 'Nivel ' + (n + 1) : 'Campaña libre'}</h3>
-    <div class="lvopens">${E.opens.map(t => `<div>🔓 ${t}</div>`).join('')}</div>
+  $('#e-eye').textContent = tt('form.fin.eye', { n });
+  $('#e-sub').textContent += ' ' + lvEndSub(n);
+  $('#e-extra').innerHTML = `<div class="lvlearn"><div class="eyebrow">${tt('form.fin.aprendiste')}</div>${lvLista(n, 'learn', E.learn).map(t => `<div class="li">▸ ${t}</div>`).join('')}</div>`;
+  $('#e-file').innerHTML = `<div class="eyebrow">${n < 3 ? tt('form.fin.se_abre_en', { n: n + 1 }) : tt('form.fin.se_abre_libre')}</div>
+    <h3 style="font-size:24px">${n < 3 ? tt('form.nivel_n', { n: n + 1 }) : tt('form.campana_libre')}</h3>
+    <div class="lvopens">${lvLista(n, 'open', E.opens).map(t => `<div>🔓 ${t}</div>`).join('')}</div>
     ${lvTrack(Math.max(S.camp | 0, n))}
-    <div class="hint">${first ? 'Nivel completado.' : 'Repetiste un nivel de la formación.'}</div>`;
-  $('#b-again').textContent = n < 3 ? `Nivel ${n + 1} ▸` : 'Campaña libre ▸';
-  if ($('#e-enter')) $('#e-enter').textContent = n < 3 ? `Enter = nivel ${n + 1}` : 'Enter = campaña libre';
+    <div class="hint">${tt(first ? 'form.fin.completado' : 'form.fin.repetido')}</div>`;
+  $('#b-again').textContent = n < 3 ? tt('form.btn_nivel', { n: n + 1 }) : tt('form.btn_libre');
+  if ($('#e-enter')) $('#e-enter').textContent = n < 3 ? tt('form.enter_nivel', { n: n + 1 }) : tt('form.enter_libre');
   ['#b-share', '#b-same', '#b-rank2'].forEach(s => { const b = $(s); if (b) b.hidden = true; });
 }
-function lvEndSay(n) { const g = G; setTimeout(() => { if (G === g && curScreen === 'end') galSay(GAL.nivel[n], 'end'); }, 900); }
+function lvEndSay(n) { const g = G; setTimeout(() => { if (G === g && curScreen === 'end') galSay(galTxt('nivel.' + n), 'end'); }, 900); }
 function lvEndRestore() {
-  $('#b-again').textContent = 'Una más ▸';
-  if ($('#e-enter')) $('#e-enter').textContent = 'Enter = una más';
+  $('#b-again').textContent = tt('ui.end.una-mas');
+  if ($('#e-enter')) $('#e-enter').textContent = tt('ui.end.enter-una-mas');
   ['#b-share', '#b-same', '#b-rank2'].forEach(s => { const b = $(s); if (b) b.hidden = false; });
 }
 function lvNext() { const n = G && G.lv; if (n && n < 3) startLevel(n + 1); else newRun(); }
@@ -277,70 +260,74 @@ function playMain() {
 }
 function openLvPick() {
   const o = $('#lvpick'); if (!o) return;
-  $('#lvpick-list').innerHTML = [1, 2, 3].map(n => `<button class="mbtn" data-lv="${n}"><span><span class="ml">Nivel ${n}</span><span class="ms">${['', 'Tres meses, dos distritos: el odio', 'Hasta el primer jefe', 'La campaña entera y las elecciones'][n]}</span></span><span class="mk">▸</span></button>`).join('');
+  $('#lvpick-list').innerHTML = [1, 2, 3].map(n => `<button class="mbtn" data-lv="${n}"><span><span class="ml">${tt('form.nivel_n', { n })}</span><span class="ms">${tt('form.pick.' + n)}</span></span><span class="mk">▸</span></button>`).join('');
   o.hidden = false;
 }
 
-/* ---------- guía: pasos por nivel y mes ---------- */
+/* ---------- guía: pasos por nivel y mes ----------
+ * t: texto del paso (se pide al dibujarlo); h: pista si el jugador se queda parado.
+ * Los nombres de memes y distritos salen del paquete, nunca escritos aquí. */
 function lvScript(n, m) {
   const A = 'casta', B = 'troll';
+  const meme = id => esc((rowOf(id) || [])[1] || id);
   if (n === 1) {
+    const [d1, d2] = LV[1].open;
     if (m === 1) return [
-      { k: 'next', t: c => `Me llamo <b>Joaquín K. Galturn</b>. No preguntes por la K. La resistencia ha elegido a <b>${esc(G.cand.name)}</b> y tú vas a ser su MCC: quien mueve los memes. Te doy tres meses para aprender el oficio.` },
-      { k: 'next', at: 'quota', t: c => `Esta es la <b>cuota de habla</b> del mes: ${quota(1)}. Si no llegas, se acaba la campaña. Cada mes sube.` },
-      { k: 'next', at: 'map', t: c => 'De momento solo te conocen en dos distritos: el <b>Cabildo</b> y la <b>Universidad</b>. El resto de la ciudad está cerrado.' },
-      { k: 'sel', id: A, at: 'card:' + A, t: c => 'Abajo tienes tu mano: cinco memes, siempre los mismos. Toca <b>«La Casta»</b>.', h: 'Toca la carta marcada, abajo: «La Casta».' },
-      { k: 'place', id: A, d: 1, at: 'dist:1', t: c => 'Encima de cada distrito ves lo que haría: <b>habla × viral</b> y el <b>odio</b> que genera. Toca el <b>Cabildo</b>.', h: 'Toca el distrito marcado: el Cabildo.' },
-      { k: 'sel', id: B, at: 'card:' + B, t: c => 'Ahora <b>«Cara de Troll»</b>.', h: 'Toca «Cara de Troll», abajo.' },
-      { k: 'place', id: B, d: 4, at: 'dist:4', t: c => 'Juégalo en la <b>Universidad</b>.', h: 'Toca la Universidad.' },
-      { k: 'launch', at: 'launch', t: c => `Con eso pasas la cuota: ${turnScore(G.placed).T.toLocaleString('es-ES')} de ${quota(1)}. Pulsa <b>LANZAR</b>.`, h: 'Pulsa el botón LANZAR, abajo a la derecha.' }
+      { k: 'next', t: c => tt('form.n1.m1.hola', { cand: esc(G.cand.name) }) },
+      { k: 'next', at: 'quota', t: c => tt('form.n1.m1.cuota', { q: quota(1) }) },
+      { k: 'next', at: 'map', t: c => tt('form.n1.m1.mapa', { a: D[d1].n, b: D[d2].n }) },
+      { k: 'sel', id: A, at: 'card:' + A, t: c => tt('form.n1.m1.sel_a', { meme: meme(A) }), h: tt('form.n1.m1.sel_a_h', { meme: meme(A) }) },
+      { k: 'place', id: A, d: d1, at: 'dist:' + d1, t: c => tt('form.n1.m1.place_a', { d: D[d1].n }), h: tt('form.n1.m1.place_a_h', { d: D[d1].n }) },
+      { k: 'sel', id: B, at: 'card:' + B, t: c => tt('form.n1.m1.sel_b', { meme: meme(B) }), h: tt('form.n1.m1.sel_b_h', { meme: meme(B) }) },
+      { k: 'place', id: B, d: d2, at: 'dist:' + d2, t: c => tt('form.n1.m1.place_b', { d: D[d2].n }), h: tt('form.n1.m1.place_b_h', { d: D[d2].n }) },
+      { k: 'launch', at: 'launch', t: c => tt('form.n1.m1.lanzar', { t: turnScore(G.placed).T, q: quota(1) }), h: tt('form.n1.m1.lanzar_h') }
     ];
     if (m === 2) return [
-      { k: 'next', at: 'map', t: c => 'Mira las rayitas bajo cada distrito: es el <b>odio de su facción</b>. Si llega a <b>12</b>, te vetan y pierdes. Solo se enfría 1 al mes en los distritos que no tocas.' },
-      { k: 'free', at: 'quota', t: c => `Mes 2: la cuota sube a <b>${quota(2)}</b>. Juega como quieras con tus cinco memes, hasta tres. Antes de lanzar, mira el odio que anticipa el mapa.` }
+      { k: 'next', at: 'map', t: c => tt('form.n1.m2.odio') },
+      { k: 'free', at: 'quota', t: c => tt('form.n1.m2.libre', { q: quota(2) }) }
     ];
     return [
-      { k: 'next', at: 'map', t: c => `Mes 3. La cuota pide <b>${quota(3)}</b> y sigues con dos distritos. Mira cómo están las dos facciones.` },
-      { k: 'free', t: c => 'Llega a la cuota como puedas. Fíjate en lo que anticipa el mapa antes de lanzar.' }
+      { k: 'next', at: 'map', t: c => tt('form.n1.m3.mapa', { q: quota(3) }) },
+      { k: 'free', t: c => tt('form.n1.m3.libre') }
     ];
   }
   if (n === 2) {
     if (m === 1) return [
-      { k: 'next', t: c => 'Nivel 2. Tienes <b>tres distritos</b> abiertos y cada mes se abre uno más. Tu mano sale de un mazo de doce memes y cambia cada mes.' },
-      { k: 'next', at: 'swap', t: c => 'Si la mano no te convence, <b>Cambiar mano</b> te da otra, una vez al mes.' },
-      { k: 'next', at: 'rival', t: c => `Este es ${esc(G.boss.n)}, del Régimen. En el <b>mes 4</b> lanza su contraofensiva.` },
-      { k: 'free', at: 'quota', t: c => `Llega a la cuota (<b>${quota(1)}</b>) sin saturar ninguna facción.` },
-      { k: 'reward', at: 'offers', t: c => 'Entre mes y mes eliges un premio: un <b>meme nuevo</b> para el mazo o un <b>asesor</b> que cambia las reglas a tu favor.' }
+      { k: 'next', t: c => tt('form.n2.m1.intro') },
+      { k: 'next', at: 'swap', t: c => tt('form.n2.m1.cambiar') },
+      { k: 'next', at: 'rival', t: c => tt('form.n2.m1.rival', { boss: esc(G.boss.n) }) },
+      { k: 'free', at: 'quota', t: c => tt('form.n2.m1.libre', { q: quota(1) }) },
+      { k: 'reward', at: 'offers', t: c => tt('form.n2.m1.premio') }
     ];
     if (m === 2 || m === 3) {
       const s = [];
-      if (G.justOpened != null) s.push({ k: 'next', at: 'dist:' + G.justOpened, t: c => `Se abre <b>${D[G.justOpened].n}</b>. Más sitio para repartir el odio.` });
+      if (G.justOpened != null) s.push({ k: 'next', at: 'dist:' + G.justOpened, t: c => tt('form.n2.abre', { d: D[G.justOpened].n }) });
       if (m === 3) {
-        s.push({ k: 'event', at: 'qq', t: c => 'Han aparecido dos <b>???</b>: son eventos. Solo puedes atender uno; el otro se pierde. Toca uno.', h: 'Toca uno de los dos ??? del mapa.' });
-        s.push({ k: 'free', t: c => `Cuota del mes: <b>${quota(3)}</b>.` });
-      } else s.push({ k: 'free', t: c => `Cuota del mes: <b>${quota(2)}</b>.` });
-      s.push({ k: 'reward', at: 'offers', t: c => 'Elige premio. Fíjate si algún meme trae ⚡: evoluciona con otro de tu mazo.' });
+        s.push({ k: 'event', at: 'qq', t: c => tt('form.n2.m3.evento'), h: tt('form.evento_h') });
+        s.push({ k: 'free', t: c => tt('form.cuota_mes', { q: quota(3) }) });
+      } else s.push({ k: 'free', t: c => tt('form.cuota_mes', { q: quota(2) }) });
+      s.push({ k: 'reward', at: 'offers', t: c => tt('form.n2.premio') });
       return s;
     }
     return [
-      { k: 'next', at: 'quota', t: c => `Contraofensiva. ${esc(G.boss.n)} compra toda la conversación: la cuota salta a <b>${G.q4.toLocaleString('es-ES')}</b>. Con tu mejor jugada llegas a <b>${G.q4max.toLocaleString('es-ES')}</b>.` },
-      { k: 'free', at: 'launch', t: c => 'No hay jugada que llegue. Lanza lo mejor que tengas y mira por qué cae una campaña.' }
+      { k: 'next', at: 'quota', t: c => tt('form.n2.m4.contra', { boss: esc(G.boss.n), q: G.q4, max: G.q4max }) },
+      { k: 'free', at: 'launch', t: c => tt('form.n2.m4.lanza') }
     ];
   }
   // nivel 3: avisos solo en los momentos clave
   const s = [];
-  if (m === 1) s.push({ k: 'next', t: c => 'Nivel 3: la campaña entera. Doce meses, el jefe aprieta en los meses <b>4, 8 y 12</b> y al final hay elecciones. Solo intervengo cuando haga falta.' });
-  if (ruleOn() && m < 12) s.push({ k: 'next', at: 'rival', t: c => `Mes de regla. ${esc(G.boss.t)}: ${esc(G.boss.rule)}` });
-  if (m === 11) s.push({ k: 'next', at: 'quota', t: c => 'El mes que viene son las <b>elecciones</b>. No verás la cuota: solo una encuesta con margen de error.' });
-  if (m === 12) s.push({ k: 'next', at: 'quota', t: c => 'Elecciones. Arriba ves la <b>encuesta</b>: estima tu voto con lo que pongas en el mapa. Juega lo mejor que tengas.' });
+  if (m === 1) s.push({ k: 'next', t: c => tt('form.n3.intro') });
+  if (ruleOn() && m < 12) s.push({ k: 'next', at: 'rival', t: c => tt('form.n3.regla', { t: esc(G.boss.t), regla: esc(G.boss.rule) }) });
+  if (m === 11) s.push({ k: 'next', at: 'quota', t: c => tt('form.n3.m11') });
+  if (m === 12) s.push({ k: 'next', at: 'quota', t: c => tt('form.n3.m12') });
   if (G.qq && !G.gdSeenQQ) {
     G.gdSeenQQ = true;
-    s.push({ k: 'event', at: 'qq', t: c => 'Dos <b>???</b> en el mapa: son <b>eventos</b>. Atiendes uno y el otro se pierde. Lo que respondas cambia el odio, el viral o tu mazo, y hay respuestas que se cobran más tarde. Toca uno.', h: 'Toca uno de los dos ??? del mapa.' });
-  } else if (G.qq) s.push({ k: 'next', at: 'qq', t: c => 'Otro par de <b>???</b>. Ya sabes cómo va: atiende uno antes de lanzar, o ignóralos.' });
+    s.push({ k: 'event', at: 'qq', t: c => tt('form.n3.evento'), h: tt('form.evento_h') });
+  } else if (G.qq) s.push({ k: 'next', at: 'qq', t: c => tt('form.n3.evento_otra') });
   s.push({ k: 'free', t: c => '' });
   return s;
 }
-function lvAllowEvent() { const st = lvStep(); if (!st || st.k === 'event' || st.k === 'free') return true; lvSay(st.k === 'next' ? 'Primero lee y pulsa «Seguir».' : 'Sigue el paso marcado.', 'hint'); return false; }
+function lvAllowEvent() { const st = lvStep(); if (!st || st.k === 'event' || st.k === 'free') return true; lvSay(tt(st.k === 'next' ? 'form.aviso.lee_primero' : 'form.aviso.sigue_paso'), 'hint'); return false; }
 function lvStep() { const gd = G && G.lv && G.gd; if (!gd || !gd.steps) return null; return gd.steps[gd.i] || null; }
 function lvAdvance() { const gd = G.gd; if (window.MEDIR) { const st = lvStep() || {}; MEDIR('formacion_paso', { nivel: G.lv, mes: G.month, paso: gd.i, k: st.k || '', seg: G.t0 ? Math.round((Date.now() - G.t0) / 1000) : 0 }); } gd.i++; gd.key = ''; gd.warn = ''; gd.miss = 0; renderCoach(); }
 function lvSay(t, kind, at) { if (!G || !G.lv) return; G.gd.warn = t; G.gd.warnKind = kind || 'warn'; G.gd.warnAt = at || null; G.gd.key = ''; renderCoach(); }
@@ -350,10 +337,10 @@ function tutAllowSel(card) {
   const st = lvStep(); if (!st) return true;
   if ((st.k === 'sel' || st.k === 'place') && st.id) {
     if (card.id === st.id) return true;
-    G.gd.miss++; lvSay(G.gd.miss > 1 ? `Esa no. La marcada, <b>«${esc(rowOf(st.id)[1])}»</b>.` : (st.h || 'Esa no: la carta marcada.'), 'hint');
+    G.gd.miss++; lvSay(G.gd.miss > 1 ? tt('form.aviso.esa_no_meme', { meme: esc(rowOf(st.id)[1]) }) : (st.h || tt('form.aviso.esa_no_carta')), 'hint');
     return false;
   }
-  if (st.k === 'next') { lvSay('Primero lee y pulsa «Seguir».', 'hint'); return false; }
+  if (st.k === 'next') { lvSay(tt('form.aviso.lee_primero'), 'hint'); return false; }
   if (st.k === 'reward' || st.k === 'event') return false;
   return true;
 }
@@ -361,7 +348,7 @@ function tutAllowPlace(card, d) {
   const st = lvStep(); if (!st) return true;
   if (st.k === 'place') {
     if (d === st.d && (!st.id || card.id === st.id)) return true;
-    G.gd.miss++; lvSay(G.gd.miss > 1 ? `Ese no: <b>${D[st.d].n}</b>, el distrito marcado.` : (st.h || 'Ese distrito no: el marcado.'), 'hint');
+    G.gd.miss++; lvSay(G.gd.miss > 1 ? tt('form.aviso.ese_no_dist', { d: D[st.d].n }) : (st.h || tt('form.aviso.ese_no_dist0')), 'hint');
     return false;
   }
   return st.k === 'free';
@@ -383,9 +370,9 @@ function tutHit(kind, arg) {
   if (kind === 'event') {
     const ev = G.ev, d = G.evD, opt = ev ? (arg ? ev.si : ev.no) : null;
     G.gd.noteTalk = true; G.gd.ack = -1; G.gd.idle = 0; // la explicación del evento se cuenta en primer plano
-    G.gd.note = opt ? `Elegiste <b>«${esc(opt[0])}»</b> en ${D[d].n}: ${esc(evText(opt[1], d))}.` : 'Hecho.';
-    if (arg && ev && APOLOGY[ev.id]) G.gd.note += ' Has pedido perdón. En esta ciudad eso se apunta en algún sitio.';
-    else if (opt && !/nada cambia/i.test(opt[1])) G.gd.note += ' Míralo en el mapa antes de jugar.';
+    G.gd.note = opt ? tt('form.evento.elegiste', { op: esc(opt[0]), d: D[d].n, efecto: esc(evText(opt[1], d)) }) : tt('form.evento.hecho');
+    if (arg && ev && APOLOGY[ev.id]) G.gd.note += ' ' + tt('form.evento.perdon');
+    else if (opt && !/nada cambia/i.test(opt[1])) G.gd.note += ' ' + tt('form.evento.mira');
   }
   if (st && (st.k === kind || (kind === 'launch' && st.k === 'free')) && (kind !== 'sel' || arg === st.id)) { lvAdvance(); return; }
   if (kind === 'place' || kind === 'sel') { G.gd.warn = ''; G.gd.key = ''; renderCoach(); }
@@ -394,8 +381,13 @@ function placeNote(card, d) {
   const sc = cardScore(card, d), m = encaje(card, d);
   const pend = G.placed.filter(p => p.d === d).reduce((a, p) => a + cardScore(p.card, p.d).o, 0);
   const now = G.odio[d] + pend;
-  const fit = m > 0 ? `${LIN[card.lin]} encaja con ${D[d].n}: +${m} viral` : m < 0 ? `${LIN[card.lin]} choca con ${D[d].n}` : `${LIN[card.lin]} ni suma ni resta en ${D[d].n}`;
-  return `«${esc(card.name)}» en ${D[d].n}: <b class="c-habla">${sc.h}</b> × <b class="c-viral">${sc.v}</b>. ${fit}. Odio +${sc.o}: ${D[d].n} quedará en <b class="${now >= 9 ? 'c-odio' : ''}">${now}/12</b>.`;
+  const v = { fam: LIN[card.lin], d: D[d].n, m };
+  const fit = tt(m > 0 ? 'form.nota.encaja' : m < 0 ? 'form.nota.choca' : 'form.nota.neutro', v);
+  return tt('form.nota.jugada', {
+    meme: esc(card.name), d: D[d].n, fit, o: sc.o,
+    h: `<b class="c-habla">${nf(sc.h)}</b>`, v: `<b class="c-viral">${nf(sc.v)}</b>`,
+    odio: `<b class="${now >= 9 ? 'c-odio' : ''}">${nf(now)}/12</b>`,
+  });
 }
 
 /* ---------- guía: dibujo (bocadillo + foco) ---------- */
@@ -423,7 +415,7 @@ function lvAllowEls(st) {
   if (st.k === 'event') return Array.from(document.querySelectorAll('#city [data-qq]'));
   return lvTargets(st.at);
 }
-const LV_TAG = { sel: 'Toca esta', place: 'Aquí', launch: 'Lanza', event: 'Elige uno', reward: 'Elige uno' };
+const LV_TAG = new Set(['sel', 'place', 'launch', 'event', 'reward']); // la etiqueta sobre lo señalado (form.tag.*)
 function lvHide() {
   const c = $('#coach');
   if (c && !c.hidden) { c.hidden = true; c._galLast = null; if (window.NAN) NAN.callar(); }
@@ -453,14 +445,14 @@ function renderCoach() {
   const marks = mode === 'mini' ? [] : lvTargets(at);
   const key = [gd.i, G.month, warn, gd.note, gd.idle, at, G.phase, G.placed.length, gd.quit, mode, txt].join('|');
   if (mode === 'mini') vnHide('coach');
-  else vnShow('coach', { el, mode, marks, allow: mode === 'act' ? lvAllowEls(st) : [], tag: LV_TAG[st.k] || '', onBlocked: k => lvBlocked(k) });
+  else vnShow('coach', { el, mode, marks, allow: mode === 'act' ? lvAllowEls(st) : [], tag: LV_TAG.has(st.k) ? tt('form.tag.' + st.k) : '', onBlocked: k => lvBlocked(k) });
   if (key === gd.key && !el.hidden) return;
   gd.key = key;
   let btn = '';
-  if (mode === 'talk') btn = `<span class="more">▼ toca para seguir</span><button class="go" data-tn>${st.k === 'free' ? 'Vamos ▸' : 'Seguir ▸'}</button>`;
+  if (mode === 'talk') btn = `<span class="more">${tt('gal.toca_seguir')}</span><button class="go" data-tn>${tt(st.k === 'free' ? 'gal.vamos' : 'gal.seguir')}</button>`;
   el.className = 'coach gal' + (mode === 'mini' ? '' : ' vn') + (warn ? ' ' + (gd.warnKind || 'warn') : '');
-  el.innerHTML = galDialog(`nivel ${G.lv} · mes ${G.month}`, { note: gd.note || '', warn, txt },
-    `${btn}<button data-tend="casa">${gd.quit ? '¿Salir? Toca otra vez' : 'Salir'}</button>`);
+  el.innerHTML = galDialog(tt('form.coach_sub', { n: G.lv, m: G.month }), { note: gd.note || '', warn, txt },
+    `${btn}<button data-tend="casa">${tt(gd.quit ? 'form.salir_otra' : 'ui.run.salir')}</button>`);
   el.hidden = false;
   if (mode === 'mini') placeCoach(el, null); else vnDock(el, marks);
   galType(el);
@@ -474,7 +466,7 @@ function lvBlocked(fromKey) {
   if (VN.mode === 'talk') { if (!vnTyped()) vnFinishTyping(); else lvTalkNext(); return; }
   if (fromKey) return;
   gd.miss++; vnNudge();
-  lvSay(gd.miss > 1 && st.k === 'sel' ? `Esa no. La marcada, <b>«${esc(rowOf(st.id)[1])}»</b>.` : gd.miss > 1 && st.k === 'place' ? `Ese no: <b>${D[st.d].n}</b>, el distrito marcado.` : (st.h || 'Toca lo marcado.'), 'hint');
+  lvSay(gd.miss > 1 && st.k === 'sel' ? tt('form.aviso.esa_no_meme', { meme: esc(rowOf(st.id)[1]) }) : gd.miss > 1 && st.k === 'place' ? tt('form.aviso.ese_no_dist', { d: D[st.d].n }) : (st.h || tt('form.aviso.toca_marcado')), 'hint');
 }
 function lvTalkNext() {
   const st = lvStep(), gd = G.gd; if (!st) return;
@@ -524,9 +516,9 @@ function lvHintFree() {
   if (G.lv === 2 && G.month === 4) return null;
   const elec = isElection(), q = elec ? 0 : quota(G.month);
   const b = lvBest(q, elec);
-  if (b.ok && elec) return `Pista: tu jugada más fuerte sin veto es ${playTxt(b.ok)}.`;
-  if (b.ok) return `Pista: ${playTxt(b.ok)} llega${b.ok.placed.length > 1 ? 'n' : ''} a la cuota sin vetarte.`;
-  if (G.lv === 1 && G.month === 3) return 'Pista: busca cualquier jugada que llegue a la cuota y mira el odio que anticipa el mapa. Ninguna se salva.';
+  if (b.ok && elec) return tt('form.pista.fuerte', { jugada: playTxt(b.ok) });
+  if (b.ok) return tt('form.pista.cuota', { jugada: playTxt(b.ok), n: b.ok.placed.length });
+  if (G.lv === 1 && G.month === 3) return tt('form.pista.n1');
   return null;
 }
 function lvCoachClick(e) {
@@ -549,12 +541,12 @@ function showPortada() {
   const hot = G.odio.map((o, i) => ({ o, i })).filter(x => !G.open || G.open.includes(x.i)).sort((a, b) => b.o - a.o)[0];
   const mast = DIARIOS[(G.month + G.seed.length) % DIARIOS.length];
   const gen = G.titular && G.titular.m === G.month - 1 ? G.titular : null;
-  let head = gen && gen.head ? gen.head : last ? (last.T >= last.q * 2 ? `${G.cand.name.split(' ')[0]} arrasa: ${last.T.toLocaleString('es-ES')} de habla` : `La resistencia aguanta: ${last.T.toLocaleString('es-ES')} de habla`) : '';
-  let sub = hot && hot.o >= 8 ? `${D[hot.i].n}, a punto de estallar: su facción ya va por ${hot.o} de odio` : `${D[G.leak.d].n}: ${G.leak.t}`;
+  let head = gen && gen.head ? gen.head : last ? (last.T >= last.q * 2 ? tt('form.portada.arrasa', { nombre: G.cand.name.split(' ')[0], t: last.T }) : tt('form.portada.aguanta', { t: last.T })) : '';
+  let sub = hot && hot.o >= 8 ? tt('form.portada.estallar', { d: D[hot.i].n, o: hot.o }) : `${D[G.leak.d].n}: ${G.leak.t}`;
   if (gen && gen.sub) sub = gen.sub;
-  if (G.justOpened != null) sub = `Se abre ${D[G.justOpened].n}: la campaña llega a un distrito nuevo`;
-  const q = isElection() ? 'Este mes: elecciones' : `Este mes: cuota de ${quota(G.month).toLocaleString('es-ES')}`;
-  el.innerHTML = `<div class="pp"><div class="mast">${esc(mast)}</div><div class="date">${MONTHS[G.month - 1]} · edición de madrugada</div><h2>${esc(head)}</h2><p>${esc(sub)}</p><div class="foot"><span>${q}</span>${ruleOn() ? `<span class="c-odio">${esc(G.boss.t)} activa su regla</span>` : ''}</div></div>`;
+  if (G.justOpened != null) sub = tt('form.portada.abre', { d: D[G.justOpened].n });
+  const q = isElection() ? tt('form.portada.elecciones') : tt('form.portada.cuota', { q: quota(G.month) });
+  el.innerHTML = `<div class="pp"><div class="mast">${esc(mast)}</div><div class="date">${tt('form.portada.fecha', { mes: MONTHS[G.month - 1] })}</div><h2>${esc(head)}</h2><p>${esc(sub)}</p><div class="foot"><span>${q}</span>${ruleOn() ? `<span class="c-odio">${tt('form.portada.regla', { t: esc(G.boss.t) })}</span>` : ''}</div></div>`;
   el.hidden = false; el.classList.remove('out'); void el.offsetWidth; el.classList.add('in');
   clearTimeout(showPortada.t); showPortada.t = setTimeout(hidePortada, gen ? 2800 : 1700);
 }

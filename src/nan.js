@@ -15,6 +15,11 @@
   document.addEventListener('keydown', desbloquear, { once: true, capture: true });
   const vozOn = () => { try { const s = window.GAME && GAME.getS(); return s ? s.voz !== false : true; } catch (e) { return true; } };
   const plain = h => String(h || '').replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ').trim();
+  // Idioma en que se está jugando (el que sale en pantalla). La voz solo existe en algunos:
+  // en los demás Galturn se lee, no se oye (mejor callado que con acento de otro idioma).
+  const idioma = () => { try { return (window.CORRUPTO_I18N && CORRUPTO_I18N.actual) || 'es'; } catch (e) { return 'es'; } };
+  const VOCES = new Set(['es', 'en', 'fr', 'it', 'pt', 'ja', 'hi', 'zh']);
+  const vozDe = l => { const b = String(l).split('-')[0].toLowerCase(); return VOCES.has(b) ? b : ''; };
 
   function check() {
     if (estado) return Promise.resolve(estado);
@@ -31,10 +36,12 @@
   function hablar(html) {
     callar();
     const t = plain(html).slice(0, 420);
-    if (!t || !vozOn() || !estado || !estado.voz) return false;
+    const l = vozDe(idioma());
+    if (!t || !l || !vozOn() || !estado || !estado.voz) return false;
     const f = firmas.get(t);
     try {
-      audio.src = '/api/nan/voz?t=' + encodeURIComponent(t) + (f ? '&f=' + encodeURIComponent(f) : '');
+      // el español va sin «l», como siempre: así sigue sirviendo la caché de las frases ya generadas
+      audio.src = '/api/nan/voz?t=' + encodeURIComponent(t) + (l !== 'es' ? '&l=' + l : '') + (f ? '&f=' + encodeURIComponent(f) : '');
       audio.volume = 0.95; sonando = true;
       const p = audio.play(); if (p && p.catch) p.catch(() => { sonando = false; });
     } catch (e) { sonando = false; }
@@ -46,11 +53,12 @@
   async function texto(tipo, ctx, ms) {
     await check();
     if (!estado || !estado.texto) return null;
-    const key = tipo + JSON.stringify(ctx);
+    const l = idioma();
+    const key = l + ':' + tipo + JSON.stringify(ctx);
     if (cacheTxt.has(key)) return cacheTxt.get(key);
     const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms || 6000);
     try {
-      const r = await fetch('/api/nan/texto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, ctx }), signal: ctl.signal });
+      const r = await fetch('/api/nan/texto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, ctx, idioma: l }), signal: ctl.signal });
       if (!r.ok) return null;
       const j = await r.json();
       const t = j && typeof j.texto === 'string' ? j.texto.slice(0, 300) : null;

@@ -1,7 +1,7 @@
-// POST /api/nan/texto  { tipo, ctx } → { texto }
+// POST /api/nan/texto  { tipo, ctx, idioma } → { texto } (en el idioma en que juega cada uno)
 // El navegador solo manda datos de la partida; las instrucciones al modelo están aquí,
 // cerradas, para que nadie pueda usar el juego como chat gratis con la clave.
-import { cfg, ready, limited, upstream, clean, num, sendJson, readBody, firma, PERSONA } from '../_lib/nan.js';
+import { cfg, ready, limited, upstream, clean, num, sendJson, readBody, firma, personaEn } from '../_lib/nan.js';
 
 const TIPOS = {
   // Comentario de Galturn al final de una partida libre
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
   try {
     const r = await upstream('/chat/completions', {
       model: cfg().textModel,
-      messages: [{ role: 'system', content: PERSONA }, { role: 'user', content: p.user }],
+      messages: [{ role: 'system', content: personaEn(body && body.idioma) }, { role: 'user', content: p.user }],
       max_tokens: 220, temperature: 0.9,
     }, { timeoutMs: 12000 });
     if (!r.ok) return sendJson(res, r.status === 429 ? 429 : 502, { error: 'texto no disponible' });
