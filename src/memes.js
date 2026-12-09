@@ -7,7 +7,9 @@
  * Usa del motor: UPOOL (corpus como filas de carta), y del juego: S, G, LIN, MODO_ES, memeSVG, esc.
  */
 (function () {
-  'use strict';
+  'use strict'; // i18n: no
+  // textos para personas: catálogos de /i18n (claves memes.*), en el idioma del jugador
+  const T = (k, v) => (window.CORRUPTO_I18N ? CORRUPTO_I18N.t(k, v) : k);
   const MAX = 12;
   const C = { memes: [], cupo: null, cargado: false, cargando: null };
   window.UIMG = window.UIMG || {};
@@ -21,9 +23,9 @@
   }
   async function api(accion, opts) {
     const tok = await NET.token();
-    if (!tok) return { error: 'cuenta', mensaje: 'Entra con tu cuenta para usar tus memes.' };
+    if (!tok) return { error: 'cuenta', mensaje: T('memes.entra') };
     const desde = encodeURIComponent((GAME.getS().lv7) || 0);
-    const r = await fetch(`/api/memes?accion=${accion}&desde=${desde}`, Object.assign({ headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' } }, opts || {}));
+    const r = await fetch(`/api/memes?accion=${accion}&desde=${desde}`, Object.assign({ headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' } }, opts || {})); // i18n: no (petición)
     let j = {}; try { j = await r.json(); } catch (e) {}
     return j;
   }
@@ -47,16 +49,16 @@
   function lineaFinal(gano) {
     if (!gano || !puedeSubir() || !G || G.lv) return;
     const box = $('#e-extra'); if (!box) return;
-    const line = document.createElement('div'); line.className = 'netline memeline';
+    const line = document.createElement('div'); line.className = 'netline memeline'; // i18n: no
     if (!net()) return;
     if (!NET.real()) {
-      line.innerHTML = '<span class="c-sod">🎴 Nivel 7: cada victoria te deja subir un meme a tu corpus.</span><button class="btn" data-acct data-auth="register">Crea tu cuenta para subirlo ▸</button>';
+      line.innerHTML = `<span class="c-sod">🎴 ${T('memes.nivel7', { n: dispLv(LV_GATE) })}</span><button class="btn" data-acct data-auth="register">${T('memes.crea_cuenta')}</button>`;
       box.prepend(line); return;
     }
     const n = C.memes.length;
-    if (n >= MAX) { line.innerHTML = `<span class="hint">Tu corpus está completo (${MAX}/${MAX}).</span><button class="btn" data-memever>Ver tu corpus</button>`; box.prepend(line); return; }
+    if (n >= MAX) { line.innerHTML = `<span class="hint">${T('memes.completo', { max: MAX })}</span><button class="btn" data-memever>${T('memes.ver_corpus')}</button>`; box.prepend(line); return; }
     G.memeVictoria = true;
-    line.innerHTML = `<span class="c-sod">🎴 Victoria en nivel ${dispLv(gLevel())}: puedes subir un meme a tu corpus (${n}/${MAX}).</span><button class="btn primary" data-memeup>Subir un meme ▸</button>`;
+    line.innerHTML = `<span class="c-sod">🎴 ${T('memes.victoria', { lv: dispLv(gLevel()), n, max: MAX })}</span><button class="btn primary" data-memeup>${T('memes.subir_btn')}</button>`;
     box.prepend(line);
   }
 
@@ -66,22 +68,22 @@
     const f = m.ficha, c = { id: 'u:' + m.id, name: m.titulo, lin: f.familia, modo: f.modo };
     return `<div class="mu-card" style="--lc:${LC[f.familia]}"><div class="mu-art">${memeSVG(c)}</div><div class="mu-body"><div class="eyebrow" style="color:${LC[f.familia]}">${esc(LIN[f.familia])} · ${esc(MODO_ES[f.modo])}</div><b>${esc(m.titulo)}</b><div class="hint">${esc(f.frase || '')}</div>
       <div class="mu-stats"><span title="Resonancia: cuánto habla genera">R ${f.R}${f.bonus ? `<em>+${f.bonus}</em>` : ''}</span><span title="Duración: meses que la ciudad lo recuerda">N ${f.N}</span><span title="Quemadura: odio que genera">Q ${f.Q}</span></div>
-      ${f.ancestro ? `<div class="hint mono" style="font-size:11px">${f.variante ? 'Variante de' : 'Pariente de'} «${esc(f.ancestro.nombre)}» · novedad ${Math.round((f.novedad || 0) * 100)} %</div>` : ''}
-      ${m.jugadas ? `<div class="hint mono" style="font-size:11px">Jugado ${m.jugadas} ${m.jugadas === 1 ? 'vez' : 'veces'} · ${m.victorias} en victorias</div>` : ''}</div></div>`;
+      ${f.ancestro ? `<div class="hint mono" style="font-size:11px">${T(f.variante ? 'memes.variante' : 'memes.pariente', { m: esc(f.ancestro.nombre), pct: Math.round((f.novedad || 0) * 100) })}</div>` : ''}
+      ${m.jugadas ? `<div class="hint mono" style="font-size:11px">${T('memes.jugado', { n: m.jugadas, v: m.victorias })}</div>` : ''}</div></div>`;
   }
   function corpusHTML() {
-    if (!C.memes.length) return '<div class="hint">Todavía no has subido ningún meme.</div>';
+    if (!C.memes.length) return `<div class="hint">${T('memes.ninguno')}</div>`;
     return `<div class="mu-grid">${C.memes.map(cartaHTML).join('')}</div>`;
   }
   function abrir(modo) {
     const ov = $('#memeup'); if (!ov) return;
     imgData = '';
     const subir = modo === 'subir' && G && G.memeVictoria && !G.memeHecho;
-    $('#mu-title').textContent = subir ? 'Sube un meme a tu corpus' : 'Tu corpus';
+    $('#mu-title').textContent = T(subir ? 'memes.sube_titulo' : 'memes.tu_corpus');
     $('#mu-count').textContent = `${C.memes.length}/${MAX}`;
     $('#mu-form').hidden = !subir;
     $('#mu-res').innerHTML = '';
-    $('#mu-prev').innerHTML = '<span class="hint">Elige una imagen (JPG, PNG o WebP)</span>';
+    $('#mu-prev').innerHTML = `<span class="hint">${T('memes.elige')}</span>`;
     ['#mu-titulo', '#mu-texto'].forEach(s => { $(s).value = ''; });
     $('#mu-ok').checked = false;
     $('#mu-list').innerHTML = corpusHTML();
@@ -93,8 +95,8 @@
   // Reduce la imagen a 720 px como mucho y la pasa a JPEG: pesa menos y pierde los metadatos (GPS, cámara…)
   function preparar(file) {
     return new Promise((res, rej) => {
-      if (!file || !/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return rej(new Error('Formato no válido: usa JPG, PNG o WebP.'));
-      if (file.size > 12 * 1024 * 1024) return rej(new Error('La imagen es demasiado grande (máximo 12 MB).'));
+      if (!file || !/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return rej(new Error(T('memes.err.formato')));
+      if (file.size > 12 * 1024 * 1024) return rej(new Error(T('memes.err.grande')));
       const url = URL.createObjectURL(file), im = new Image();
       im.onload = () => {
         const k = Math.min(1, 720 / Math.max(im.width, im.height));
@@ -105,17 +107,17 @@
         while (d.length > 1.3e6 && q > 0.4) { q -= 0.12; d = cv.toDataURL('image/jpeg', q); }
         res(d);
       };
-      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo leer la imagen.')); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error(T('memes.err.leer'))); };
       im.src = url;
     });
   }
   async function enviar() {
     const res = $('#mu-res'), btn = $('#mu-send');
     const titulo = $('#mu-titulo').value.trim(), texto = $('#mu-texto').value.trim();
-    if (!imgData) { res.innerHTML = '<span class="c-odio">Falta la imagen.</span>'; return; }
-    if (titulo.length < 2) { res.innerHTML = '<span class="c-odio">Ponle un título.</span>'; return; }
-    if (!$('#mu-ok').checked) { res.innerHTML = '<span class="c-odio">Confirma que puedes usar la imagen y que no sale nadie real.</span>'; return; }
-    btn.disabled = true; res.innerHTML = '<span class="hint">La aduana está mirando tu meme…</span>';
+    if (!imgData) { res.innerHTML = `<span class="c-odio">${T('memes.err.falta')}</span>`; return; }
+    if (titulo.length < 2) { res.innerHTML = `<span class="c-odio">${T('memes.err.titulo')}</span>`; return; }
+    if (!$('#mu-ok').checked) { res.innerHTML = `<span class="c-odio">${T('memes.err.confirma')}</span>`; return; }
+    btn.disabled = true; res.innerHTML = `<span class="hint">${T('memes.aduana_mira')}</span>`;
     try {
       if (G && G.netP) await Promise.race([G.netP, new Promise(r => setTimeout(r, 8000))]); // que la victoria ya esté guardada
       const j = await api('subir', { method: 'POST', body: JSON.stringify({ imagen: imgData, titulo, texto, desde: GAME.getS().lv7 || 0 }) });
@@ -123,15 +125,15 @@
         G.memeHecho = true;
         C.memes.push(j.meme); C.cupo = j.cupo || C.cupo; filas();
         $('#mu-form').hidden = true;
-        res.innerHTML = `<div class="c-ok" style="font-weight:600">Entra en tu corpus.</div>${cartaHTML(j.meme)}<div class="hint">Desde tu próxima partida libre puede salir en tu mazo y entre los premios.</div>`;
+        res.innerHTML = `<div class="c-ok" style="font-weight:600">${T('memes.entra_corpus')}</div>${cartaHTML(j.meme)}<div class="hint">${T('memes.desde_proxima')}</div>`;
         $('#mu-list').innerHTML = corpusHTML(); $('#mu-count').textContent = `${C.memes.length}/${MAX}`;
-        document.querySelectorAll('.memeline').forEach(l => { l.innerHTML = `<span class="c-ok">✓ «${esc(j.meme.titulo)}» entra en tu corpus (${C.memes.length}/${MAX}).</span><button class="btn" data-memever>Ver tu corpus</button>`; });
+        document.querySelectorAll('.memeline').forEach(l => { l.innerHTML = `<span class="c-ok">${T('memes.entro', { m: esc(j.meme.titulo), n: C.memes.length, max: MAX })}</span><button class="btn" data-memever>${T('memes.ver_corpus')}</button>`; });
         if (window.MEDIR) MEDIR('meme_subido', { familia: j.meme.ficha.familia, modo: j.meme.ficha.modo, R: j.meme.ficha.R, novedad: j.meme.ficha.novedad || 0, variante: !!j.meme.ficha.variante });
       } else if (j.ok === false) {
-        res.innerHTML = `<span class="c-odio">La aduana no lo deja pasar: ${esc(j.motivo || '')}</span><div class="hint">No cuenta: puedes probar con otro.</div>`;
+        res.innerHTML = `<span class="c-odio">${T('memes.rechazo', { motivo: esc(j.motivo || '') })}</span><div class="hint">${T('memes.no_cuenta')}</div>`;
         if (window.MEDIR) MEDIR('meme_rechazado', {});
-      } else res.innerHTML = `<span class="c-odio">${esc(j.mensaje || 'No se pudo subir. Prueba otra vez.')}</span>`;
-    } catch (e) { res.innerHTML = '<span class="c-odio">No se pudo subir. Revisa la conexión y prueba otra vez.</span>'; }
+      } else res.innerHTML = `<span class="c-odio">${esc(j.mensaje || T('memes.err.subir'))}</span>`;
+    } catch (e) { res.innerHTML = `<span class="c-odio">${T('memes.err.conexion')}</span>`; }
     btn.disabled = false;
   }
 

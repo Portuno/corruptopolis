@@ -219,7 +219,7 @@ function lvElectionQ(T, q) { const Q = G.lv === 3 ? Math.max(q, Math.ceil(T / 0.
 /* ---------- final de cada nivel ----------
  * Los textos viven en los catálogos (form.fin.<nivel>.*); aquí solo cuántos hay de cada lista. */
 const LV_END = { 1: { learn: 3, opens: 5 }, 2: { learn: 3, opens: 3 }, 3: { learn: 3, opens: 4 } };
-const lvLista = (n, k, cuantos) => Array.from({ length: cuantos }, (_, i) => tt(`form.fin.${n}.${k}.${i + 1}`));
+const lvLista = (n, k, cuantos) => Array.from({ length: cuantos }, (_, i) => tt(`form.fin.${n}.${k}.${i + 1}`)); // i18n: no
 function lvEndSub(n) {
   if (n === 2) return tt('form.fin.2.sub', { boss: G.boss.n, q: G.q4 || 0, max: G.q4max || 0 });
   if (n === 3) return G.elec ? tt('form.fin.3.sub_urnas', { q: G.elecQ || 0 }) : tt('form.fin.3.sub_antes');
@@ -450,7 +450,7 @@ function renderCoach() {
   gd.key = key;
   let btn = '';
   if (mode === 'talk') btn = `<span class="more">${tt('gal.toca_seguir')}</span><button class="go" data-tn>${tt(st.k === 'free' ? 'gal.vamos' : 'gal.seguir')}</button>`;
-  el.className = 'coach gal' + (mode === 'mini' ? '' : ' vn') + (warn ? ' ' + (gd.warnKind || 'warn') : '');
+  el.className = 'coach gal' + (mode === 'mini' ? '' : ' vn') + (warn ? ' ' + (gd.warnKind || 'warn') : ''); // i18n: no
   el.innerHTML = galDialog(tt('form.coach_sub', { n: G.lv, m: G.month }), { note: gd.note || '', warn, txt },
     `${btn}<button data-tend="casa">${tt(gd.quit ? 'form.salir_otra' : 'ui.run.salir')}</button>`);
   el.hidden = false;

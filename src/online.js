@@ -8,7 +8,9 @@
  * en el ranking como «Anónimo». Si luego se registra o entra, esas partidas pasan a su cuenta.
  */
 (function () {
-  'use strict';
+  'use strict'; // i18n: no
+  // textos para personas: catálogos de /i18n (claves net.*), en el idioma del jugador
+  const T = (k, v) => (window.CORRUPTO_I18N ? CORRUPTO_I18N.t(k, v) : k);
   const CFG = window.CORRUPTO_CONFIG || {};
   const configured = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase && window.supabase.createClient);
   const PENDING = 'corruptopolis.pending.v1';
@@ -145,7 +147,7 @@
   }
   async function syncDaily() {
     const n = window.GAME.dayNum();
-    const { data } = await sb.from('runs').select('verdict,total,win').eq('user_id', user.id).eq('daily_day', n).limit(1);
+    const { data } = await sb.from('runs').select('verdict,total,win').eq('user_id', user.id).eq('daily_day', n).limit(1); // i18n: no
     const r = data && data[0]; if (!r) return;
     const S = window.GAME.getS(); S.daily = S.daily || {};
     if (!S.daily[n] || !S.daily[n].verdict) { S.daily[n] = { verdict: r.verdict, total: r.total, grid: (S.daily[n] && S.daily[n].grid) || '', win: r.win }; window.GAME.setS(S); }
@@ -170,7 +172,7 @@
       if (error.code !== '23505') { console.warn('[NET] profile', error); return; }
     }
     for (let i = 0; i < 6; i++) {
-      const alias = 'Votante' + Math.floor(1000 + Math.random() * 9000);
+      const alias = T('net.alias_anon') + Math.floor(1000 + Math.random() * 9000);
       const { error } = await sb.from('profiles').upsert({ id: user.id, alias });
       if (!error) { profile = { alias }; return; }
       if (error.code !== '23505') { console.warn('[NET] profile', error); return; }
@@ -193,8 +195,8 @@
       await syncDaily();
       window.GAME.refresh();
       if (n) {
-        toast(`${n} partida${n === 1 ? '' : 's'} añadida${n === 1 ? '' : 's'} al ranking.`);
-        document.querySelectorAll('.netline').forEach(l => { if (l.querySelector('[data-acct]')) l.innerHTML = `<span class="c-ok">✓ Partida guardada en el ranking como <b>${esc((profile && profile.alias) || 'tú')}</b></span>`; });
+        toast(T('net.anadidas', { n }));
+        document.querySelectorAll('.netline').forEach(l => { if (l.querySelector('[data-acct]')) l.innerHTML = `<span class="c-ok">${T('net.guardada', { alias: esc((profile && profile.alias) || T('net.tu')) })}</span>`; });
       }
     } catch (e) { console.warn('[NET] afterLogin', e); }
     avisarCuenta();
@@ -232,8 +234,8 @@
     if (!real()) return;
     const name = $('#home-name'), sub = $('#home-sub');
     const mail = contactEmail();
-    if (name) name.textContent = alias || 'Mi cuenta';
-    if (sub) sub.textContent = mail ? (mail + ' · en el ranking y en la nube') : 'En el ranking y en la nube';
+    if (name) name.textContent = alias || T('ui.casa.mi-cuenta');
+    if (sub) sub.textContent = mail ? T('net.en_nube_mail', { mail }) : T('net.en_nube');
   }
   function toast(t) {
     let el = $('#net-toast');
@@ -243,43 +245,43 @@
   }
   function view() {
     const msg = ui.msg ? `<div class="msg ${ui.msgKind}">${esc(ui.msg)}</div>` : '<div class="msg"></div>';
-    const fine = `<p class="fine">Al crear una cuenta aceptas la <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>. Guardamos tu usuario, la contraseña cifrada y, si lo escribes, tu correo.</p>`;
-    if (!on()) return `<h2>Ranking no disponible</h2><p>El juego funciona igual, pero ahora mismo no se puede entrar con cuenta.</p>`;
+    const fine = `<p class="fine">${T('net.fine', { link: `<a href="/privacidad" target="_blank" rel="noopener">${T('net.politica')}</a>` })}</p>`;
+    if (!on()) return `<h2>${T('net.no_disp_t')}</h2><p>${T('net.no_disp')}</p>`;
     if (real()) {
       const alias = displayName();
       const mail = contactEmail();
-      if (ui.confirmDelete) return `<h2>¿Borrar tu cuenta?</h2>
-        <p>Se borrarán tu usuario, tus partidas del ranking y tu progreso guardado en la nube. Tu progreso en este navegador se queda. No se puede deshacer.</p>
-        ${msg}<div class="row2"><button class="btn danger" data-net="delete-yes" ${ui.busy ? 'disabled' : ''}>Sí, borrar mi cuenta</button><button class="btn" data-net="delete-no">Cancelar</button></div>`;
-      return `<h2>Tu cuenta</h2>
-        <p>Has entrado como <b>${esc(alias || 'jugador')}</b>${mail ? `. Correo: <b>${esc(mail)}</b>` : ''}.</p>
-        <p>Ese usuario es el que sale en el ranking. Tus partidas y tu progreso se guardan en la nube.</p>
+      if (ui.confirmDelete) return `<h2>${T('net.borrar_t')}</h2>
+        <p>${T('net.borrar_txt')}</p>
+        ${msg}<div class="row2"><button class="btn danger" data-net="delete-yes" ${ui.busy ? 'disabled' : ''}>${T('net.borrar_si')}</button><button class="btn" data-net="delete-no">${T('net.cancelar')}</button></div>`;
+      return `<h2>${T('net.tu_cuenta')}</h2>
+        <p>${T('net.entraste', { alias: esc(alias || T('net.jugador')) })}${mail ? T('net.correo', { mail: esc(mail) }) : ''}.</p>
+        <p>${T('net.ese_usuario')}</p>
         ${msg}
-        <div class="row2"><button class="btn" data-net="logout">Cerrar sesión</button><button class="btn danger" data-net="delete">Borrar mi cuenta</button></div>
-        <p class="fine"><a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p>`;
+        <div class="row2"><button class="btn" data-net="logout">${T('net.cerrar_sesion')}</button><button class="btn danger" data-net="delete">${T('net.borrar')}</button></div>
+        <p class="fine"><a href="/privacidad" target="_blank" rel="noopener">${T('net.politica_may')}</a></p>`;
     }
-    const perks = `<div class="perks"><div><b>Ranking</b>Compite con todo el país y en el reto del día.</div><div><b>Nube</b>Tu nivel y tu colección en cualquier dispositivo.</div><div><b>Auth</b>Entras con usuario y contraseña, o con el correo si lo dejaste.</div></div>`;
-    const tabs = `<div class="tabs" role="tablist"><button class="btn ${ui.step === 'register' ? '' : 'primary'}" data-net="tab-login" role="tab">Entrar</button><button class="btn ${ui.step === 'register' ? 'primary' : ''}" data-net="tab-register" role="tab">Registrarse</button></div>`;
-    const head = `<h2>Auth</h2><p>Puedes jugar sin cuenta. Con cuenta entras en el ranking y no pierdes tu progreso.</p>${perks}${tabs}`;
+    const perks = `<div class="perks"><div><b>${T('net.perk.ranking_t')}</b>${T('net.perk.ranking')}</div><div><b>${T('net.perk.nube_t')}</b>${T('net.perk.nube')}</div><div><b>${T('net.perk.auth_t')}</b>${T('net.perk.auth')}</div></div>`;
+    const tabs = `<div class="tabs" role="tablist"><button class="btn ${ui.step === 'register' ? '' : 'primary'}" data-net="tab-login" role="tab">${T('net.tab_entrar')}</button><button class="btn ${ui.step === 'register' ? 'primary' : ''}" data-net="tab-register" role="tab">${T('net.tab_registro')}</button></div>`;
+    const head = `<h2>${T('net.head_t')}</h2><p>${T('net.head')}</p>${perks}${tabs}`;
     if (ui.step === 'register') return `${head}
-      <label for="net-user">Usuario</label>
-      <input id="net-user" maxlength="20" autocomplete="username" placeholder="tu_usuario">
-      <label for="net-pass">Contraseña</label>
-      <input id="net-pass" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres">
-      <p class="fine">Anótala. Este registro no manda un correo para recuperarla.</p>
-      <label for="net-email">Correo electrónico <span class="opt">(opcional)</span></label>
-      <input id="net-email" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.com">
-      <p class="fine">Si lo escribes, podrás entrar con él. No hay que confirmarlo: la cuenta queda creada al momento.</p>
+      <label for="net-user">${T('net.usuario')}</label>
+      <input id="net-user" maxlength="20" autocomplete="username" placeholder="${T('net.usuario_ph')}">
+      <label for="net-pass">${T('net.contrasena')}</label>
+      <input id="net-pass" type="password" autocomplete="new-password" placeholder="${T('net.contrasena_ph')}">
+      <p class="fine">${T('net.anotala')}</p>
+      <label for="net-email">${T('net.correo_l')} <span class="opt">${T('net.opcional')}</span></label>
+      <input id="net-email" type="email" inputmode="email" autocomplete="email" placeholder="${T('net.correo_ph')}">
+      <p class="fine">${T('net.correo_fine')}</p>
       ${msg}
-      <button class="btn primary big" data-net="register" ${ui.busy ? 'disabled' : ''}>Crear cuenta ▸</button>
+      <button class="btn primary big" data-net="register" ${ui.busy ? 'disabled' : ''}>${T('net.crear')}</button>
       ${fine}`;
     return `${head}
-      <label for="net-ident">Usuario o correo</label>
-      <input id="net-ident" autocomplete="username" placeholder="usuario o tu@correo.com">
-      <label for="net-pass">Contraseña</label>
+      <label for="net-ident">${T('net.ident')}</label>
+      <input id="net-ident" autocomplete="username" placeholder="${T('net.ident_ph')}">
+      <label for="net-pass">${T('net.contrasena')}</label>
       <input id="net-pass" type="password" autocomplete="current-password">
       ${msg}
-      <button class="btn primary big" data-net="login" ${ui.busy ? 'disabled' : ''}>Entrar ▸</button>
+      <button class="btn primary big" data-net="login" ${ui.busy ? 'disabled' : ''}>${T('net.entrar_btn')}</button>
       ${fine}`;
   }
   function paint() {
@@ -308,19 +310,19 @@
 
   function errText(error, fallback) {
     const m = (error && (error.message || '')) + '';
-    if (error && (error.status === 429 || /rate limit|too many/i.test(m))) return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar.';
-    if (/username_taken|already registered|already been registered|user already/i.test(m)) return 'Ese usuario ya existe.';
-    if (/email_taken/i.test(m)) return 'Ese correo ya está en una cuenta.';
-    if (/email_invalid|invalid email|unable to validate email/i.test(m)) return 'Ese correo no parece válido. Si no quieres poner correo, déjalo vacío.';
-    if (/password/i.test(m) && /at least|weak|short|6/i.test(m)) return 'La contraseña tiene que tener al menos 6 caracteres.';
-    if (/invalid login|invalid credentials|invalid_credentials/i.test(m)) return 'Usuario o contraseña incorrectos.';
-    if (/email not confirmed/i.test(m)) return 'Supabase todavía pide confirmar el correo. En Authentication → Providers → Email, desactiva «Confirm email».';
-    if (/signup_available|resolve_login|schema cache|PGRST202|could not find the function/i.test(m)) return 'Falta aplicar la migración de Auth en Supabase (archivo 003).';
+    if (error && (error.status === 429 || /rate limit|too many/i.test(m))) return T('net.err.muchos');
+    if (/username_taken|already registered|already been registered|user already/i.test(m)) return T('net.err.usuario_existe');
+    if (/email_taken/i.test(m)) return T('net.err.correo_existe');
+    if (/email_invalid|invalid email|unable to validate email/i.test(m)) return T('net.err.correo_invalido');
+    if (/password/i.test(m) && /at least|weak|short|6/i.test(m)) return T('net.err.pass_corta');
+    if (/invalid login|invalid credentials|invalid_credentials/i.test(m)) return T('net.err.credenciales');
+    if (/email not confirmed/i.test(m)) return T('net.err.confirmar');
+    if (/signup_available|resolve_login|schema cache|PGRST202|could not find the function/i.test(m)) return T('net.err.migracion');
     return fallback;
   }
   function authMail() {
     const id = (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(16) + Math.random().toString(16).slice(2));
-    return id + '@cuenta.invalid';
+    return id + '@cuenta.invalid'; // i18n: no (dominio técnico)
   }
   async function act(kind) {
     const busy = v => { ui.busy = v; paint(); };
@@ -332,31 +334,31 @@
     if (kind === 'login') {
       const ident = field('net-ident').trim();
       const password = field('net-pass');
-      if (!ident || !password) return say('Escribe tu usuario o tu correo, y la contraseña.');
+      if (!ident || !password) return say(T('net.err.faltan'));
       busy(true);
       await dropAnon();
       const { data: email, error: rerr } = await sb.rpc('resolve_login', { ident });
-      if (rerr || !email) { ui.busy = false; return say(errText(rerr, 'No se pudo entrar.')); }
+      if (rerr || !email) { ui.busy = false; return say(errText(rerr, T('net.err.no_entrar'))); }
       const { error } = await sb.auth.signInWithPassword({ email, password });
       ui.busy = false;
-      if (error) return say(errText(error, 'Usuario o contraseña incorrectos.'));
+      if (error) return say(errText(error, T('net.err.credenciales')));
       closeAccount();
-      toast('Has entrado. Guardando tu progreso…');
+      toast(T('net.entraste_toast'));
       return;
     }
     if (kind === 'register') {
       const username = field('net-user').trim();
       const password = field('net-pass');
       const email = field('net-email').trim().toLowerCase();
-      if (!ALIAS_RE.test(username)) return say('El usuario: de 3 a 20 caracteres, letras, números, punto, guion o guion bajo. Sin espacios.');
-      if (password.length < 6 || password.length > 72) return say('La contraseña tiene que tener entre 6 y 72 caracteres.');
-      if (email && (!EMAIL_RE.test(email) || /@cuenta\.invalid$/i.test(email))) return say('Ese correo no parece válido. Si no quieres poner correo, déjalo vacío.');
+      if (!ALIAS_RE.test(username)) return say(T('net.err.usuario_formato'));
+      if (password.length < 6 || password.length > 72) return say(T('net.err.pass_largo'));
+      if (email && (!EMAIL_RE.test(email) || /@cuenta\.invalid$/i.test(email))) return say(T('net.err.correo_invalido'));
       busy(true);
       const { data: avail, error: avErr } = await sb.rpc('signup_available', { p_username: username, p_email: email });
-      if (avErr) { ui.busy = false; return say(errText(avErr, 'No se pudo crear la cuenta.')); }
-      if (avail === 'username') { ui.busy = false; return say('Ese usuario ya existe.'); }
-      if (avail === 'email') { ui.busy = false; return say('Ese correo ya está en una cuenta.'); }
-      if (avail !== 'ok') { ui.busy = false; return say(avail === 'bad_email' ? 'Ese correo no parece válido. Si no quieres poner correo, déjalo vacío.' : 'El usuario: de 3 a 20 caracteres, letras, números, punto, guion o guion bajo. Sin espacios.'); }
+      if (avErr) { ui.busy = false; return say(errText(avErr, T('net.err.no_crear'))); }
+      if (avail === 'username') { ui.busy = false; return say(T('net.err.usuario_existe')); }
+      if (avail === 'email') { ui.busy = false; return say(T('net.err.correo_existe')); }
+      if (avail !== 'ok') { ui.busy = false; return say(avail === 'bad_email' ? T('net.err.correo_invalido') : T('net.err.usuario_formato')); }
       await dropAnon();
       const emailAuth = authMail();
       const { data, error } = await sb.auth.signUp({
@@ -372,9 +374,9 @@
         if (!session && !signErr) signErr = second.error;
       }
       ui.busy = false;
-      if (!session) return say(errText(signErr, 'No se pudo crear la cuenta. En Supabase, Authentication → Providers → Email, desactiva «Confirm email».'));
+      if (!session) return say(errText(signErr, T('net.err.no_crear_confirm')));
       closeAccount();
-      toast('Cuenta creada.');
+      toast(T('net.creada'));
       return;
     }
     if (kind === 'logout') { await sb.auth.signOut(); ui.step = 'login'; ui.msg = ''; closeAccount(); window.GAME && window.GAME.refresh(); return; }
@@ -383,10 +385,10 @@
     if (kind === 'delete-yes') {
       busy(true);
       // Primero las imágenes de tus memes (el almacén no se borra solo con la cuenta)
-      try { const t = await token(); if (t) await fetch('/api/memes?accion=borrar', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {}
+      try { const t = await token(); if (t) await fetch('/api/memes?accion=borrar', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {} // i18n: no (petición)
       const { error } = await sb.rpc('delete_my_account');
       ui.busy = false;
-      if (error) { console.warn('[NET] delete', error); return say('No se pudo borrar la cuenta. Escríbenos y la borramos a mano.'); }
+      if (error) { console.warn('[NET] delete', error); return say(T('net.err.no_borrar')); }
       await sb.auth.signOut(); ui.confirmDelete = false; closeAccount(); window.GAME && window.GAME.refresh(); return;
     }
   }
@@ -413,7 +415,7 @@
   }
   async function dailyStats(day) {
     if (!on()) return null;
-    const { data, error } = await sb.from('ranking_diario').select('total,win').eq('daily_day', day).order('total', { ascending: false }).limit(1000);
+    const { data, error } = await sb.from('ranking_diario').select('total,win').eq('daily_day', day).order('total', { ascending: false }).limit(1000); // i18n: no
     if (error || !data) return null;
     return { n: data.length, wins: data.filter(r => r.win).length, best: data.length ? data[0].total : 0 };
   }

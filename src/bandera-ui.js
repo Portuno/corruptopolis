@@ -8,7 +8,7 @@
  * Todo su texto pasa por CORRUPTO_I18N; el resto del juego se traduce en la fase I2.
  */
 (function () {
-  'use strict';
+  'use strict'; // i18n: no
   const B = window.CORRUPTO_BANDERAS, I = window.CORRUPTO_I18N;
   const frame = document.getElementById('frame');
   const cabecera = document.querySelector('#s-casa .casa-menu > div');
@@ -270,9 +270,9 @@
     if (el.hasAttribute('data-bd-azar')) { const keep = { nombre: diseno.nombre, lema: diseno.lema }; diseno = Object.assign(B.disenoAzar(), keep); slot = 0; return refrescarDisenar('[data-bd-azar]'); }
     if (el.hasAttribute('data-bd-fundar')) {
       const v = B.validarDiseno(diseno), msg = pane.querySelector('#bd-msg');
-      if (!v.ok) { msg.className = 'bd-msg err'; msg.textContent = v.errores.map(k => t(k)).join(' '); return; }
+      if (!v.ok) { msg.className = 'bd-msg err'; msg.textContent = v.errores.map(k => t(k)).join(' '); return; } // i18n: no
       const r = B.guardar({ tipo: 'propia', diseno: v.diseno });
-      if (!r.ok) { msg.className = 'bd-msg err'; msg.textContent = t('bandera.error.tipo'); return; }
+      if (!r.ok) { msg.className = 'bd-msg err'; msg.textContent = t('bandera.error.tipo'); return; } // i18n: no
       bandera = B.leer(); pintarChip();
       msg.className = 'bd-msg ok'; msg.textContent = t('bandera.disenar.fundada');
     }

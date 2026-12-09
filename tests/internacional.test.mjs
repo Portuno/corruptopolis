@@ -399,3 +399,17 @@ test('motor en el servidor: los agentes siguen leyendo en español', async () =>
   assert.match(m.G.ticker.join(' '), /LEAK en /);
   assert.ok(!m.G.ticker.join(' ').includes('motor.'), 'ninguna clave sin traducir');
 });
+
+// ---------------------------------------------------------------- fase I2.5: cuentas y corpus de memes
+test('cuentas y memes: sus textos salen de los catálogos y no queda texto suelto en el juego (salvo el río del paquete)', async () => {
+  const EN = json('src/i18n/en.json');
+  for (const f of ['src/online.js', 'src/memes.js']) {
+    const js = readFileSync(f, 'utf8');
+    const usadas = [...js.matchAll(/T\(\s*'((?:net|memes|ui)\.[a-z0-9_.\-]*[a-z0-9_\-])'/g), ...js.matchAll(/T\([^()'`]*\?\s*'((?:net|memes)\.[a-z0-9_.]+)'\s*:\s*'((?:net|memes)\.[a-z0-9_.]+)'/g)].flatMap(m => m.slice(1).filter(Boolean));
+    assert.ok(usadas.length > 15, f);
+    for (const k of usadas) { assert.ok(k in ES, `falta en es.json: ${k}`); assert.ok(k in EN, `falta en en.json: ${k}`); }
+  }
+  const { auditar } = await import('../scripts/textos-sueltos.mjs');
+  const quedan = ['src/index.html', 'src/formacion.js', 'src/galturn.js', 'src/online.js', 'src/memes.js', 'src/motor.js', 'src/bandera-ui.js'].flatMap(f => auditar(f).map(h => `${f}:${h.linea} ${h.texto}`));
+  assert.deepEqual(quedan.filter(x => !/RÍO APRENDIZ/.test(x)), []);
+});

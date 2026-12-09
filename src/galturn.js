@@ -38,7 +38,7 @@ function galturnSVG(size) {
 }
 
 /* ---------- cuadro de diálogo ---------- */
-const GAL_NOMBRE = 'JOAQUÍN K. GALTURN'; // nombre propio: no se traduce
+const GAL_NOMBRE = 'JOAQUÍN K. GALTURN'; // i18n: no (nombre propio)
 // sub: línea pequeña bajo el nombre; parts: {note, warn, txt}; buttons: HTML
 function galDialog(sub, parts, buttons) {
   const p = parts || {};
@@ -65,7 +65,7 @@ function galType(box) {
   const finish = () => { if (box._galAnim) cancelAnimationFrame(box._galAnim); box._galAnim = null; nodes.forEach(([nd, v]) => { nd.nodeValue = v; }); box.classList.add('typed'); setTimeout(() => box.classList.remove('talking'), 600); };
   body.onclick = ev => { if (!box.classList.contains('typed')) { finish(); ev.stopPropagation(); } };
   box._galFinish = finish;
-  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {} // i18n: no
   if (window.NAN) NAN.hablar(plain);
   if (reduce || !total) return finish();
   const t0 = performance.now();
@@ -219,7 +219,7 @@ function galHide() {
 // Muestra a Galturn fuera de la guía, en primer plano. marks: lo que señala mientras habla.
 function galSay(text, anchor, marks) {
   const el = galEl(); if (!el || !text) return;
-  el.className = 'coach gal vn free';
+  el.className = 'coach gal vn free'; // i18n: no
   el.innerHTML = galDialog(tt(anchor === 'end' ? 'gal.sub.recuento' : 'gal.sub.sombras'), { txt: text }, `<span class="more">${tt('gal.toca_seguir')}</span><button class="go" data-galx>${tt('gal.seguir')}</button>`);
   el._galLast = null; el.hidden = false;
   const mk = (marks || []).filter(Boolean);
