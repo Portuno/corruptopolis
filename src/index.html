@@ -990,13 +990,12 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <script src="/config.js"></script>
 <script src="/online.js"></script>
 <script src="/packs/index.js"></script>
-<script src="/packs/es-ES/datos.js"></script>
-<script src="/packs/es-ES/arte.js"></script>
+<script>/* el paquete de la nación del jugador (src/packs/index.js), cargado antes del motor */(function(){var p=(window.CORRUPTO_LOCALE&&CORRUPTO_LOCALE.pack)||'es-ES';if(!/^[a-z]{2}-[A-Z]{2}$/.test(p))p='es-ES';document.write('<script src="/packs/'+p+'/datos.js"><\/script><script src="/packs/'+p+'/arte.js"><\/script>')})(); // i18n: no</script>
 <script src="/i18n.js"></script>
 <script src="/banderas.js"></script>
 <script>
 // Idioma antes de dibujar nada: el elegido, el del navegador o el de la bandera guardada (fase I2)
-window.CORRUPTO_I18N_LISTO=(function(){try{const b=CORRUPTO_BANDERAS.leer();return CORRUPTO_I18N.iniciar({pais:(b&&b.tipo==='pais'&&b.codigo)||(window.CORRUPTO_LOCALE&&CORRUPTO_LOCALE.pais)||'',documento:true})}catch(e){return Promise.resolve()}})();
+window.CORRUPTO_I18N_LISTO=(function(){try{const b=CORRUPTO_BANDERAS.leer();return CORRUPTO_I18N.iniciar({variante:(window.CORRUPTO_LOCALE&&CORRUPTO_LOCALE.objetivo==='es-AR')?'es-AR':'',pais:(b&&b.tipo==='pais'&&b.codigo)||(window.CORRUPTO_LOCALE&&CORRUPTO_LOCALE.pais)||'',documento:true})}catch(e){return Promise.resolve()}})();
 </script>
 <script src="/reliquias.js"></script>
 <script src="/motor.js"></script>

@@ -214,7 +214,10 @@
     try { elegido = new URLSearchParams(root.location ? root.location.search : '').get('idioma') || (root.localStorage && root.localStorage.getItem(CLAVE)) || ''; } catch (e) {}
     let navegador = [];
     try { navegador = (root.navigator && (root.navigator.languages && root.navigator.languages.length ? root.navigator.languages : [root.navigator.language])) || []; } catch (e) {}
-    const r = resolver({ elegido, navegador, pais: o.pais || '' });
+    let r = resolver({ elegido, navegador, pais: o.pais || '' });
+    // el paquete de la nación decide la variante (rioplatense → es-AR), salvo que el jugador haya elegido idioma
+    const v = o.variante && catalogoDe(o.variante);
+    if (v && r.motivo !== 'elegido' && base(r.idioma) === base(v) && disponible(v)) r = { idioma: v, motivo: 'paquete' };
     await fijar(r.idioma, { fetch: o.fetch, documento: o.documento, inicial: true });
     return r;
   }

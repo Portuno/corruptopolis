@@ -413,3 +413,44 @@ test('cuentas y memes: sus textos salen de los catálogos y no queda texto suelt
   const quedan = ['src/index.html', 'src/formacion.js', 'src/galturn.js', 'src/online.js', 'src/memes.js', 'src/motor.js', 'src/bandera-ui.js'].flatMap(f => auditar(f).map(h => `${f}:${h.linea} ${h.texto}`));
   assert.deepEqual(quedan.filter(x => !/RÍO APRENDIZ/.test(x)), []);
 });
+
+// ---------------------------------------------------------------- paquetes por nación (9 dic 2026)
+test('paquetes: España → hispano, español → rioplatense, el resto → yankee (y lo que no está listo cae en el hispano)', () => {
+  const src = readFileSync('src/packs/index.js', 'utf8');
+  const correr = ({ tz, langs, ls = {}, search = '' }) => {
+    const win = {};
+    const ctx = {
+      window: win, location: { search }, URLSearchParams,
+      localStorage: { getItem: k => (k in ls ? ls[k] : null) },
+      navigator: { languages: langs, language: langs[0] },
+      Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: tz }) }) },
+    };
+    Function(...Object.keys(ctx), src)(...Object.values(ctx));
+    return win.CORRUPTO_LOCALE;
+  };
+  const casos = [
+    [{ tz: 'Europe/Madrid', langs: ['es-ES'] }, 'es-ES', 'España'],
+    [{ tz: 'Europe/Madrid', langs: ['en-GB'] }, 'es-ES', 'España'],
+    [{ tz: 'America/Mexico_City', langs: ['es-MX'] }, 'es-AR', 'habla español'],
+    [{ tz: 'America/Argentina/Buenos_Aires', langs: ['es-AR'] }, 'es-AR', 'habla español'],
+    [{ tz: 'Europe/Berlin', langs: ['es'] }, 'es-AR', 'habla español'],
+    [{ tz: 'America/New_York', langs: ['en-US'] }, 'en-US', 'resto del mundo'],
+    [{ tz: 'Asia/Tokyo', langs: ['ja'] }, 'en-US', 'resto del mundo'],
+    // la bandera manda sobre la zona horaria; el idioma elegido, sobre el del navegador
+    [{ tz: 'America/Bogota', langs: ['es-CO'], ls: { 'corruptopolis.bandera': '{"tipo":"pais","codigo":"ES"}' } }, 'es-ES', 'España'],
+    [{ tz: 'Europe/Paris', langs: ['fr-FR'], ls: { 'corruptopolis.idioma': 'es' } }, 'es-AR', 'habla español'],
+    // a mano
+    [{ tz: 'Europe/Madrid', langs: ['es-ES'], search: '?pack=en-US' }, 'en-US', 'elegido'],
+  ];
+  const listos = Object.fromEntries((correr({ tz: 'UTC', langs: ['en'] }) && Function('window', src.replace(/^[\s\S]*?const PACKS = /, 'return ').replace(/;\s*const RESPALDO[\s\S]*$/, ''))()).map(p => [p.id, p.listo]));
+  for (const [c, objetivo, motivo] of casos) {
+    const L = correr(c);
+    assert.equal(L.objetivo, objetivo, JSON.stringify(c));
+    assert.equal(L.motivo, motivo, JSON.stringify(c));
+    assert.equal(L.pack, listos[objetivo] ? objetivo : 'es-ES', 'si no está listo, el hispano');
+  }
+  const html = readFileSync('src/index.html', 'utf8');
+  assert.ok(!html.includes('<script src="/packs/es-ES/'), 'el paquete ya no va fijo');
+  assert.match(html, /document\.write\('<script src="\/packs\/'\+p\+'\/datos\.js">/);
+  assert.match(html, /variante:\(window\.CORRUPTO_LOCALE&&CORRUPTO_LOCALE\.objetivo==='es-AR'\)\?'es-AR'/);
+});
