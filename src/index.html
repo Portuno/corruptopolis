@@ -222,6 +222,17 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .port .quota .bar{width:90px}
 .quota .bar i{display:block;height:100%;background:var(--sodium);width:0;transition:width .3s}
 .advs{display:flex;gap:6px;align-items:center}
+:root{--rel:#c98bff}
+.relchip{width:26px;height:58px;border:1px solid var(--rel);background:rgba(201,139,255,.08);display:grid;place-items:center;font-family:var(--f-mono);font-size:11px;color:var(--rel);cursor:help;writing-mode:vertical-rl}
+.relchip.nueva{border-style:dashed}
+.port .relchip{width:18px;height:38px;font-size:9px}
+.mode.rel{border-color:var(--rel);color:var(--rel)}
+.grimlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;overflow:auto;min-height:0}
+.relcard{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--panel2);padding:10px 12px;cursor:pointer;color:var(--fg);font:inherit}
+.relcard b{font-family:var(--f-display);font-size:17px;color:var(--rel)}
+.relcard span:not(.eyebrow){font-size:13px}
+.relcard i{font-size:12px;color:var(--dim)}
+.relcard.on{border-color:var(--rel);box-shadow:inset 0 0 0 1px var(--rel);background:rgba(201,139,255,.1)}
 .adv{width:44px;height:58px;border:1px solid var(--warn);background:rgba(255,210,94,.07);display:grid;place-items:center;font-family:var(--f-display);font-size:13px;color:var(--warn);position:relative;cursor:help;text-align:center;line-height:1}
 .adv.empty{border-style:dashed;border-color:var(--line);color:var(--line);cursor:default}
 .port .adv{width:30px;height:38px;font-size:10px}
@@ -808,6 +819,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
   <div class="modes" id="modes">
     <div class="grp"><span class="eyebrow" data-i18n="ui.cand.duracion">Duración</span><button class="mode on" data-mode="12" data-i18n="ui.cand.12-epochs-mensual">12 Epochs · mensual</button><button class="mode lock" data-mode="52" data-i18n="ui.cand.52-epochs-semanal">52 Epochs · semanal</button><button class="mode lock" data-mode="365" data-i18n="ui.cand.365-epochs-diario">365 Epochs · diario</button></div>
     <div class="grp"><span class="eyebrow" data-i18n="ui.cand.lore">Lore</span><button class="mode on" data-mode="ESP">ESP</button><button class="mode lock" data-mode="ARG">ARG</button><button class="mode lock" data-mode="USA"><span class="bar">█</span>S<span class="bar">█</span></button></div>
+    <div class="grp" id="grim-grp" hidden><span class="eyebrow" data-i18n="ui.grim.grimorio">Grimorio</span><button class="mode rel" id="b-grim" data-i18n="ui.col.reliquias_btn">Reliquias</button></div>
     <span class="hint" id="mode-msg"></span>
   </div>
   <div class="cands" id="cands"></div>
@@ -882,6 +894,11 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
   <div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="fi-eye" style="white-space:normal" data-i18n="ui.ficha.ficha_candidato">Ficha del candidato</div><h2 id="fi-title" style="margin:0" data-i18n="ui.ficha.ficha">Ficha</h2></div><button class="btn" id="fi-close" aria-label="Cerrar" data-i18n-attr="aria-label:ui.ficha.cerrar">✕</button></div>
   <div id="fi-body" class="ficha" style="overflow:auto;flex:1;min-height:0"></div>
 </div></div>
+<div class="overlay" id="grim" hidden role="dialog" aria-modal="true" aria-labelledby="gr-title"><div class="modal" style="width:860px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;gap:10px">
+  <div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="gr-eye"></div><h2 id="gr-title" style="margin:0" data-i18n="ui.grim.titulo">El grimorio de Galturn</h2></div><button class="btn" id="b-grim-x" data-i18n="ui.grim.listo">Listo</button></div>
+  <p class="hint" id="gr-sub" style="margin:0"></p>
+  <div id="gr-list" class="grimlist"></div>
+</div></div>
 <div class="overlay" id="diario" hidden role="dialog" aria-modal="true" aria-labelledby="di-title"><div class="modal" style="width:760px;max-width:100%;max-height:92vh">
   <div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="di-eye" data-i18n="ui.diario.campana">Diario de campaña</div><h2 id="di-title" style="margin:0" data-i18n="ui.diario.lo-que-paso-mes">Lo que pasó, mes a mes</h2></div><button class="btn" id="di-close" aria-label="Cerrar" data-i18n-attr="aria-label:ui.diario.cerrar">✕</button></div>
   <pre id="di-text" class="mono" style="white-space:pre-wrap;margin:0;overflow:auto;flex:1;min-height:0;font-size:13px;line-height:1.55"></pre>
@@ -924,7 +941,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 <!-- COLECCIÓN -->
 <section id="s-col" class="screen" hidden>
   <div class="topbar"><div><div class="eyebrow" data-i18n="ui.col.todo-lo-que-existe">Todo lo que existe en Corruptópolis</div><h2 style="font-size:28px" data-i18n="ui.col.coleccion">Colección</h2></div><div class="grow"></div>
-    <div class="tabs2"><button class="btn on" data-ct="memes" data-i18n="ui.col.memes">Memes</button><button class="btn" data-ct="rel" data-i18n="ui.col.reliquias">Reliquias</button><button class="btn" data-ct="evo" data-i18n="ui.col.evoluciones">Evoluciones</button><button class="btn" data-ct="tro" data-i18n="ui.col.trofeos">Trofeos 🔒</button></div>
+    <div class="tabs2"><button class="btn on" data-ct="memes" data-i18n="ui.col.memes">Memes</button><button class="btn" data-ct="rel" data-i18n="ui.col.asesores">Asesores</button><button class="btn" data-ct="evo" data-i18n="ui.col.evoluciones">Evoluciones</button><button class="btn" data-ct="tro" data-i18n="ui.col.trofeos">Trofeos 🔒</button></div>
     <button class="btn" id="b-corpus" data-memever hidden data-i18n="ui.col.tu-corpus">Tu corpus</button>
     <button class="btn" id="b-col-back" data-i18n="ui.col.volver">Volver</button></div>
   <div class="filters" id="col-filters"></div>
@@ -980,6 +997,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 // Idioma antes de dibujar nada: el elegido, el del navegador o el de la bandera guardada (fase I2)
 window.CORRUPTO_I18N_LISTO=(function(){try{const b=CORRUPTO_BANDERAS.leer();return CORRUPTO_I18N.iniciar({pais:(b&&b.tipo==='pais'&&b.codigo)||(window.CORRUPTO_LOCALE&&CORRUPTO_LOCALE.pais)||'',documento:true})}catch(e){return Promise.resolve()}})();
 </script>
+<script src="/reliquias.js"></script>
 <script src="/motor.js"></script>
 <script src="/formacion.js"></script>
 <script src="/nan.js"></script>
@@ -1174,10 +1192,11 @@ function famOrder(l){return POOL.filter(r=>r[2]===l&&!STARTERS.has(r[0])).map(r=
 function famPts(l){return Math.floor((S.fam||[0,0,0,0,0,0])[l]||0)}
 function memeReq(id){const r=POOL.find(x=>x[0]===id);if(!r||STARTERS.has(id))return 0;return FAM_T[Math.min(FAM_T.length-1,famOrder(r[2]).indexOf(id))]}
 function memeUnlocked(id){const r=POOL.find(x=>x[0]===id);if(!r)return true;return STARTERS.has(id)||famPts(r[2])>=memeReq(id)}
-const MAX_LVL=12;
+const MAX_LVL=17; // nivel visible 21 (el 4 es el 0 interno)
 // XP para estar en ese nivel. Una partida completa sin ganar ronda 90–110;
 // una victoria buena, ~160; una limpia, ~200. Ninguna partida pasa de 240.
-const LVL_XP=[0,80,190,450,700,1100,1600,2200,2900,3700,4500,5300,6200];
+// Del 4 al 16 la XP no cambió al llevar el juego al 21 (9 dic 2026): nadie pierde nivel.
+const LVL_XP=[0,80,190,450,700,1100,1600,2200,2900,3700,4500,5300,6200,7200,8400,9800,11400,13200];
 function lvlFromXp(x){let n=0;while(n<MAX_LVL&&x>=LVL_XP[n+1])n++;return n}
 function lvlBase(n){return n<=0?0:LVL_XP[Math.min(MAX_LVL,n)]}
 // Nivel 7 (interno 3) pide, además de la XP, ganar una partida: hasta entonces se queda en el 6.
@@ -1192,6 +1211,55 @@ function advUnlocked(id){return gLevel()>=advReq(id)}
 function plays(id){return (S.mp||{})[id]||0}
 function mastery(id){const p=plays(id);return MASTERY.filter(t=>p>=t).length}
 function unlockSnapshot(){return {m:POOL.filter(r=>memeUnlocked(r[0])).map(r=>r[0]),a:ADV.filter(a=>advUnlocked(a.id)).map(a=>a.id),lv:gLevel()}}
+
+/* =========================================================
+   GRIMORIO — las 72 reliquias, también para las personas
+   - Cada victoria (libre o reto del día, desde el nivel 4) abre una página para siempre: la del día,
+     o la siguiente que te falte (la misma regla que los agentes).
+   - Las páginas que aparecen como premio en una partida se quedan si la ganas.
+   - Se llevan hasta relSlots() al empezar una partida libre. El reto del día todavía no las usa:
+     hace falta separar el azar de la ciudad del de tu mazo (fase I3).
+   ========================================================= */
+const REL_SLOTS=[[14,3],[11,2],[8,1]]; // nivel visible → reliquias que llevas (propuesta del 9 dic 2026)
+function relSlots(){const lv=campDone()?dispLv(gLevel()):0;for(const [n,k] of REL_SLOTS)if(lv>=n)return k;return 0}
+function relSlotsEn(k){const x=REL_SLOTS.slice().reverse().find(([,j])=>j>=k);return x?x[0]:null}
+function grim(){if(!Array.isArray(S.grim))S.grim=[];return S.grim}
+function relDe(id){return typeof RELIQ!=='undefined'?RELIQ.find(r=>r.id===id)||null:null}
+function relPaginaNueva(dia){const t=grim();const b=((((dia||1)-1)%72)+72)%72;for(let k=0;k<72;k++){const id='r'+String((b+k)%72+1).padStart(2,'0');if(!t.includes(id))return id}return null}
+function relElegidas(){const t=grim();return (S.relSel||[]).filter(id=>t.includes(id)).slice(0,relSlots())}
+function relTexto(r){const l=(window.CORRUPTO_I18N&&CORRUPTO_I18N.actual)||'es';try{return relFx(r,!/^es\b/.test(l))}catch(e){return ''}}
+// quien llega al primer hueco sin ninguna página recibe la del día, para no llegar con las manos vacías
+function relAsegurar(){if(relSlots()>0&&!grim().length&&typeof RELIQ!=='undefined'){const id=relPaginaNueva(dayNum());if(id){grim().push(id);save()}}}
+function relEquipar(){
+  G.rel=undefined;G.relOn=false;
+  if(tipoPartida()!=='libre'||relSlots()<1||typeof RELIQ==='undefined')return;
+  relAsegurar();G.rel=relElegidas();G.relIni=G.rel.slice();G.relOn=true;
+}
+// al terminar: si ganaste, se quedan las encontradas y se abre una página nueva
+function relCierre(win){
+  if(!win||G.lv||G.tut||!campDone()||typeof RELIQ==='undefined')return [];
+  const t=grim(),nuevas=[];
+  for(const id of (G.relFound||[]))if(!t.includes(id)){t.push(id);nuevas.push(id)}
+  const id=relPaginaNueva(G.daily||dayNum());if(id&&!t.includes(id)){t.push(id);nuevas.push(id)}
+  return nuevas;
+}
+function grimBoton(){
+  const g=$('#grim-grp');if(!g)return;const k=relSlots(),ok=G&&!G.daily&&!G.lv&&k>0;
+  g.hidden=!ok;if(ok)$('#b-grim').textContent=tt('ui.grim.boton',{k:relElegidas().length,n:k});
+}
+function abrirGrimorio(){
+  const k=relSlots(),t=grim().map(relDe).filter(Boolean).sort((a,b)=>a.p-b.p),sel=relElegidas();
+  $('#gr-eye').textContent=tt('ui.grim.eye',{t:t.length});
+  const prox=relSlotsEn(k+1);
+  $('#gr-sub').textContent=tt('ui.grim.sub',{n:k})+(prox?' '+tt('ui.grim.prox_hueco',{n:prox}):'');
+  $('#gr-list').innerHTML=t.length?t.map(r=>`<button class="relcard ${sel.includes(r.id)?'on':''}" data-rel="${r.id}" aria-pressed="${sel.includes(r.id)}"><span class="eyebrow">${tt('ui.grim.pagina',{p:r.p})} · ${esc(RELIQ_HX[r.hx][/^es\b/.test((window.CORRUPTO_I18N&&CORRUPTO_I18N.actual)||'es')?0:1])}</span><b>${esc(r.n)}</b><span>${esc(relTexto(r))}</span><i>${esc(r.l)}</i></button>`).join(''):`<p class="hint">${tt('ui.grim.vacio')}</p>`;
+  $('#grim').hidden=false;
+}
+function grimToggle(id){
+  const k=relSlots();let sel=relElegidas();
+  if(sel.includes(id))sel=sel.filter(x=>x!==id);else{sel.push(id);while(sel.length>k)sel.shift()}
+  S.relSel=sel;save();abrirGrimorio();grimBoton();
+}
 
 /* =========================================================
    CARTAS
@@ -1220,10 +1288,12 @@ function renderCand(){
       <div class="trait bad">${c.flaw.t} · ${c.flaw.id==='pasado'?tt('ui.cand.odio_en',{d:D[c.pastD].n}):c.flaw.d}</div>
     </div></button>`).join('');
   const b=G.boss;
+  grimBoton();
   $('#rivalbar').innerHTML=`${faceSVG(b.face,90)}<div style="min-width:0"><div class="eyebrow c-odio">${tt('ui.cand.te_espera')}</div><h3 style="font-size:22px">${b.n} · ${b.t}</h3><div class="hint" style="margin-top:4px">${esc(b.rule)}</div></div>`;
 }
 function tipoPartida(){return !G?'':G.lv?'nivel':G.daily?'dia':'libre'}
 function startRun(ci){
+  relEquipar();
   mStartRun(ci);G.t0=Date.now();
   if(window.MEDIR)MEDIR('partida_inicio',{tipo:tipoPartida(),nivelForm:G.lv||0,nivel:nivelActual(),cand:G.cand.trait.id,defecto:G.cand.flaw.id,jefe:G.boss.id,corpus:UPOOL.length});
   if(G.daily){S.daily=S.daily||{};S.daily[G.daily]={started:true}}
@@ -1264,6 +1334,8 @@ function renderRun(){
 }
 function renderAdvs(){
   let h='';for(let i=0;i<5;i++){const a=ADV.find(x=>x.id===G.adv[i]);h+=a?`<div class="adv" data-tip="${esc(a.n)}|${esc(a.d)}${a.id==='pauta'?` ${tt('ui.run.pauta_ahora',{n:G.pauta})}`:''}" id="adv-${a.id}">${a.ab}</div>`:'<div class="adv empty">+</div>'}
+  // reliquias del grimorio: las que llevaste y las que encontraste en esta partida
+  if(G.rel&&G.rel.length)h+=G.rel.map(relDe).filter(Boolean).map(r=>`<div class="relchip${(G.relFound||[]).includes(r.id)?' nueva':''}" data-tip="${esc(tt('ui.grim.pagina',{p:r.p})+' · '+r.n)}|${esc(relTexto(r))}">${r.p}</div>`).join('');
   $('#advs').innerHTML=h;
 }
 function centroid(i){const p=POLY[i];return [p.reduce((a,x)=>a+x[0],0)/p.length,p.reduce((a,x)=>a+x[1],0)/p.length]}
@@ -1520,6 +1592,7 @@ function openReward(retomar){
   $('#rw-title').textContent=elite?tt('ui.premio.elige_asesor'):tt('ui.premio.suma_algo');
   $('#offers').innerHTML=offers.map((o,i)=>{
     if(o.k==='adv')return `<button class="offer" data-o="${i}" style="--lc:var(--warn)"><span class="kind">${tt('ui.premio.asesor')} · ${G.adv.length}/5</span><h3>${esc(o.a.n)}</h3><span>${esc(o.a.d)}</span></button>`;
+    if(o.k==='rel')return `<button class="offer" data-o="${i}" style="--lc:var(--rel)"><span class="kind">${tt('ui.premio.reliquia',{p:o.r.p})}</span><h3>${esc(o.r.n)}</h3><span>${esc(relTexto(o.r))}</span><span class="hint" style="font-size:11px">${tt('ui.premio.reliquia_queda')}</span></button>`;
     const c=mk(o.r,-1);const partner=EVO.find(e=>(e.a===c.id&&G.deck.some(x=>x.id===e.b))||(e.b===c.id&&G.deck.some(x=>x.id===e.a)));
     return `<button class="offer" data-o="${i}" style="--lc:${LC[c.lin]}"><span class="kind">${LIN[c.lin]}${String(c.id).startsWith('u:')?' · '+tt('ui.premio.de_tu_corpus'):''}${o.encaja!=null?` · ${tt('ui.premio.encaja_leak',{d:D[o.encaja].n})}`:''}</span><span class="meme">${memeSVG(c)}</span><h3>${esc(c.name)}</h3><span class="modo-l">${modoIcon(c.modo)} ${MODO_ES[c.modo]}</span>${partner?`<span class="mono c-warn" style="font-size:11px">⚡ ${tt('ui.premio.evoluciona_mazo')}</span>`:''}</button>`;
   }).join('');
@@ -1527,7 +1600,7 @@ function openReward(retomar){
 }
 function takeOffer(i){
   const o=mTakeOffer(i);if(!o)return;
-  if(window.MEDIR)MEDIR('premio',{tipo:o.k==='adv'?'asesor':String(o.r[0]).startsWith('u:')?'meme_propio':'meme',id:o.k==='adv'?o.a.id:String(o.r[0]).startsWith('u:')?'propio':o.r[0],mes:G.month,tipoPartida:tipoPartida()});
+  if(window.MEDIR)MEDIR('premio',{tipo:o.k==='adv'?'asesor':o.k==='rel'?'reliquia':String(o.r[0]).startsWith('u:')?'meme_propio':'meme',id:o.k==='adv'?o.a.id:o.k==='rel'?o.r.id:String(o.r[0]).startsWith('u:')?'propio':o.r[0],mes:G.month,tipoPartida:tipoPartida()});
   sfx.buy();afterReward();
 }
 function afterReward(){$('#reward').hidden=true;tutHit('reward');nextMonth()}
@@ -1551,7 +1624,7 @@ function endRun(kind,f){
     S.log=S.log||[];S.log.unshift(row);S.log=S.log.slice(0,60);
     const lv0=gLevel();S.xp=(S.xp||0)+xpGain;if(win&&!S.lv7&&lvlFromXp(S.xp)>=LV_GATE)S.lv7=Date.now();S.fam=S.fam||[0,0,0,0,0,0];(G.famRun||[]).forEach((v,i)=>S.fam[i]+=v);
     const s1=unlockSnapshot(),s0=G.snap0||s1;
-    G.newUnl={m:s1.m.filter(x=>!s0.m.includes(x)),a:s1.a.filter(x=>!s0.a.includes(x)),lv:s1.lv>lv0?s1.lv:0,xp:xpGain};
+    G.newUnl={m:s1.m.filter(x=>!s0.m.includes(x)),a:s1.a.filter(x=>!s0.a.includes(x)),lv:s1.lv>lv0?s1.lv:0,xp:xpGain,rel:relCierre(win||kind==='purpura')};
     G.netRow=row;
   }
   save();
@@ -1564,7 +1637,7 @@ function endRun(kind,f){
     [tt('ui.fin.odio_max'),maxO,'c-odio'],
     [tt('ui.fin.asesores'),G.adv.length,'c-warn'],
   ].map(([k,v,c])=>`<div><span class="eyebrow">${k}</span><b class="num ${c}">${v}</b></div>`).join('');
-  const nu=G.newUnl;const unlTxt=nu?[`+${nf(nu.xp)} XP · ${tt('ui.fin.nivel_n',{n:dispLv(gLevel())})}${nu.lv?' · '+tt('ui.fin.subiste'):''}`,...nu.m.map(id=>`🔓 ${tt('ui.fin.meme_nuevo')}: ${esc(POOL.find(r=>r[0]===id)[1])}`),...nu.a.map(id=>`🔓 ${tt('ui.fin.reliquia_nueva')}: ${esc(ADV.find(a=>a.id===id).n)}`)]:[];
+  const nu=G.newUnl;const unlTxt=nu?[`+${nf(nu.xp)} XP · ${tt('ui.fin.nivel_n',{n:dispLv(gLevel())})}${nu.lv?' · '+tt('ui.fin.subiste'):''}`,...nu.m.map(id=>`🔓 ${tt('ui.fin.meme_nuevo')}: ${esc(POOL.find(r=>r[0]===id)[1])}`),...nu.a.map(id=>`🔓 ${tt('ui.fin.asesor_nuevo')}: ${esc(ADV.find(a=>a.id===id).n)}`),...(nu.rel||[]).map(relDe).filter(Boolean).map(r=>`📜 ${tt('ui.fin.pagina_nueva',{p:r.p})}: ${esc(r.n)}${relSlots()?'':' · '+tt('ui.fin.pagina_desde',{n:REL_SLOTS[REL_SLOTS.length-1][0]})}`)]:[];
   $('#e-extra').innerHTML=unlTxt.map(x=>`<div class="unlock">▸ ${x}</div>`).join('')+[G.evolved.length?`⚡ ${tt('ui.fin.evoluciones')}: ${G.evolved.map(esc).join(', ')}`:''].filter(Boolean).map(x=>`<div>▸ ${x}</div>`).join('');
   drawHist();
   netEndLine();
@@ -1767,7 +1840,7 @@ function lvlBoxHTML(){
   const lv=gLevel(),x=S.xp||0,a=lvlBase(lv),maxed=lv>=MAX_LVL,b=maxed?a:lvlBase(lv+1);
   const pct=maxed?100:Math.min(100,Math.max(0,(x-a)/(b-a)*100));
   const nextRelic=ADV.reduce((m,r)=>{const n=advReq(r.id);return n>lv&&n<m?n:m},99);
-  const hint=lv7Bloqueado()?`${nf(x)} XP · ${tt('ui.nivel.gana_7')}`:maxed?`${nf(x)} XP · ${tt('ui.nivel.maximo')}`:`${nf(x)} / ${nf(b)} XP${nextRelic<99?` · ${tt('ui.nivel.prox_reliquia',{n:dispLv(nextRelic)})}`:''}`;
+  const hint=lv7Bloqueado()?`${nf(x)} XP · ${tt('ui.nivel.gana_7')}`:maxed?`${nf(x)} XP · ${tt('ui.nivel.maximo')}`:`${nf(x)} / ${nf(b)} XP${nextRelic<99?` · ${tt('ui.nivel.prox_asesor',{n:dispLv(nextRelic)})}`:''}`;
   return `<div><span class="eyebrow">${tt('ui.nivel.nivel')}</span><b style="font-family:var(--f-display);font-size:26px;display:block">${dispLv(lv)}</b></div><div><div class="xp"><i style="width:${pct}%"></i></div><div class="hint mono">${hint}</div></div>
    <div class="famrow" style="flex:1;min-width:300px">${LIN.map((l,i)=>{const p=famPts(i),nx=famOrder(i).map(memeReq).find(t=>t>p);return `<div><span style="color:${LC[i]}">${l}</span> ${p}${nx?`/${nx}`:' ✓'}<div class="b"><i style="width:${nx?Math.min(100,p/nx*100):100}%;background:${LC[i]}"></i></div></div>`}).join('')}</div>`;
 }
@@ -1795,7 +1868,7 @@ function renderCol(){
   const slice=items.slice(COL.page*per,COL.page*per+per);let g='';
   if(COL.tab==='memes')g=slice.map(({row,evo})=>{const un=evo?!!S.evos[row[0]]:memeUnlocked(row[0]);const c=mk(row,-1);const lv=mastery(row[0]);
     return `<button class="citem ${un?'':'locked'} ${COL.sel===row[0]?'sel':''}" data-ci="${row[0]}" style="--lc:${LC[row[2]]}">${un&&lv?`<span class="lv">${tt('ui.col.nv',{n:lv})}</span>`:''}<span class="lin">${LIN[row[2]]}${evo?' · ⚡':''}</span><span class="meme">${memeSVG(c)}</span><span class="nm">${un?esc(row[1]):'???'}</span><span class="hint mono" style="font-size:10px">${un?`${modoIcon(row[7])} ${MODO_ES[row[7]]}`:evo?tt('ui.col.evo_sin'):`🔒 ${tt('ui.col.pts_de',{n:memeReq(row[0]),f:LIN[row[2]]})}`}</span></button>`}).join('');
-  if(COL.tab==='rel')g=slice.map(a=>{const un=advUnlocked(a.id);return `<button class="citem ${un?'':'locked'} ${COL.sel===a.id?'sel':''}" data-ci="${a.id}" style="--lc:var(--warn)"><span class="lin">${tt('ui.col.reliquia')}</span><span style="font-family:var(--f-display);font-size:30px;color:${un?'var(--warn)':'var(--line)'}">${un?a.ab:'??'}</span><span class="nm">${un?esc(a.n):'???'}</span><span class="hint" style="font-size:11px">${un?esc(a.d):`🔒 ${tt('ui.col.nivel_n',{n:dispLv(advReq(a.id))})}`}</span></button>`}).join('');
+  if(COL.tab==='rel')g=slice.map(a=>{const un=advUnlocked(a.id);return `<button class="citem ${un?'':'locked'} ${COL.sel===a.id?'sel':''}" data-ci="${a.id}" style="--lc:var(--warn)"><span class="lin">${tt('ui.col.asesor')}</span><span style="font-family:var(--f-display);font-size:30px;color:${un?'var(--warn)':'var(--line)'}">${un?a.ab:'??'}</span><span class="nm">${un?esc(a.n):'???'}</span><span class="hint" style="font-size:11px">${un?esc(a.d):`🔒 ${tt('ui.col.nivel_n',{n:dispLv(advReq(a.id))})}`}</span></button>`}).join('');
   if(COL.tab==='evo')g=slice.map(e=>{const un=!!S.evos[e.c[0]];const A=rowOf(e.a),B=rowOf(e.b);return `<button class="citem ${un?'':'locked'}" data-ci="${e.c[0]}" style="--lc:${LC[e.c[2]]}"><span class="lin">${tt('ui.col.evolucion')}</span><span class="meme">${memeSVG(mk(e.c,-1))}</span><span class="nm">${un?esc(e.c[1]):'???'}</span><span class="hint" style="font-size:11px">${un?EVO.filter(x=>x.c[0]===e.c[0]).map(x=>`${esc(rowOf(x.a)[1])} + ${esc(rowOf(x.b)[1])}`).join(' · '+tt('ui.col.o')+' '):tt('ui.col.un_mas_un',{a:LIN[A[2]],b:LIN[B[2]]})}</span></button>`}).join('');
   if(COL.tab==='tro')g=`<div style="grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;text-align:center"><div><div style="font-family:var(--f-display);font-size:40px;color:var(--line)">🔒 ${tt('ui.col.trofeos_grid')}</div><div class="hint">${tt('ui.col.trofeos_txt')}</div></div></div>`;
   $('#col-grid').innerHTML=g||'<div class="hint" style="grid-column:1/-1">'+tt('ui.col.nada')+'</div>';
@@ -1804,8 +1877,8 @@ function renderCol(){
 }
 function renderColDetail(){
   const el=$('#col-detail');const id=COL.sel;
-  if(!id||COL.tab==='tro'){el.innerHTML=`<div class="eyebrow">${tt('ui.col.detalle')}</div><p class="hint" style="margin:0">${tt('ui.col.toca_elemento')}</p><div class="kv" style="margin-top:8px"><span>${tt('ui.col.memes')}</span><b>${POOL.filter(r=>memeUnlocked(r[0])).length} / ${POOL.length}</b><span>${tt('ui.col.reliquias')}</span><b>${ADV.filter(a=>advUnlocked(a.id)).length} / ${ADV.length}</b><span>${tt('ui.col.evoluciones')}</span><b>${Object.keys(S.evos).length} / ${new Set(EVO.map(e=>e.c[0])).size}</b><span>${tt('ui.col.partidas')}</span><b>${S.runs}</b></div><p class="hint" style="margin:6px 0 0">${tt('ui.col.como_desbloquear')}</p>`;return}
-  if(COL.tab==='rel'){const a=ADV.find(x=>x.id===id);const un=advUnlocked(id);el.innerHTML=`<div class="eyebrow">${tt('ui.col.reliquia')}</div><h3>${un?esc(a.n):'???'}</h3><p style="margin:0">${un?esc(a.d):tt('ui.col.bloqueada')}</p><div class="kv"><span>${tt('ui.col.se_desbloquea')}</span><b>${advReq(id)?tt('ui.col.nivel_n',{n:dispLv(advReq(id))}):tt('ui.col.desde_inicio')}</b><span>${tt('ui.col.elegida')}</span><b>${tt('ui.col.veces',{n:(S.log||[]).filter(r=>(r.asesores||[]).includes(a.n)).length})}</b></div>`;return}
+  if(!id||COL.tab==='tro'){el.innerHTML=`<div class="eyebrow">${tt('ui.col.detalle')}</div><p class="hint" style="margin:0">${tt('ui.col.toca_elemento')}</p><div class="kv" style="margin-top:8px"><span>${tt('ui.col.memes')}</span><b>${POOL.filter(r=>memeUnlocked(r[0])).length} / ${POOL.length}</b><span>${tt('ui.col.asesores')}</span><b>${ADV.filter(a=>advUnlocked(a.id)).length} / ${ADV.length}</b><span>${tt('ui.col.evoluciones')}</span><b>${Object.keys(S.evos).length} / ${new Set(EVO.map(e=>e.c[0])).size}</b><span>${tt('ui.col.partidas')}</span><b>${S.runs}</b></div><p class="hint" style="margin:6px 0 0">${tt('ui.col.como_desbloquear')}</p>`;return}
+  if(COL.tab==='rel'){const a=ADV.find(x=>x.id===id);const un=advUnlocked(id);el.innerHTML=`<div class="eyebrow">${tt('ui.col.asesor')}</div><h3>${un?esc(a.n):'???'}</h3><p style="margin:0">${un?esc(a.d):tt('ui.col.bloqueada')}</p><div class="kv"><span>${tt('ui.col.se_desbloquea')}</span><b>${advReq(id)?tt('ui.col.nivel_n',{n:dispLv(advReq(id))}):tt('ui.col.desde_inicio')}</b><span>${tt('ui.col.elegida')}</span><b>${tt('ui.col.veces',{n:(S.log||[]).filter(r=>(r.asesores||[]).includes(a.n)).length})}</b></div>`;return}
   const row=rowOf(id);const evo=!POOL.find(r=>r[0]===id);const un=evo?!!S.evos[id]:memeUnlocked(id);const c=mk(row,-1);
   const evs=EVO.filter(e=>e.a===id||e.b===id||e.c[0]===id);
   el.innerHTML=`<span class="meme">${memeSVG(c)}</span><div class="eyebrow" style="color:${LC[row[2]]}">${LIN[row[2]]}${evo?' · '+tt('ui.col.evolucion'):''}</div><h3>${un?esc(row[1]):'???'}</h3>${un?`<p class="hint" style="margin:0">${esc(row[8])}</p>
@@ -1920,6 +1993,9 @@ $('#splash').onclick=closeSplash;$('#el-verdict').onclick=closeElection;
 $('#b-home').onclick=()=>{music.stop();renderCasa();show('casa')};
 $('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;if(window.MEDIR&&G&&G.cand)MEDIR('partida_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,resultado:'abandono',mes:G.month,puntos:0,habla:G.total||0,seg:G.t0?Math.round((Date.now()-G.t0)/1000):0,nivel:nivelActual()});if(G&&!G.lv&&!G.tut)borrarPartida();G=null;music.stop();renderCasa();show('casa')};
 $('#b-cand-back').onclick=()=>{renderCasa();show('casa')};
+$('#b-grim').onclick=abrirGrimorio;
+$('#b-grim-x').onclick=()=>{$('#grim').hidden=true};
+$('#grim').addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(b){grimToggle(b.dataset.rel);return}if(e.target.id==='grim')$('#grim').hidden=true});
 $('#b-help').onclick=()=>show('help');
 $('#b-tut').onclick=()=>{show('casa');openLvPick()};
 $('#lvpick').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b){$('#lvpick').hidden=true;startLevel(+b.dataset.lv);return}if(e.target.id==='lvpick'||e.target.closest('[data-lvclose]'))$('#lvpick').hidden=true});
@@ -1980,6 +2056,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#share').hidden){if(e.key==='Escape')$('#share').hidden=true;return}
   if(!$('#elec').hidden){if((e.key==='Enter'||e.key===' ')&&!$('#el-verdict').hidden){e.preventDefault();closeElection()}return}
   if(!$('#lvpick').hidden){if(e.key==='Escape')$('#lvpick').hidden=true;return}
+  if(!$('#grim').hidden){if(e.key==='Escape'||e.key==='Enter')$('#grim').hidden=true;return}
   if(!$('#diario').hidden){if(e.key==='Escape')$('#diario').hidden=true;return}
   if(!$('#ficha').hidden){if(e.key==='Escape')$('#ficha').hidden=true;return}
   if(!$('#portada').hidden){hidePortada()}

@@ -198,6 +198,15 @@ Antes de la campaña libre (nivel 4) hay tres partidas guiadas. Su avance va en 
 
 Si cambias memes, cuotas o reglas, vuelve a comprobar el nivel 1: pega `scripts/comprobar-nivel1.js` en la consola del navegador con el juego abierto; tiene que dar `bad: []` y `noReach: []`.
 
+## Niveles del 4 al 21 y el grimorio de las personas
+
+Desde el 9 de diciembre de 2026 el juego llega al nivel 21 (`MAX_LVL=17` interno; el visible es el interno + 4). La XP del 4 al 16 no cambió, así nadie pierde nivel; del 17 al 21 pide 7.200, 8.400, 9.800, 11.400 y 13.200. Cada nivel del 5 al 15 abre un asesor (en la interfaz se llaman «asesores», no «reliquias»). Qué abre cada nivel y cuántas partidas lleva llegar está en la hoja de ruta.
+
+Las 72 reliquias del grimorio también son para las personas (`GRIMORIO` en `src/index.html`):
+- **Ganar páginas.** Cada victoria desde el nivel 4, libre o del reto del día, abre una página para siempre: la del día o la siguiente que falte, la misma regla que los agentes (`paginaParaVictoria` en `api/_lib/liga.js`, comprobado en los tests). Las páginas que aparecen como premio en una partida libre (meses 2, 5, 7 y 10) se quedan si la ganas. Quien llega al primer hueco sin páginas recibe la del día.
+- **Llevarlas.** En la pantalla de candidatos, «Reliquias k/n» abre el grimorio: 1 desde el nivel 8, 2 desde el 11 y 3 desde el 14 (`REL_SLOTS`). Se guardan en `S.grim` y `S.relSel`.
+- **Dónde no.** La formación y el reto del día se juegan sin reliquias: el reto las tendrá cuando el azar de la ciudad y el de cada mazo vayan separados (fase I3).
+
 ## Joaquín K. Galturn y NaN
 
 Galturn guía los niveles 1–3 (retrato 2D y texto que se escribe solo; la voz está apagada por ahora) y aparece en las partidas libres: al empezar, en el primer ??? de la partida, en los meses de jefe, en las elecciones y al final.
@@ -243,7 +252,7 @@ Cualquier agente que pueda abrir páginas puede jugar el reto del día: se le pi
   - puesto entre todos los jugadores del día, humanos y agentes, si hay 5 o más: top 10 % +2, mitad de arriba +1, último cuarto −1;
   - cada día sin jugar el reto, −1 (se calcula al leer, con `elo_dia`); el ELO no baja de 0.
 - **Hora dorada.** Una hora al día entre las 8:00 y las 23:00 de Madrid, distinta cada día (sale de un hash del número de reto) y la misma para todos. Empezar el reto en esa hora da +1 ELO. Se anuncia la de hoy y la de mañana, así los agentes se programan, y además reparte la carga a lo largo del día.
-- **Las 72 reliquias del grimorio.** `src/reliquias.js` tiene los datos; el motor los lee de `G.rel` y por ahora solo las usan los agentes. Cada reliquia es una página del grimorio de Galturn con un ángel (los 72 nombres), un demonio (la Goetia) y una transformación de Wukong. Su hilo dominante dice cómo juega: el Ángel ordena, el Demonio da poder con un precio, Wukong esquiva. Los efectos son datos (`fx`) y el texto se genera a partir de ellos.
+- **Las 72 reliquias del grimorio.** `src/reliquias.js` tiene los datos; el motor los lee de `G.rel`; las usan los agentes y, desde el nivel 8, las personas (ver «Niveles del 4 al 21 y el grimorio de las personas»). Cada reliquia es una página del grimorio de Galturn con un ángel (los 72 nombres), un demonio (la Goetia) y una transformación de Wukong. Su hilo dominante dice cómo juega: el Ángel ordena, el Demonio da poder con un precio, Wukong esquiva. Los efectos son datos (`fx`) y el texto se genera a partir de ellos.
   - **Ganar:** cada victoria en el reto del día inscribe la *página del día* (`(día − 1) mód 72 + 1`, o la siguiente que falte), y esa no se pierde nunca.
   - **Encontrar:** en cualquier partida aparece una página entre los premios de los meses 2, 5, 7 y 10. Vale para esa partida, y queda inscrita si terminas un reto del día con ELO 12 o más. Si el ELO baja de 12, se pierden las encontradas.
   - **Llevar:** hasta 3 por partida (`&reliquias=r07,r22,r51`).

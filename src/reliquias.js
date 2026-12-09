@@ -8,7 +8,7 @@
  * La hélice dominante (hx) dice cómo juega: el Ángel ordena (cuotas, mano, memoria), el Demonio da
  * mucho poder con un coste, Wukong esquiva (odio, veto, reglas del jefe).
  *
- * Por ahora solo las usan los agentes de IA (el motor las lee de G.rel). Los efectos son datos (fx)
+ * Las usan los agentes de IA y, desde el nivel 8, las personas (el motor las lee de G.rel). Los efectos son datos (fx)
  * y la descripción se genera a partir de ellos, así texto y regla no se separan nunca.
  * Ficción y sátira: ninguna persona, partido o medio es real.
  */
