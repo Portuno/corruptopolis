@@ -13,7 +13,6 @@ const M = [[0,1,-2,2,-1,0],[0,-1,-2,2,-1,2],[1,0,2,1,-2,-2],[1,1,-2,-2,2,0],[-1,
 const MODO = ['strike','echo','astroturf','deepfake'];
 const P = [[2,0,-1,1],[-1,2,1,0],[1,-1,0,2],[0,1,-1,-1],[1,1,-1,1],[-1,1,2,0]];
 const MODO_Q = [0,0,1,2];
-const A09 = ['El presupuesto de convivencia se fue en publicidad institucional.','Pisos de 25 m² a precio de chalet: los jóvenes ya no alquilan, heredan o se van.','Ofrecen empleo fijo discontinuo garantizado a cambio de fichaje biométrico.','Medicamentos a precio libre: la farmacia del Muelle cobra por pastilla.','Se filtra que el censo se vende por portal y escalera.','Un comité de moderación aprueba cada publicación antes de salir.','Un juzgado retransmite en directo y es lo más visto de la semana.','Apagón programado en los barrios que no votaron bien.','Proponen que el Meme de la Semana lo elija el Gobierno.','Desahucio exprés en el Muelle: la policía llegó antes que la orden.','Huelga de Cercanías: el Régimen fija servicios mínimos del 90%.','Vacunación obligatoria con multa y QR en la puerta.','Requisa digital: piden desbloquear el móvil en cada control.','Trending oculto: las métricas desaparecen de la red oficial.','Cita previa obligatoria para todo, con espera de seis meses.','Un centro de datos gasta más agua que tres barrios juntos.','Un deepfake del candidato opositor circula por los grupos de la familia.','Cuota de minutos por facción en la televisión pública.','Ordenanza de silencio: prohibidos campanas y tambores de Semana Santa.','Escolta armada para la procesión de la Virgen del Muelle.','Toque de queda en la Marina «por maniobras».','La Universidad pierde su presupuesto por un tuit.','El Polideportivo se vende a un fondo de inversión con sede en Andorrilla.','Se filtran los chats del Cabildo con los ultras del Fondo Sur.','Un portal entero de pisos turísticos: candados de llaves y ni un vecino.','El Cabildo inaugura por tercera vez la misma rotonda.','Las comisiones de unas mascarillas aparecen en una cuenta de Andorrilla.','El jefe de gabinete vive en un ático del Cabildo a precio de mercado de 1998.','El Cabildo cede la gestión de los papeles a una facción «ya que no hay dinero».','Atestado policial: un cuchillo de untar y un táper de hummus, «armas de la acampada».','Un exministro fuma en rueda de prensa mientras le leen el sumario.','El Régimen anuncia el eclipse como un logro de gestión.','Los fijos discontinuos desaparecen de la estadística del paro: el Régimen celebra el pleno empleo.','El aceite se vende en la joyería del Muelle, al lado de los relojes.','Para pedir cita previa en la Oficina de Empleo hay que pedir antes cita previa.','Se alquila habitación en un pasillo del Ensanche: 400 € y sin ventana.','El tren de Cercanías ya cuesta más que el vuelo al mismo sitio.','El Cabildo retira el belén de la plaza y pone una rotonda con luces.','La falla de este año indulta al ninot del Régimen por «voto popular».','Un hilo mítico del foro desvela los gastos de representación del Cabildo.'];
 const RULE_MONTHS = [4,8,12];
 const VETO = 12;
 const PADRON = [.14,.21,.13,.19,.16,.17];
@@ -66,38 +65,20 @@ function tramo(m){return m<=4?0:m<=8?1:2}
  *    gente, el arreglo) con plazo; el arreglo es un ??? propio con dos finales, y cada final deja un favor.
  *    Si se pasa un plazo, la misión falla y su distrito te lo cobra (+2 de odio).
  *  - Reputación (por distrito) y atributos (puntería, audacia, arraigo) son palabras, no números. */
-const HERIDAS={
-  periodista:{t:'El dosier de las cloacas'},bots:{t:'La granja de bots'},hacker:{t:'El censo robado'},
-  sobre:{t:'El sobre gordo',sabe:1},atico:{t:'El ático de 1998',sabe:1}
-};
 const HERIDA_CIERRE=5, HERIDA_V=2;
-const QUESTS=[
-  {id:'puerto',d:0,n:'Las grúas del Puerto',desde:2,
-   pasos:[
-     {t:'El problema',txt:'La naviera quiere automatizar las grúas y los estibadores amenazan con huelga.',obj:'Juega un meme en el Puerto.',plazo:2},
-     {t:'La gente',txt:'Las familias de los estibadores te piden que des la cara.',obj:'Juega dos memes en el Puerto el mismo mes y que su odio acabe en 6 o menos.',plazo:2},
-     {t:'El arreglo',txt:'La asamblea decide mañana.',obj:'Atiende el ??? del Puerto: es la asamblea.',plazo:1}],
-   fin:{who:'Asamblea de estibadores',t:'La naviera ofrece grúas automáticas y prejubilaciones. Los estibadores quieren huelga. ¿Con quién estás?',
-     si:['Con los estibadores','Favor del muelle: +20 habla a lo que juegues en el Puerto el resto de la campaña · +2 odio en el Cabildo'],
-     no:['Con la naviera','Favor de la naviera: +1 cambio de mano cada mes · +3 odio en el Puerto']}},
-  {id:'cabildo',d:1,n:'La moción de la Biblioteca',desde:6,
-   pasos:[
-     {t:'El problema',txt:'El pleno del Cabildo vota vender el edificio de la Biblioteca Municipal a un fondo.',obj:'Juega un meme de la familia Verbo, donde sea.',plazo:2},
-     {t:'La gente',txt:'Las bibliotecarias recogen firmas en la puerta del Cabildo.',obj:'Juega en el Cabildo un meme que encaje ahí (encaje positivo).',plazo:2},
-     {t:'El arreglo',txt:'Mañana se vota la moción.',obj:'Atiende el ??? del Cabildo: es la votación.',plazo:1}],
-   fin:{who:'Portavoz de la plataforma de la Biblioteca',t:'Mañana se vota la venta. Puedes pararla en la calle o negociarla en los despachos.',
-     si:['Parar la venta en la calle','Favor de la Biblioteca: +2 viral a los memes de la familia Verbo el resto de la campaña · +2 odio en el Cabildo'],
-     no:['Negociar en los despachos','Favor del pleno: la cuota de cada mes de regla (4, 8 y 12) baja un 10 % · +1 odio en todas las facciones']}}
-];
-const FAVORES={muelle:'+20 habla en el Puerto',naviera:'+1 cambio de mano cada mes',biblioteca:'+2 viral a los memes Verbo',pleno:'cuota −10 % en los meses de regla'};
+// Textos para personas (fase I2.3): salen de los catálogos, claves motor.*. En el navegador, en el idioma
+// del jugador; en el servidor (agentes), en español: api/_lib/motor.js carga i18n.js con es.json.
+function tx(k,v){const I=typeof globalThis!=='undefined'&&globalThis.CORRUPTO_I18N;return I?I.t(k,v):k}
+// Textos del paquete con huecos {x} (noticias de eventos): el paquete ya los trae en su idioma
+function PT(k,v){let s=(typeof PACK_TXT!=='undefined'&&PACK_TXT[k])||k;for(const x in v||{})s=s.split('{'+x+'}').join(v[x]);return s}
 function fichaOn(){return v2()&&!G.tut&&!G.lv}
 function fav(id){return !!(G.favores&&G.favores.includes(id))}
 function herida(d){return !!(G.heridas&&G.heridas.some(h=>h.d===d))}
 function abrirHerida(id,d){
   if(!fichaOn()||!HERIDAS[id])return;G.heridas=G.heridas||[];if(G.heridas.some(h=>h.id===id))return;
   G.heridas.push({id,d,t:HERIDAS[id].t,mes:G.month});
-  news(`<b>HERIDA</b> · «${esc(HERIDAS[id].t)}» queda abierta en ${D[d].n}: −${HERIDA_V} viral a lo que juegues ahí hasta que des la cara.`);
-  diarioNota(`Herida abierta en ${D[d].n}: ${HERIDAS[id].t}.`);
+  news(tx('motor.herida.abre',{t:esc(HERIDAS[id].t),d:D[d].n,v:String(HERIDA_V)}));
+  diarioNota(tx('motor.diario.herida_abre',{d:D[d].n,t:HERIDAS[id].t}));
 }
 function questPaso(q){const st=G.quests&&G.quests[q.id];return st&&st.estado==='activa'?q.pasos[st.paso]:null}
 // Al empezar el mes: se abren misiones y, si una está en el arreglo, su ??? aparece en su distrito
@@ -105,7 +86,7 @@ function questMes(){
   if(!fichaOn())return;G.quests=G.quests||{};G.qQuest=null;
   for(const q of QUESTS){
     let st=G.quests[q.id];
-    if(!st&&G.month===q.desde){st=G.quests[q.id]={paso:0,hasta:G.month+q.pasos[0].plazo-1,estado:'activa'};news(`<b>MISIÓN</b> · ${esc(q.n)}: ${esc(q.pasos[0].txt)}`)}
+    if(!st&&G.month===q.desde){st=G.quests[q.id]={paso:0,hasta:G.month+q.pasos[0].plazo-1,estado:'activa'};news(tx('motor.mision.paso',{n:esc(q.n),txt:esc(q.pasos[0].txt)}))}
     if(st&&st.estado==='activa'&&st.paso===2&&G.qQuest==null)G.qQuest=q.d;
   }
 }
@@ -115,7 +96,7 @@ function questLanzar(R){
   const en=d=>R.ev.filter(e=>e.d===d);
   if(G.heridas&&G.heridas.length){
     const cerradas=G.heridas.filter(h=>en(h.d).length&&G.odio[h.d]<=HERIDA_CIERRE);
-    for(const h of cerradas){news(`<b>HERIDA</b> · Diste la cara en ${D[h.d].n}: «${esc(h.t)}» se cierra.`);diarioNota(`Cerraste la herida de ${D[h.d].n}.`)}
+    for(const h of cerradas){news(tx('motor.herida.cierra',{d:D[h.d].n,t:esc(h.t)}));diarioNota(tx('motor.diario.herida_cierra',{d:D[h.d].n}))}
     G.heridas=G.heridas.filter(h=>!cerradas.includes(h));
   }
   for(const q of QUESTS){
@@ -125,8 +106,8 @@ function questLanzar(R){
     if(q.id==='puerto'&&st.paso===1)ok=en(0).length>=2&&G.odio[0]<=6;
     if(q.id==='cabildo'&&st.paso===0)ok=R.ev.some(e=>e.card.lin===4);
     if(q.id==='cabildo'&&st.paso===1)ok=en(1).some(e=>e.m>=1);
-    if(ok){st.paso++;st.hasta=G.month+q.pasos[st.paso].plazo;news(`<b>MISIÓN</b> · ${esc(q.n)}: ${esc(q.pasos[st.paso].txt)}`);diarioNota(`${q.n}: paso cumplido.`)}
-    else if(G.month>=st.hasta){st.estado='fallida';G.odio[q.d]+=2;news(`<b>MISIÓN</b> · ${esc(q.n)} fracasa: ${D[q.d].n} se acuerda de quién no apareció (+2 de odio).`);diarioNota(`${q.n}: fracasó.`)}
+    if(ok){st.paso++;st.hasta=G.month+q.pasos[st.paso].plazo;news(tx('motor.mision.paso',{n:esc(q.n),txt:esc(q.pasos[st.paso].txt)}));diarioNota(tx('motor.diario.mision_paso',{n:q.n}))}
+    else if(G.month>=st.hasta){st.estado='fallida';G.odio[q.d]+=2;news(tx('motor.mision.fracasa',{n:esc(q.n),d:D[q.d].n}));diarioNota(tx('motor.diario.mision_fracaso',{n:q.n}))}
   }
 }
 // El ??? del arreglo: sin dados (la cara del que habla no gasta azar)
@@ -140,15 +121,15 @@ function questFin(qid,si){
   (G.favores=G.favores||[]).push(fv);st.estado='cumplida';st.final=si?'si':'no';
   if(qid==='puerto'){if(si)G.odio[1]+=2;else G.odio[0]+=3}
   else{if(si)G.odio[1]+=2;else odioAll(1)}
-  news(`<b>MISIÓN</b> · ${esc(q.n)}: ${esc(si?q.fin.si[0]:q.fin.no[0])}. Ganas un favor: ${FAVORES[fv]}.`);
+  news(tx('motor.mision.favor',{n:esc(q.n),op:esc(si?q.fin.si[0]:q.fin.no[0]),favor:FAVORES[fv]}));
   G.qQuest=null;
 }
 // Palabras de la ficha
 function reputacion(d){const o=G.odio[d],m=(G.board[d]||[]).length;
-  return o>=10?'al borde':o>=8?'te odian':m>=2&&o<=3?'te quieren':m>=1&&o<=5?'te conocen':m===0&&o<=3?'te ignoran':'te toleran'}
+  return tx('motor.rep.'+(o>=10?'al_borde':o>=8?'te_odian':m>=2&&o<=3?'te_quieren':m>=1&&o<=5?'te_conocen':m===0&&o<=3?'te_ignoran':'te_toleran'))}
 function atributos(){
   const h=G.hist||[],r=h.length?h.reduce((a,x)=>a+Math.min(3,x.q?x.T/x.q:1),0)/h.length:0,roce=G.roces|0,mem=(G.board||[]).reduce((a,l)=>a+l.length,0);
-  return {punteria:!h.length?'por ver':r>=1.6?'certera':r>=1.15?'justa':'al límite',audacia:!h.length?'por ver':roce>=3?'temeraria':roce>=1?'atrevida':'prudente',arraigo:mem>=7?'arraigada':mem>=3?'conocida':'de paso'};
+  return {punteria:tx('motor.atr.'+(!h.length?'por_ver':r>=1.6?'certera':r>=1.15?'justa':'al_limite')),audacia:tx('motor.atr.'+(!h.length?'por_ver':roce>=3?'temeraria':roce>=1?'atrevida':'prudente')),arraigo:tx('motor.atr.'+(mem>=7?'arraigada':mem>=3?'conocida':'de_paso'))};
 }
 
 function cantoRegimen(){
@@ -156,26 +137,26 @@ function cantoRegimen(){
   let decl=G.counter;if(miente){do{decl=ri(6)}while(decl===G.counter)}
   let sena=decl;if(rnd()>=(miente?.3:.7)){do{sena=ri(6)}while(sena===decl)}
   G.canto={decl,verdad:!miente,sena,real:G.counter,querido:null,visto:false,yo:null};
-  tirada('canto del Régimen',`«cae en ${D[decl].n}» (${miente?'farol: cae en '+D[G.counter].n:'verdad'}) · seña ${D[sena].n}`);
+  tirada('canto del Régimen',`«cae en ${D[decl].n}» (${miente?'farol: cae en '+D[G.counter].n:'verdad'}) · seña ${D[sena].n}`); // i18n: no (registro técnico)
 }
 // Dónde cae el contra-meme según lo que sabe el jugador (lo cantado, mientras no se revele)
 function contraVisto(){return G.canto&&!G.canto.visto?G.canto.decl:G.counter}
 function mQuerer(si){
   const c=G.canto;if(!c||c.querido!=null||G.phase!=='play')return null;
-  c.querido=!!si;tirada(si?'quiero':'no quiero',D[c.decl].n);
-  if(!si){news(`<b>TRUCO</b> · No quieres. ${esc(G.boss.t)} se guarda la carta.`);return {querido:false}}
+  c.querido=!!si;tirada(si?'quiero':'no quiero',D[c.decl].n); // i18n: no
+  if(!si){news(tx('motor.truco.no_quiero',{t:esc(G.boss.t)}));return {querido:false}}
   c.visto=true;
   if(!c.verdad){const d=G.odio.indexOf(Math.max(...G.odio)),baja=Math.min(2,G.odio[d]);G.odio[d]-=baja;
-    news(`<b>TRUCO</b> · ¡Mentía! Su contra-meme cae en ${D[G.counter].n}.${baja?` ${D[d].n} se calma: −${baja} de odio.`:''}`);
+    news(tx('motor.truco.mentia',{d:D[G.counter].n})+(baja?' '+tx('motor.truco.calma',{d:D[d].n,n:String(baja)}):''));
     return {querido:true,mentia:true,real:G.counter,d,baja}}
-  G.odio[c.decl]+=2;news(`<b>TRUCO</b> · Decía la verdad: cae en ${D[c.decl].n}. Te lo cobra: +2 de odio ahí.`);
+  G.odio[c.decl]+=2;news(tx('motor.truco.verdad',{d:D[c.decl].n}));
   return {querido:true,mentia:false,real:G.counter,d:c.decl}
 }
 function mCantar(d){
   const c=G.canto;if(!c||c.yo||G.phase!=='play'||!(d>=0&&d<6))return null;
-  const creido=G.creible!==false;c.yo={d,creido};tirada('tu canto',`${D[d].n} (${creido?'te creen':'no te creen'})`);
-  if(creido){G.counter=d;c.visto=true;news(`<b>TRUCO</b> · ${esc(G.boss.t)} te cree y mueve su contra-meme a ${D[d].n}.`)}
-  else news(`<b>TRUCO</b> · ${esc(G.boss.t)} ya no te cree: el contra-meme sigue donde estaba.`);
+  const creido=G.creible!==false;c.yo={d,creido};tirada('tu canto',`${D[d].n} (${creido?'te creen':'no te creen'})`); // i18n: no
+  if(creido){G.counter=d;c.visto=true;news(tx('motor.truco.te_cree',{t:esc(G.boss.t),d:D[d].n}))}
+  else news(tx('motor.truco.no_te_cree',{t:esc(G.boss.t)}));
   return c.yo
 }
 function seedHash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h|0}
@@ -249,10 +230,10 @@ function mStartRun(ci){
   Object.assign(G,{nx:freshNx(),cur:freshNx(),evUsed:[],seeAll:false,purpura:null,elec:null,used:{},qq:null,light:[0,0,0,0,0,0],cand:c,month:1,odio:[0,0,0,0,0,0],adv:[],pauta:0,board:[[],[],[],[],[],[]],ticker:[],total:0,best:0,evolved:[],hist:[],uid:0,hand:[],placed:[],swaps:0,phase:'play'});
   if(fl('pasado'))G.odio[c.pastD]=4;
   if(G.lv||G.tut)G.reglas=1;
-  G.evMonths=[3+ri(2),pick([6,8]),10+ri(2)];tirada('meses con ???',G.evMonths.join(', '));
+  G.evMonths=[3+ri(2),pick([6,8]),10+ri(2)];tirada('meses con ???',G.evMonths.join(', ')); // i18n: no (registro técnico)
   G.deck=[];
   for(let l=0;l<6;l++){shuffle(POOL.filter(r=>r[2]===l&&canMeme(r[0]))).slice(0,2).forEach(r=>G.deck.push(mk(r,G.uid++)))}
-  tirada('mazo inicial',G.deck.map(c=>c.id).join(', '));
+  tirada('mazo inicial',G.deck.map(c=>c.id).join(', ')); // i18n: no (registro técnico)
   // uno de tus memes empieza en el mazo
   if(!freeAll()&&UPOOL.length)G.deck.push(mk(pick(UPOOL),G.uid++));
   G.famRun=[0,0,0,0,0,0];
@@ -261,13 +242,13 @@ function mStartRun(ci){
   if(c.trait.id==='millonario')G.adv.push(pick(ADV.filter(a=>canAdv(a.id))).id);
   for(let k=0;k<rx('adv');k++){const pool=ADV.filter(a=>!G.adv.includes(a.id)&&canAdv(a.id));if(pool.length&&G.adv.length<5)G.adv.push(pick(pool).id)}
   if(G.lv)lvSetup();
-  news(`<b>${pick(DIARIOS)}</b> · ${esc(c.name)} lanza su candidatura: «${esc(c.slogan)}»`);
+  news(tx('motor.noticia.candidatura',{diario:pick(DIARIOS),c:esc(c.name),lema:esc(c.slogan)}));
 }
 function mStartMonth(){
   G.cur=G.nx||freshNx();G.nx=freshNx();
   G.qq=null;if(G.evMonths&&G.evMonths.includes(G.month)){const a=ri(6);let b;do{b=ri(6)}while(b===a);G.qq=[a,b];tirada('???',`${D[a].n} y ${D[b].n}`)}
   G.placed=[];G.swaps=Math.max(0,(G.cand.trait.id==='militante'?2:1)+G.cur.sw+rx('swap')+(fav('naviera')?1:0));G.sel=-1;G.bardeo=null;
-  if((G.month===4||G.month===8)&&rx('reset')){odioAll(-rx('reset'));news(`<b>GRIMORIO</b> · La ciudad olvida: el odio baja ${rx('reset')} en todas partes.`)}
+  if((G.month===4||G.month===8)&&rx('reset')){odioAll(-rx('reset'));news(tx('motor.grimorio.olvida',{n:String(rx('reset'))}))}
   if(v2()&&G.prox&&G.prox.mes===G.month){G.leak=G.prox.leak}
   else G.leak={d:G.month===1?1:ri(6),t:G.month===1?A09[0]:pick(A09.slice(1))};
   do{G.counter=ri(6)}while(G.counter===G.leak.d);
@@ -277,19 +258,19 @@ function mStartMonth(){
     if(G.boss.id==='desaforado'){const d=ri(6);G.mix[d]=mixRandom(1.8);G.bardeo=d}
   }
   tirada('leak',D[G.leak.d].n);tirada('contra-meme',D[G.counter].n);
-  if(G.banned>=0)tirada('familia censurada',LIN[G.banned]);if(G.bardeo!=null&&ruleOn()&&G.boss.id==='desaforado')tirada('bardeo',D[G.bardeo].n);
+  if(G.banned>=0)tirada('familia censurada',LIN[G.banned]);if(G.bardeo!=null&&ruleOn()&&G.boss.id==='desaforado')tirada('bardeo',D[G.bardeo].n); // i18n: no (registro técnico)
   if(v2())cantoRegimen();
   questMes();
   // v2 · pronóstico: el leak (y la familia censurada, si toca) del mes que viene se sortean ya y se anuncian
   if(v2()&&G.month<12){const m2=G.month+1;G.prox={mes:m2,leak:{d:ri(6),t:pick(A09.slice(1))},ban:G.boss.id==='profeta'&&RULE_MONTHS.includes(m2)?ri(6):-1};
-    tirada('pronóstico',`mes ${m2}: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?`, censura ${LIN[G.prox.ban]}`:''}`)}
+    tirada('pronóstico',`mes ${m2}: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?`, censura ${LIN[G.prox.ban]}`:''}`)} // i18n: no (registro técnico)
   else if(v2())G.prox=null;
   if(G.lv)lvMonth();
   deal();
   if(G.lv)lvAfterDeal();
-  if(G.qq)news(`<b>???</b> · Algo pasa en ${D[G.qq[0]].n} y en ${D[G.qq[1]].n}. Solo puedes atender uno.`);
-  news(`<b>${pick(DIARIOS)}</b> · LEAK en ${D[G.leak.d].n}: ${esc(G.leak.t)}`);
-  if(ruleOn())news(`<b>${esc(G.boss.t)}</b> activa su regla: ${esc(G.boss.rule.split(':')[0])}.`);
+  if(G.qq)news(tx('motor.qq',{a:D[G.qq[0]].n,b:D[G.qq[1]].n}));
+  news(tx('motor.noticia.leak',{diario:pick(DIARIOS),d:D[G.leak.d].n,t:esc(G.leak.t)}));
+  if(ruleOn())news(tx('motor.noticia.regla',{t:esc(G.boss.t),regla:esc(G.boss.rule.split(':')[0])}));
   else if(G.month>1)news(`<b>${esc(G.boss.n)}</b> · «${esc(G.boss.taunts[(G.month+G.seed.length)%G.boss.taunts.length])}»`);
 }
 function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}
@@ -301,7 +282,7 @@ function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}
   (G.hand||[]).forEach(c=>{if(G.deck.some(x=>x.uid===c.uid)&&!G.descarte.includes(c.uid))G.descarte.push(c.uid)});
   const hand=[];
   while(hand.length<n){
-    if(!G.bolsa.length){const disp=G.descarte.filter(u=>!hand.includes(u));if(!disp.length)break;G.bolsa=shuffle(disp);G.descarte=G.descarte.filter(u=>hand.includes(u));G.barajes=(G.barajes||0)+1;tirada('se baraja el descarte',`${G.bolsa.length} memes vuelven a la bolsa`)}
+    if(!G.bolsa.length){const disp=G.descarte.filter(u=>!hand.includes(u));if(!disp.length)break;G.bolsa=shuffle(disp);G.descarte=G.descarte.filter(u=>hand.includes(u));G.barajes=(G.barajes||0)+1;tirada('se baraja el descarte',`${G.bolsa.length} memes vuelven a la bolsa`)} // i18n: no (registro técnico)
     hand.push(G.bolsa.shift());
   }
   // Garantía de censura: si el Profeta prohíbe una familia, la mano trae al menos 3 memes jugables cuando la bolsa los tiene
@@ -312,11 +293,11 @@ function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}
 }
 // Mantiene la bolsa al día con el mazo: lo que entra al mazo entra a la bolsa (en un sitio al azar), lo que sale, sale.
 function bolsaSync(){
-  if(!G.bolsa){G.bolsa=shuffle(G.deck.map(c=>c.uid));G.descarte=[];G.barajes=0;tirada('bolsa inicial',`${G.bolsa.length} memes`);return}
+  if(!G.bolsa){G.bolsa=shuffle(G.deck.map(c=>c.uid));G.descarte=[];G.barajes=0;tirada('bolsa inicial',`${G.bolsa.length} memes`);return} // i18n: no (registro técnico)
   const vivos=new Set(G.deck.map(c=>c.uid));
   G.bolsa=G.bolsa.filter(u=>vivos.has(u));G.descarte=G.descarte.filter(u=>vivos.has(u));
   const enMano=new Set((G.hand||[]).map(c=>c.uid));
-  for(const c of G.deck)if(!G.bolsa.includes(c.uid)&&!G.descarte.includes(c.uid)&&!enMano.has(c.uid)){const k=ri(G.bolsa.length+1);G.bolsa.splice(k,0,c.uid);tirada('entra a la bolsa',`${c.id} (posición ${k+1} de ${G.bolsa.length})`)}
+  for(const c of G.deck)if(!G.bolsa.includes(c.uid)&&!G.descarte.includes(c.uid)&&!enMano.has(c.uid)){const k=ri(G.bolsa.length+1);G.bolsa.splice(k,0,c.uid);tirada('entra a la bolsa',`${c.id} (posición ${k+1} de ${G.bolsa.length})`)} // i18n: no (registro técnico)
 }
 // Composición pública: cuántos memes de cada familia quedan en la bolsa, y cuántos hay en el descarte
 function bolsaInfo(){
@@ -328,12 +309,12 @@ function bolsaInfo(){
 /* ---------- jugadas ---------- */
 // Motivo por el que no se puede poner esa carta ahí, o '' si se puede (sin reglas de la formación).
 function mPlaceError(i,d){
-  if(G.phase!=='play')return 'No es momento de jugar.';
-  const c=G.hand[i];if(!c)return 'Esa carta no está en tu mano.';
-  if(!(d>=0&&d<6))return 'Ese distrito no existe.';
-  if(G.placed.some(p=>p.card.uid===c.uid))return 'Esa carta ya está en el mapa.';
-  if(G.open&&!G.open.includes(d))return `${D[d].n} está cerrado.`;
-  if(G.placed.length>=maxPlays())return `Ya hay ${maxPlays()} memes en el mapa: es el máximo del mes.`;
+  if(G.phase!=='play')return tx('motor.error.no_momento');
+  const c=G.hand[i];if(!c)return tx('motor.error.no_en_mano');
+  if(!(d>=0&&d<6))return tx('motor.error.distrito');
+  if(G.placed.some(p=>p.card.uid===c.uid))return tx('motor.error.ya_en_mapa');
+  if(G.open&&!G.open.includes(d))return tx('motor.error.cerrado',{d:D[d].n});
+  if(G.placed.length>=maxPlays())return tx('motor.error.maximo',{n:String(maxPlays())});
   return '';
 }
 function mPlace(i,d){const e=mPlaceError(i,d);if(e)return e;G.placed.push({card:G.hand[i],d});G.sel=-1;return ''}
@@ -341,7 +322,7 @@ function mSwap(){if(G.swaps<=0||G.placed.length||G.phase!=='play')return false;G
 
 /* ---------- eventos ??? ---------- */
 function addCardId(id){const r=POOL.find(x=>x[0]===id);if(r&&!G.deck.some(c=>c.id===id))G.deck.push(mk(r,G.uid++))}
-function loseRandomCard(){if(G.deck.length>6){const k=ri(G.deck.length);news(`<b>MCC</b> · «${esc(G.deck[k].name)}» sale del mazo.`);G.deck.splice(k,1)}}
+function loseRandomCard(){if(G.deck.length>6){const k=ri(G.deck.length);news(tx('motor.mcc.sale',{m:esc(G.deck[k].name)}));G.deck.splice(k,1)}}
 function odioAll(n){G.odio=G.odio.map(o=>Math.max(0,o+n))}
 function applyEvent(ev,yes,d){
   const cur=G.cur;const od=(i,n)=>{G.odio[i]=Math.max(0,G.odio[i]+n)};
@@ -357,31 +338,31 @@ function applyEvent(ev,yes,d){
     case 'tio+':addCardId('cunao');od(d,1);break; case 'tio-':loseRandomCard();break;
     case 'favor+':od(d,-3);od(d===1?0:1,2);break; case 'favor-':od(d,2);break;
     case 'acto+':for(let i=0;i<6;i++)od(i,i===d?-3:1);break;
-    case 'sobre+':{const pool=ADV.filter(a=>!G.adv.includes(a.id)&&canAdv(a.id));if(G.adv.length<5&&pool.length)G.adv.push(pick(pool).id);if(rnd()<.5){od(d,4);news(`<b>El Paíz</b> · Se filtra el sobre de ${D[d].n}.`)}}break;
+    case 'sobre+':{const pool=ADV.filter(a=>!G.adv.includes(a.id)&&canAdv(a.id));if(G.adv.length<5&&pool.length)G.adv.push(pick(pool).id);if(rnd()<.5){od(d,4);news(PT('ev.sobre',{d:D[d].n}))}}break;
     case 'sobre-':od(d,1);break;
     case 'luz+':od(d,-3);G.light[d]=Math.min(1,G.light[d]+.5);cur.ap-=1;break; case 'luz-':od(d,2);break;
     case 'remera+':cur.h1+=60;break; case 'remera-':G.board.forEach(l=>l.forEach(b=>b.life++));break;
-    case 'debate+':{const w=rnd()<.5;cur.q*=w?.8:1.2;news(w?'<b>Telecirco 24h</b> · El candidato gana el debate.':'<b>Telecirco 24h</b> · El candidato se queda en blanco en el debate.')}break;
+    case 'debate+':{const w=rnd()<.5;cur.q*=w?.8:1.2;news(PT(w?'ev.debate_gana':'ev.debate_blanco'))}break;
     case 'debate-':odioAll(1);break;
     case 'hacker+':G.seeAll=true;od(d,3);break; case 'hacker-':odioAll(-1);break;
     case 'marcha+':od(d,-3);od(d===5?1:5,2);break; case 'marcha-':od(d,2);break;
     case 'encuesta+':cur.v+=3;cur.q*=1.1;break;
-    case 'abogado+':if(G.deck.length>6){let k=0;G.deck.forEach((c,i)=>{if(c.R<G.deck[k].R)k=i});news(`<b>MCC</b> · «${esc(G.deck[k].name)}» sale del mazo.`);G.deck.splice(k,1)}break;
+    case 'abogado+':if(G.deck.length>6){let k=0;G.deck.forEach((c,i)=>{if(c.R<G.deck[k].R)k=i});news(tx('motor.mcc.sale',{m:esc(G.deck[k].name)}));G.deck.splice(k,1)}break;
     case 'mural+':G.light[d]=Math.min(1,G.light[d]+.5);od(d,-1);break;
     case 'operativo+':od(d,-2);G.swaps=Math.max(0,G.swaps-1);break; case 'operativo-':od(d,3);cur.dv[d]+=4;break;
-    case 'mutacion+':{const c=pick(G.deck);c.R=Math.min(12,c.R+2);c.mutated=true;news(`<b>MCC</b> · «${esc(c.name)}» mutó: +2 de Resonancia.`)}break;
+    case 'mutacion+':{const c=pick(G.deck);c.R=Math.min(12,c.R+2);c.mutated=true;news(tx('motor.mcc.muto',{m:esc(c.name)}))}break;
     case 'filtracion+':cur.v+=3;odioAll(1);break; case 'filtracion-':G.light=G.light.map(l=>l*.6);break;
     case 'spot+':cur.ap+=1;loseRandomCard();break;
     case 'desahucio+':od(d,-4);od(d===0?1:0,2);break; case 'desahucio-':od(d,2);break;
     case 'rua+':cur.dv[d]+=4;od(d===4?2:4,1);break;
     case 'turistas+':od(d,-3);od(d===0?1:0,2);break; case 'turistas-':od(d,1);break;
     case 'acampada+':od(d,-4);od(d===5?1:5,2);break; case 'acampada-':od(d,1);break;
-    case 'atico+':cur.ap+=1;if(rnd()<.5){od(d,4);news(`<b>elDiario.ex</b> · Se publica el contrato del ático en ${D[d].n}.`)}break; case 'atico-':odioAll(-1);break;
+    case 'atico+':cur.ap+=1;if(rnd()<.5){od(d,4);news(PT('ev.atico',{d:D[d].n}))}break; case 'atico-':odioAll(-1);break;
     case 'eclipse+':odioAll(-2);cur.v-=2;break;
     case 'belen+':od(2,-3);od(4,2);break; case 'belen-':od(d,1);break;
-    case 'campanadas+':cur.v+=3;if(rnd()<.3){od(d,3);news(`<b>Telecirco 24h</b> · El candidato se atraganta con la tercera uva en ${D[d].n}.`)}break;
+    case 'campanadas+':cur.v+=3;if(rnd()<.3){od(d,3);news(PT('ev.campanadas',{d:D[d].n}))}break;
     case 'ninot+':addCardId('ninot');od(d,1);break; case 'ninot-':od(d,2);od(1,-1);break;
-    case 'cocina+':if(rnd()<.5){cur.v+=4;news('<b>Telecirco 24h</b> · El candidato gana la prueba de exteriores.')}else{od(d,3);news('<b>Diez Minutos y Medio</b> · El candidato, con la boca negra en prime time.')}break;
+    case 'cocina+':if(rnd()<.5){cur.v+=4;news(PT('ev.cocina_gana'))}else{od(d,3);news(PT('ev.cocina_pierde'))}break;
     case 'hilo+':addCardId('pole');od(d,2);break; case 'hilo-':od(d,-1);break;
   }
 }
@@ -399,12 +380,12 @@ function mOpenEvent(d){
 }
 function mAnswerEvent(yes){
   if(G.phase!=='event')return false;
-  if(G.ev&&G.ev.quest){questFin(G.ev.quest,yes);tirada('misión',`${G.ev.quest}: ${yes?G.ev.si[0]:G.ev.no[0]}`);diarioNota(`${D[G.evD].n}: ${yes?G.ev.si[0]:G.ev.no[0]}.`);G.phase='play';return true}
+  if(G.ev&&G.ev.quest){questFin(G.ev.quest,yes);tirada('misión',`${G.ev.quest}: ${yes?G.ev.si[0]:G.ev.no[0]}`);diarioNota(tx('motor.diario.mision_fin',{d:D[G.evD].n,op:yes?G.ev.si[0]:G.ev.no[0]}));G.phase='play';return true} // i18n: no (registro técnico)
   const od0=G.odio.slice();
   const rs0=G.rs;applyEvent(G.ev,yes,G.evD);if(rx('evento'))G.cur.evRel=1;
-  if(G.rs!==rs0)tirada('resultado del evento',`${G.ev.id}: ${G.ticker[0]?G.ticker[0].replace(/<[^>]+>/g,''):'sin novedad'}`);
+  if(G.rs!==rs0)tirada('resultado del evento',`${G.ev.id}: ${G.ticker[0]?G.ticker[0].replace(/<[^>]+>/g,''):'sin novedad'}`); // i18n: no (registro técnico)
   if(yes&&HERIDAS[G.ev.id]&&(!HERIDAS[G.ev.id].sabe||G.odio[G.evD]-od0[G.evD]>=4))abrirHerida(G.ev.id,G.evD);
-  diarioNota(`Atendiste el ??? de ${D[G.evD].n}: ${yes?G.ev.si[0]:G.ev.no[0]}.`);news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
+  diarioNota(tx('motor.diario.evento',{d:D[G.evD].n,op:yes?G.ev.si[0]:G.ev.no[0]}));news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
   G.qq=null;G.phase='play';
   return true;
 }
@@ -460,24 +441,24 @@ function turnScore(placed){
   const ev=placed.map(p=>({...p,...cardScore(p.card,p.d)}));
   const combos=[];
   const byLin={};ev.forEach(e=>byLin[e.card.lin]=(byLin[e.card.lin]||0)+1);
-  Object.entries(byLin).forEach(([l,n])=>{if(n===2)combos.push([`Combo ${LIN[l]}`,2]);if(n>=3)combos.push([`Tridente ${LIN[l]}`,5])});
+  Object.entries(byLin).forEach(([l,n])=>{if(n===2)combos.push([tx('motor.combo.combo',{fam:LIN[l]}),2]);if(n>=3)combos.push([tx('motor.combo.tridente',{fam:LIN[l]}),5])});
   const ds=[...new Set(ev.map(e=>e.d))];
   let pairs=0;for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)if(ADJ[ds[i]].includes(ds[j]))pairs++;
-  if(pairs)combos.push([`Cadena ×${pairs}`,pairs*(1+rx('cadena'))]);
+  if(pairs)combos.push([tx('motor.combo.cadena',{n:String(pairs)}),pairs*(1+rx('cadena'))]);
   const byModo={};ev.forEach(e=>byModo[e.card.modo]=(byModo[e.card.modo]||0)+1);
-  Object.entries(byModo).forEach(([m,n])=>{if(n>=3)combos.push([`Saturación de ${MODO_ES[m]}`,3])});
-  if(ev.length>ds.length)combos.push(['Doble golpe',2+rx('doble')]);
-  if(rx('vCombo')&&combos.length)combos.push(['Grimorio: combos',rx('vCombo')*combos.length]);
-  if(rx('vDist3')&&ds.length>=3)combos.push(['Grimorio: tres distritos',rx('vDist3')]);
+  Object.entries(byModo).forEach(([m,n])=>{if(n>=3)combos.push([tx('motor.combo.saturacion',{modo:MODO_ES[m]}),3])});
+  if(ev.length>ds.length)combos.push([tx('motor.combo.doble'),2+rx('doble')]);
+  if(rx('vCombo')&&combos.length)combos.push([tx('motor.combo.grim_combos'),rx('vCombo')*combos.length]);
+  if(rx('vDist3')&&ds.length>=3)combos.push([tx('motor.combo.grim_tres'),rx('vDist3')]);
   let persist=0;G.board.forEach(list=>list.forEach(b=>persist+=b.R*(has('bot')?10:5)));
   if(rx('hPers'))persist=Math.round(persist*(1+rx('hPers')));
   const x=[];
-  if(has('cm'))x.push(['Community Manager','cm',1.5]);
-  if(has('data')&&ds.length>=3)x.push(['Data Scientist','data',2]);
+  if(has('cm'))x.push([tx('motor.mult.cm'),'cm',1.5]);
+  if(has('data')&&ds.length>=3)x.push([tx('motor.mult.data'),'data',2]);
   if(G.cur&&G.cur.h1&&ev.length)ev[0].h+=G.cur.h1;
   if(rx('hFirst')&&ev.length)ev[0].h+=rx('hFirst');
-  if(rx('mult'))x.push(['Grimorio','rel',1+rx('mult')]);
-  if(G.month===12&&rx('elec'))x.push(['Grimorio (elecciones)','relE',1+rx('elec')]);
+  if(rx('mult'))x.push([tx('motor.mult.grim'),'rel',1+rx('mult')]);
+  if(G.month===12&&rx('elec'))x.push([tx('motor.mult.grim_elec'),'relE',1+rx('elec')]);
   const H=ev.reduce((a,e)=>a+e.h,0)+persist;
   const V=ev.reduce((a,e)=>a+e.v,0)+combos.reduce((a,c)=>a+c[1],0)+(has('pauta')?G.pauta:0);
   const T=Math.round(H*V*x.reduce((a,b)=>a*b[2],1));
@@ -488,9 +469,9 @@ function turnScore(placed){
 // Primera mitad: cuenta y reacciones de cada distrito (consume azar, escribe el teletipo).
 function mScore(){
   if(G.canto)G.canto.destapado=true;
-  if(G.canto&&!G.canto.visto){G.canto.visto=true;news(`<b>TRUCO</b> · Se destapa: el contra-meme ${G.canto.verdad?'caía donde dijo,':'no caía en '+D[G.canto.decl].n+', sino'} en ${D[G.counter].n}.`)}
+  if(G.canto&&!G.canto.visto){G.canto.visto=true;news(G.canto.verdad?tx('motor.truco.destapa_verdad',{d:D[G.counter].n}):tx('motor.truco.destapa_farol',{decl:D[G.canto.decl].n,d:D[G.counter].n}))}
   const R=turnScore(G.placed);R.q=quota(G.month);R.odio0=G.odio.slice();
-  R.reacts=R.ev.map(e=>{const txt=pick(REACT[e.pd]);news(`<b>${pick(DIARIOS)}</b> · «${esc(e.card.name)}» sacude ${D[e.d].n}. Los ${PUEBLO[e.pd]} responden: «${esc(txt)}»`);return txt});
+  R.reacts=R.ev.map(e=>{const txt=pick(REACT[e.pd]);news(tx('motor.noticia.sacude',{diario:pick(DIARIOS),m:esc(e.card.name),d:D[e.d].n,pueblo:PUEBLO[e.pd],r:esc(txt)}));return txt});
   return R;
 }
 // Segunda mitad: odio, memoria de la ciudad, luz, evoluciones. Devuelve {vetoF, evo, evos}.
@@ -500,7 +481,7 @@ function mApply(R){
   const touched=new Set(R.ev.map(e=>e.d));
   G.odio=G.odio.map((o,i)=>touched.has(i)?o:Math.max(0,o-1-rx('cool')));
   if(G.canto&&G.canto.yo){const y=G.canto.yo;y.cumplido=touched.has(y.d);
-    if(y.cumplido)G.creible=true;else{G.creible=false;G.odio[2]+=1;news(`<b>TRUCO</b> · Cantaste ${D[y.d].n} y no fuiste: la Iglesia te lo cobra, +1 de odio. Ya no te creen.`)}}
+    if(y.cumplido)G.creible=true;else{G.creible=false;G.odio[2]+=1;news(tx('motor.truco.farol_tuyo',{d:D[y.d].n,iglesia:D[2].n}))}}
   questLanzar(R);if(fichaOn()&&Math.max(...G.odio)>=9)G.roces=(G.roces|0)+1;
   G.board.forEach(l=>l.forEach(b=>b.life--));G.board=G.board.map(l=>l.filter(b=>b.life>0));
   const lifeAdj=fl('lento')?-1:0;
@@ -516,7 +497,7 @@ function mApply(R){
   for(const e of EVO){const a=played.find(c=>c.id===e.a),b=played.find(c=>c.id===e.b);
     if(a&&b){G.deck=G.deck.filter(c=>c.uid!==a.uid&&c.uid!==b.uid);G.deck.push(mk(e.c,G.uid++));G.evolved.push(e.c[1]);evos.push({id:e.c[0],name:e.c[1]})}}
   const evo=evos[evos.length-1]||null;
-  if(evo)news(`<b>EVOLUCIÓN</b> · Nace «${esc(evo.name)}». Ya está en tu mazo.`);
+  if(evo)news(tx('motor.evolucion',{m:esc(evo.name)}));
   let vetoF=G.odio.findIndex(o=>o>=vetoAt());
   while(vetoF>=0&&(G.escudo||0)<rx('escudo')){G.escudo=(G.escudo||0)+1;G.odio[vetoF]=9;news(`<b>GRIMORIO</b> · ${D[vetoF].n} iba a vetarte; una reliquia lo impidió. El odio vuelve a 9.`);vetoF=G.odio.findIndex(o=>o>=vetoAt())}
   return {vetoF,evo,evos};
@@ -554,29 +535,29 @@ function mOffers(){
 }
 function mTakeOffer(i){
   const o=G.offers&&G.offers[i];if(!o||G.phase!=='reward')return null;
-  if(o.k==='rel'){G.rel.push(o.r.id);(G.relFound=G.relFound||[]).push(o.r.id);news(`<b>GRIMORIO</b> · Aparece la página ${o.r.p}: «${esc(o.r.n)}».`)}
-  else if(o.k==='adv'){G.adv.push(o.a.id);news(`<b>MCC</b> · Se suma ${esc(o.a.n)} al equipo.`)}
-  else{G.deck.push(mk(o.r,G.uid++));news(`<b>MCC</b> · «${esc(o.r[1])}» entra al mazo.`)}
-  diarioNota(`Premio: ${o.k==='adv'?'se suma '+o.a.n:o.k==='rel'?'la reliquia '+o.r.n:'«'+o.r[1]+'» entra al mazo'}.`);
+  if(o.k==='rel'){G.rel.push(o.r.id);(G.relFound=G.relFound||[]).push(o.r.id);news(tx('motor.premio.reliquia',{p:String(o.r.p),n:esc(o.r.n)}))}
+  else if(o.k==='adv'){G.adv.push(o.a.id);news(tx('motor.premio.asesor',{n:esc(o.a.n)}))}
+  else{G.deck.push(mk(o.r,G.uid++));news(tx('motor.premio.meme',{m:esc(o.r[1])}))}
+  diarioNota(tx('motor.diario.premio',{x:o.k==='adv'?tx('motor.diario.premio_asesor',{n:o.a.n}):o.k==='rel'?tx('motor.diario.premio_reliquia',{n:o.r.n}):tx('motor.diario.premio_meme',{m:o.r[1]})}));
   return o;
 }
-function mSkipOffer(){if(G.phase!=='reward')return false;news('<b>MCC</b> · Mes sin refuerzos.');diarioNota('Sin premio este mes.');return true}
+function mSkipOffer(){if(G.phase!=='reward')return false;news(tx('motor.premio.nada'));diarioNota(tx('motor.diario.sin_premio'));return true}
 
 /* ---------- diario: tres líneas por mes, secas, sacadas del estado (sin adjetivos) ---------- */
 function diarioNota(t){(G.diarioPend=G.diarioPend||[]).push(t);const d=G.diario&&G.diario[G.diario.length-1];if(d&&d.mes===G.month&&G.phase==='reward')d.lineas.push(t)}
 function diarioMes(R){
   const D_=d=>D[d].n,maxO=Math.max(...G.odio),dO=G.odio.indexOf(maxO);
-  const l1=R.ev.length?`${MONTHS[G.month-1]}: ${R.ev.length} meme${R.ev.length>1?'s':''} (${R.ev.map(e=>`«${e.card.name}» en ${D_(e.d)}`).join(', ')}).`:`${MONTHS[G.month-1]}: ningún meme.`;
-  const l2=`Impacto ${R.T.toLocaleString('es-ES')} ${isElection()?'en las elecciones':`contra una cuota de ${R.q.toLocaleString('es-ES')} (${R.T>=R.q?'cumplida':'no cumplida'})`}. Odio más alto: ${maxO} en ${D_(dO)}.`;
+  const l1=R.ev.length?tx('motor.diario.memes',{mes:MONTHS[G.month-1],n:R.ev.length,lista:R.ev.map(e=>tx('motor.diario.jugada',{m:e.card.name,d:D_(e.d)})).join(', ')}):tx('motor.diario.ningun',{mes:MONTHS[G.month-1]});
+  const l2=tx(isElection()?'motor.diario.impacto_elec':'motor.diario.impacto',{t:R.T,q:R.q,estado:tx(R.T>=R.q?'motor.diario.cumplida':'motor.diario.no_cumplida'),o:String(maxO),d:D_(dO)});
   const extra=(G.diarioPend||[]).filter(x=>!/^Premio|^Sin premio/.test(x));G.diarioPend=[];
   (G.diario=G.diario||[]).push({mes:G.month,lineas:[l1,l2].concat(extra.length?[extra.join(' ')]:[])});
 }
 // El registro de tiradas como texto (para copiar, exportar o auditar una partida)
 function registroTexto(){
   const t=G.tiradas||[];
-  return `Corruptópolis · registro de tiradas · semilla ${G.seed} · reglas v${G.reglas||1}\n`+t.map(x=>`${String(x.n).padStart(3)} · mes ${String(x.mes).padStart(2)} · ${x.fase} · ${x.tipo}: ${x.valor} [rs ${x.rs}]`).join('\n');
+  return `Corruptópolis · registro de tiradas · semilla ${G.seed} · reglas v${G.reglas||1}\n`+t.map(x=>`${String(x.n).padStart(3)} · mes ${String(x.mes).padStart(2)} · ${x.fase} · ${x.tipo}: ${x.valor} [rs ${x.rs}]`).join('\n'); // i18n: no (registro técnico)
 }
-function diarioTexto(){return (G.diario||[]).map(d=>`${d.fin?'Final:':d.mes+'.'} ${d.lineas.join(' ')}`).join('\n')}
+function diarioTexto(){return (G.diario||[]).map(d=>`${d.fin?tx('motor.diario.final'):d.mes+'.'} ${d.lineas.join(' ')}`).join('\n')}
 function mNextMonth(){G.phase='play';G.month++;mStartMonth()}
 
 /* ---------- elecciones (mes 12): T = cuota secreta → 50 % ---------- */
@@ -609,7 +590,7 @@ function electionData(T,q){
   D.forEach((_,d)=>{const cs=chunks.filter(c=>c.d===d);const last=cs[2];const done=cs[0].v*cs[0].sh+cs[1].v*cs[1].sh;last.v=votes[d]-cs[0].v-cs[1].v;last.sh=(votes[d]*sh[d]-done)/last.v});
   chunks.sort((a,b)=>a.k-b.k||a.j-b.j);
   const boca=Math.max(20,Math.min(80,s+(rnd()-.5)*8));
-  tirada('recuento (solo presentación)',`${win?'gana':'pierde'} por impacto ${T} contra ${q}; boca de urna ${boca.toFixed(1)} %`);
+  tirada('recuento (solo presentación)',`${win?'gana':'pierde'} por impacto ${T} contra ${q}; boca de urna ${boca.toFixed(1)} %`); // i18n: no (registro técnico)
   return {s:fs,win,sh,votes,total,chunks,boca};
 }
 
@@ -619,21 +600,21 @@ function mVerdict(kind,f){
   const maxO=Math.max(...G.odio);
   let verdict,sub,col;
   if(kind==='win'&&G.purpura&&!rx('purpura'))kind='purpura';
-  if(kind==='purpura'){verdict='La púrpura es una excelente mortaja';col='#c98bff';sub=`${G.cand.name} ganó la elección… pero en ${MONTHS[G.purpura.m-1]} pidió perdón en ${D[G.purpura.d].n}. Cláusula oculta: en Corruptópolis el que se disculpa ya perdió. El Régimen anuló el resultado.`}
+  if(kind==='purpura'){verdict=tx('motor.ver.purpura');col='#c98bff';sub=tx('motor.ver.purpura_sub',{c:G.cand.name,mes:MONTHS[G.purpura.m-1],d:D[G.purpura.d].n})}
   else if(kind==='win'){
-    if(maxO<=6){verdict='Victoria de fondo';col='var(--ok)';sub=`${G.cand.name} gana la elección${G.elec?` con ${pctTxt(G.elec.s)}`:''}. Eres el nombre más hablado de Corruptópolis y ninguna facción te odia lo suficiente para vetarte.`}
-    else{verdict='Has ganado sucio';col='var(--warn)';sub=`${G.cand.name} le gana la elección a ${G.boss.n}${G.elec?` (${pctTxt(G.elec.s)} a ${pctTxt(100-G.elec.s)})`:''}, pero ${D[G.odio.indexOf(maxO)].n} no te lo va a perdonar.`}
-  }else if(kind==='lvok'){verdict='Aguantaste';col='var(--ok)';sub=`${G.cand.name} llegó al final del mes ${G.month} sin que ninguna facción le vetara.`}
-  else if(kind==='veto'){verdict='Vetado';col='var(--odio)';sub=`La facción de ${D[f].n} llegó a ${G.odio[f]} de odio y vetó a ${G.cand.name}. ${G.boss.n} ni tuvo que salir al balcón.`}
-  else if(G.elec){verdict='Derrota en las urnas';col='var(--odio)';sub=`${G.cand.name} sacó ${pctTxt(G.elec.s)} contra ${pctTxt(100-G.elec.s)} de ${G.boss.n}. La ciudad habló, pero no lo suficiente: ${G.boss.t} sigue en el poder.`}
-  else{verdict='Sin cuota';col='var(--odio)';sub=`En ${MONTHS[G.month-1]} la campaña no llegó a la cuota de habla. La ciudad cambió de tema y ${G.boss.t} sigue en el poder.`}
-  if(G.purpura&&kind==='win')sub+=' Pediste perdón, pero la púrpura no te alcanzó: una reliquia la desvió.';
-  else if(G.purpura&&kind!=='purpura')sub+=' Además, pediste perdón: aunque hubieras ganado, no te lo iban a dejar pasar.';
-  if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=` Te faltaron ${(q-last.T).toLocaleString('es-ES')} de habla.`}
+    if(maxO<=6){verdict=tx('motor.ver.fondo');col='var(--ok)';sub=tx(G.elec?'motor.ver.fondo_sub_pct':'motor.ver.fondo_sub',{c:G.cand.name,pct:G.elec?pctTxt(G.elec.s):''})}
+    else{verdict=tx('motor.ver.sucio');col='var(--warn)';sub=tx(G.elec?'motor.ver.sucio_sub_pct':'motor.ver.sucio_sub',{c:G.cand.name,boss:G.boss.n,p1:G.elec?pctTxt(G.elec.s):'',p2:G.elec?pctTxt(100-G.elec.s):'',d:D[G.odio.indexOf(maxO)].n})}
+  }else if(kind==='lvok'){verdict=tx('motor.ver.aguantaste');col='var(--ok)';sub=tx('motor.ver.aguantaste_sub',{c:G.cand.name,m:String(G.month)})}
+  else if(kind==='veto'){verdict=tx('motor.ver.vetado');col='var(--odio)';sub=tx('motor.ver.vetado_sub',{d:D[f].n,o:String(G.odio[f]),c:G.cand.name,boss:G.boss.n})}
+  else if(G.elec){verdict=tx('motor.ver.urnas');col='var(--odio)';sub=tx('motor.ver.urnas_sub',{c:G.cand.name,p1:pctTxt(G.elec.s),p2:pctTxt(100-G.elec.s),boss:G.boss.n,t:G.boss.t})}
+  else{verdict=tx('motor.ver.sin_cuota');col='var(--odio)';sub=tx('motor.ver.sin_cuota_sub',{mes:MONTHS[G.month-1],t:G.boss.t})}
+  if(G.purpura&&kind==='win')sub+=' '+tx('motor.ver.purpura_desviada');
+  else if(G.purpura&&kind!=='purpura')sub+=' '+tx('motor.ver.purpura_igual');
+  if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=' '+tx('motor.ver.faltaron',{n:q-last.T})}
   const win=kind==='win',clean=win&&maxO<=6,meses=(win||kind==='purpura'||G.elec)?12:G.month-1;
   const puntos=G.total+(win?3000:0)+(clean?2000:0)+meses*100;
   G.phase='end';G.endKind=kind;G.puntos=puntos;
-  (G.diario=G.diario||[]).push({mes:G.month,fin:true,lineas:[`${verdict}. ${puntos.toLocaleString('es-ES')} puntos.`]});
+  (G.diario=G.diario||[]).push({mes:G.month,fin:true,lineas:[tx('motor.diario.fin',{v:verdict,p:puntos})]});
   return {kind,verdict,sub,col,win,clean,meses,puntos,maxO};
 }
 function emojiGrid(){

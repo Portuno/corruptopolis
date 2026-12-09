@@ -17,6 +17,9 @@ function load() {
     'function lvQuota(m, q) { return q; }',
     'function lvSetup() {} function lvMonth() {} function lvAfterDeal() {}',
     'function memeUnlocked() { return true; } function advUnlocked() { return true; } function mastery() { return 0; }',
+    // Textos del motor (fase I2.3): el catálogo español, para que los agentes lean lo mismo que antes
+    read('src/i18n.js'),
+    `CORRUPTO_I18N.registrar('es', ${read('src/i18n/es.json')});`,
     read('src/packs/es-ES/datos.js'),
     read('src/reliquias.js'),
     read('src/motor.js'),

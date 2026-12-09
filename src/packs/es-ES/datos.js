@@ -352,3 +352,41 @@ function evText(t,d){return t.replace(/\{P\}/g,d===0?'el Cabildo':'el Puerto').r
 const ELEC_LINES=['Participación récord en los colegios','Falta por contar el voto por correo','Interventores denuncian papeletas con memes','El Régimen pide prudencia','La resistencia lo celebra antes de tiempo','Se cae la web de resultados, otra vez','Un interventor se durmió abrazado a la urna','Hay papeletas con pegatinas de ¡TORERO!','Colas de dos manzanas en la Marina','En la Universidad cuentan a mano y en voz alta','Llegan los votos del extranjero, tarde como siempre','El voto rural cambia la tendencia','Un interventor grita «la he liado parda» y se reinicia el recuento','En el foro ya hay hilo: «resultados en directo, pole»','Un presentador da las campanadas por error a las doce de la noche'];
 
 const STARTERS=new Set(['torero','cunao','npc','rana-vermu','rana-copium','rana-triste','ecce','relaxing','troll','tortilla','zulo','dospaneles','casta','sobre','pocodeporfavor','mapache','andorra','vineboom']);
+
+/* ---------- textos del paquete que usa el motor ----------
+ * Leaks de las reglas v2, heridas, misiones y favores de la ficha, y las noticias que deja cada evento.
+ * Antes vivían en src/motor.js; son lore de España, así que viajan con el paquete (fase I2.3).
+ * Las noticias llevan huecos {d} que el motor rellena (PT en src/motor.js). */
+const A09 = ['El presupuesto de convivencia se fue en publicidad institucional.','Pisos de 25 m² a precio de chalet: los jóvenes ya no alquilan, heredan o se van.','Ofrecen empleo fijo discontinuo garantizado a cambio de fichaje biométrico.','Medicamentos a precio libre: la farmacia del Muelle cobra por pastilla.','Se filtra que el censo se vende por portal y escalera.','Un comité de moderación aprueba cada publicación antes de salir.','Un juzgado retransmite en directo y es lo más visto de la semana.','Apagón programado en los barrios que no votaron bien.','Proponen que el Meme de la Semana lo elija el Gobierno.','Desahucio exprés en el Muelle: la policía llegó antes que la orden.','Huelga de Cercanías: el Régimen fija servicios mínimos del 90%.','Vacunación obligatoria con multa y QR en la puerta.','Requisa digital: piden desbloquear el móvil en cada control.','Trending oculto: las métricas desaparecen de la red oficial.','Cita previa obligatoria para todo, con espera de seis meses.','Un centro de datos gasta más agua que tres barrios juntos.','Un deepfake del candidato opositor circula por los grupos de la familia.','Cuota de minutos por facción en la televisión pública.','Ordenanza de silencio: prohibidos campanas y tambores de Semana Santa.','Escolta armada para la procesión de la Virgen del Muelle.','Toque de queda en la Marina «por maniobras».','La Universidad pierde su presupuesto por un tuit.','El Polideportivo se vende a un fondo de inversión con sede en Andorrilla.','Se filtran los chats del Cabildo con los ultras del Fondo Sur.','Un portal entero de pisos turísticos: candados de llaves y ni un vecino.','El Cabildo inaugura por tercera vez la misma rotonda.','Las comisiones de unas mascarillas aparecen en una cuenta de Andorrilla.','El jefe de gabinete vive en un ático del Cabildo a precio de mercado de 1998.','El Cabildo cede la gestión de los papeles a una facción «ya que no hay dinero».','Atestado policial: un cuchillo de untar y un táper de hummus, «armas de la acampada».','Un exministro fuma en rueda de prensa mientras le leen el sumario.','El Régimen anuncia el eclipse como un logro de gestión.','Los fijos discontinuos desaparecen de la estadística del paro: el Régimen celebra el pleno empleo.','El aceite se vende en la joyería del Muelle, al lado de los relojes.','Para pedir cita previa en la Oficina de Empleo hay que pedir antes cita previa.','Se alquila habitación en un pasillo del Ensanche: 400 € y sin ventana.','El tren de Cercanías ya cuesta más que el vuelo al mismo sitio.','El Cabildo retira el belén de la plaza y pone una rotonda con luces.','La falla de este año indulta al ninot del Régimen por «voto popular».','Un hilo mítico del foro desvela los gastos de representación del Cabildo.'];
+const HERIDAS={
+  periodista:{t:'El dosier de las cloacas'},bots:{t:'La granja de bots'},hacker:{t:'El censo robado'},
+  sobre:{t:'El sobre gordo',sabe:1},atico:{t:'El ático de 1998',sabe:1}
+};
+const QUESTS=[
+  {id:'puerto',d:0,n:'Las grúas del Puerto',desde:2,
+   pasos:[
+     {t:'El problema',txt:'La naviera quiere automatizar las grúas y los estibadores amenazan con huelga.',obj:'Juega un meme en el Puerto.',plazo:2},
+     {t:'La gente',txt:'Las familias de los estibadores te piden que des la cara.',obj:'Juega dos memes en el Puerto el mismo mes y que su odio acabe en 6 o menos.',plazo:2},
+     {t:'El arreglo',txt:'La asamblea decide mañana.',obj:'Atiende el ??? del Puerto: es la asamblea.',plazo:1}],
+   fin:{who:'Asamblea de estibadores',t:'La naviera ofrece grúas automáticas y prejubilaciones. Los estibadores quieren huelga. ¿Con quién estás?',
+     si:['Con los estibadores','Favor del muelle: +20 habla a lo que juegues en el Puerto el resto de la campaña · +2 odio en el Cabildo'],
+     no:['Con la naviera','Favor de la naviera: +1 cambio de mano cada mes · +3 odio en el Puerto']}},
+  {id:'cabildo',d:1,n:'La moción de la Biblioteca',desde:6,
+   pasos:[
+     {t:'El problema',txt:'El pleno del Cabildo vota vender el edificio de la Biblioteca Municipal a un fondo.',obj:'Juega un meme de la familia Verbo, donde sea.',plazo:2},
+     {t:'La gente',txt:'Las bibliotecarias recogen firmas en la puerta del Cabildo.',obj:'Juega en el Cabildo un meme que encaje ahí (encaje positivo).',plazo:2},
+     {t:'El arreglo',txt:'Mañana se vota la moción.',obj:'Atiende el ??? del Cabildo: es la votación.',plazo:1}],
+   fin:{who:'Portavoz de la plataforma de la Biblioteca',t:'Mañana se vota la venta. Puedes pararla en la calle o negociarla en los despachos.',
+     si:['Parar la venta en la calle','Favor de la Biblioteca: +2 viral a los memes de la familia Verbo el resto de la campaña · +2 odio en el Cabildo'],
+     no:['Negociar en los despachos','Favor del pleno: la cuota de cada mes de regla (4, 8 y 12) baja un 10 % · +1 odio en todas las facciones']}}
+];
+const FAVORES={muelle:'+20 habla en el Puerto',naviera:'+1 cambio de mano cada mes',biblioteca:'+2 viral a los memes Verbo',pleno:'cuota −10 % en los meses de regla'};
+const PACK_TXT={
+  'ev.sobre':'<b>El Paíz</b> · Se filtra el sobre de {d}.',
+  'ev.debate_gana':'<b>Telecirco 24h</b> · El candidato gana el debate.',
+  'ev.debate_blanco':'<b>Telecirco 24h</b> · El candidato se queda en blanco en el debate.',
+  'ev.atico':'<b>elDiario.ex</b> · Se publica el contrato del ático en {d}.',
+  'ev.campanadas':'<b>Telecirco 24h</b> · El candidato se atraganta con la tercera uva en {d}.',
+  'ev.cocina_gana':'<b>Telecirco 24h</b> · El candidato gana la prueba de exteriores.',
+  'ev.cocina_pierde':'<b>Diez Minutos y Medio</b> · El candidato, con la boca negra en prime time.',
+};

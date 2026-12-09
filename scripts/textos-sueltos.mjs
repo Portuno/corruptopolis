@@ -110,9 +110,9 @@ export function auditar(archivo) {
   } else {
     for (const c of cadenas(src)) if (pareceTexto(c.texto, c.tipo)) hallados.push({ linea: c.linea, texto: visible(c.texto).replace(/\s+/g, ' ').trim() });
   }
-  // fuera: lo que ya está dentro de tt('…') / t('…') (las claves), y duplicados exactos de la misma línea
-  const vistos = new Set();
-  return hallados.filter(h => { const k = h.linea + h.texto; if (vistos.has(k)) return false; vistos.add(k); return true; });
+  // fuera: duplicados exactos de la misma línea y las líneas marcadas con «// i18n: no» (registro técnico, no es texto para personas)
+  const lineas = src.split('\n'), vistos = new Set();
+  return hallados.filter(h => { const k = h.linea + h.texto; if (vistos.has(k) || /\/\/ i18n: no\b/.test(lineas[h.linea - 1] || '')) return false; vistos.add(k); return true; });
 }
 
 if (process.argv[1] && import.meta.url === new URL('file://' + process.argv[1]).href) {

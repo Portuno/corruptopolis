@@ -374,3 +374,28 @@ test('voz de Galturn: apagada salvo NAN_VOZ=1 (el estado lo dice y el audio no s
     if (antes.v == null) delete process.env.NAN_VOZ; else process.env.NAN_VOZ = antes.v;
   }
 });
+
+// ---------------------------------------------------------------- fase I2.3: el motor
+test('motor: sus textos salen de los catálogos (español e inglés) y no queda texto suelto', async () => {
+  const EN = json('src/i18n/en.json');
+  const js = readFileSync('src/motor.js', 'utf8');
+  const usadas = new Set([...js.matchAll(/'(motor\.[a-z0-9_.]*[a-z0-9_])'/g)].map(m => m[1]));
+  for (const p of ['al_borde', 'te_odian', 'te_quieren', 'te_conocen', 'te_ignoran', 'te_toleran']) usadas.add('motor.rep.' + p);
+  for (const p of ['por_ver', 'certera', 'justa', 'al_limite', 'temeraria', 'atrevida', 'prudente', 'arraigada', 'conocida', 'de_paso']) usadas.add('motor.atr.' + p);
+  assert.ok(usadas.size > 90, `se usan ${usadas.size} claves`);
+  for (const k of usadas) { assert.ok(k in ES, `falta en es.json: ${k}`); assert.ok(k in EN, `falta en en.json: ${k}`); }
+  for (const k of Object.keys(ES).filter(k => k.startsWith('motor.'))) assert.ok(usadas.has(k), `clave sin uso: ${k}`);
+  const { auditar } = await import('../scripts/textos-sueltos.mjs');
+  assert.deepEqual(auditar('src/motor.js'), []);
+  // el lore de España ya no vive en el motor
+  const codigo = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  for (const s of ['Cabildo', 'Telecirco', 'El Paíz', 'estibadores']) assert.ok(!codigo.includes(s), `«${s}» sigue en el código del motor`);
+});
+
+test('motor en el servidor: los agentes siguen leyendo en español', async () => {
+  const { motor } = await import('../api/_lib/motor.js');
+  const m = motor(); m.mNewRun('IDIOMA', 0); m.mStartRun(0); m.mStartMonth();
+  assert.equal(m.mPlaceError(99, 0), 'Esa carta no está en tu mano.');
+  assert.match(m.G.ticker.join(' '), /LEAK en /);
+  assert.ok(!m.G.ticker.join(' ').includes('motor.'), 'ninguna clave sin traducir');
+});
