@@ -202,7 +202,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 
 /* ---------- CORRIDA ---------- */
 #s-run{grid-template-columns:1fr 440px;grid-template-rows:84px 1fr 236px;grid-template-areas:"top top" "map side" "hand side"}
-.port #s-run{grid-template-columns:1fr;grid-template-rows:118px minmax(420px,1fr) 112px 420px;grid-template-areas:"top" "map" "side" "hand"}
+.port #s-run{grid-template-columns:1fr;grid-template-rows:158px minmax(380px,1fr) 112px 420px;grid-template-areas:"top" "map" "side" "hand"}
 .topbar{grid-area:top;display:flex;align-items:stretch;gap:12px}
 .port .topbar{flex-wrap:wrap;gap:6px}
 .tb{background:var(--panel);border:1px solid var(--line);padding:8px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -210,7 +210,8 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .port .tb{padding:4px 8px}.port .tb b{font-size:17px}
 .scorebox{flex:1;display:flex;flex-direction:row!important;align-items:center;justify-content:center;gap:12px;font-family:var(--f-display)}
 .scorebox .chip{min-width:110px;text-align:center;padding:4px 10px;font-size:34px;line-height:1.1}
-.port .scorebox{gap:6px}
+.port .scorebox{gap:6px;flex:1 1 100%;order:10} /* en vertical, el marcador va en su propia fila: antes se montaba sobre la cuota */
+.port .topbar>.tb:last-child{order:11}
 .port .scorebox .chip{min-width:60px;font-size:20px;padding:2px 6px}
 .scorebox .ch{background:rgba(95,212,224,.12);border:1px solid var(--habla);color:var(--habla)}
 .scorebox .mu{background:rgba(255,111,176,.12);border:1px solid var(--viral);color:var(--viral)}
@@ -291,7 +292,7 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .fichal{font-size:12px;color:var(--fg);border-left:3px solid var(--habla);padding:2px 6px;margin-top:4px;cursor:pointer}
 .fichal.bad{border-color:var(--odio)}
 .port .fichal{font-size:10px}
-.port #s-run.truco-on{grid-template-rows:118px minmax(380px,1fr) 150px 420px}
+.port #s-run.truco-on{grid-template-rows:158px minmax(340px,1fr) 150px 420px}
 .ticker{flex:1;font-family:var(--f-mono);font-size:12px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .ticker div{border-left:2px solid var(--line);padding-left:8px;color:var(--dim)}
 .ticker div:first-child{color:var(--fg);border-color:var(--sodium)}
