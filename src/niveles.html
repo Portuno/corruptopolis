@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Niveles · Corruptópolis</title>
+<meta name="description" content="Qué se abre en cada nivel de Corruptópolis, del 1 al 21, y cuántas partidas lleva llegar.">
+<meta name="theme-color" content="#0c1020">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/paginas.css">
+<script src="/packs/index.js"></script>
+<script>(function(){var p=(window.CORRUPTO_LOCALE&&CORRUPTO_LOCALE.pack)||'es-ES';if(!/^[a-z]{2}-[A-Z]{2}$/.test(p))p='es-ES';document.write('<script src="/packs/'+p+'/datos.js"><\/script>')})();</script>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="/">← Corruptópolis</a><a href="/niveles" aria-current="page">Niveles</a><a href="/poblacion">Población</a><a href="/roadmap">Hoja de ruta</a></nav>
+<div class="eyebrow">Progresión</div>
+<h1>Niveles</h1>
+<p class="lead">Del 1 al 3 es la formación del MCC: tres partidas guiadas por Galturn. Desde el 4 empieza la campaña libre, y cada nivel abre algo nuevo hasta el 21.</p>
+
+<div class="box hoy">
+<h3 style="margin-top:0">Cómo se sube</h3>
+<ul>
+<li><b>XP por partida.</b> Una partida completa sin ganar da entre 90 y 110 de XP; una victoria buena, unas 160; una victoria limpia (sin odio alto en ningún distrito), unas 200. Ninguna pasa de 240.</li>
+<li><b>El nivel 7 pide ganar.</b> Además de la XP, hace falta ganar una partida. Hasta entonces te quedas en el 6.</li>
+<li><b>Las cartas se abren aparte.</b> Empiezas con el mazo básico de 18 cartas. El resto se abre con puntos de cada familia: cuanto más juegues una familia, más memes de esa familia se abren.</li>
+<li><b>Las reliquias.</b> Cada victoria abre una página del grimorio. Los huecos para llevarlas a la partida se abren en los niveles 8, 11 y 14.</li>
+</ul>
+</div>
+
+<h2>Qué abre cada nivel</h2>
+<div class="wrap"><table>
+<thead><tr><th class="n">Nivel</th><th>Qué se abre</th><th class="n">XP</th><th class="n">Partidas</th><th>Estado</th></tr></thead>
+<tbody id="tabla"><tr><td colspan="5" class="hint">Cargando…</td></tr></tbody>
+</table></div>
+<p class="hint"><b>Partidas</b> son las que lleva llegar a ese nivel para un jugador casual, uno medio y uno bueno. Cuentan las 3 de la formación más la XP del nivel dividida por la XP media de una partida, que sale de 300 partidas simuladas por perfil: el casual gana unas 100 XP por partida (y gana el 3 % de las veces), el medio unas 115 y el bueno unas 130 (gana la mitad). Cada partida dura unos siete minutos.</p>
+<p class="hint"><b>Estado:</b> «En el juego» ya funciona; «Decidido» está definido y falta construirlo; «Propuesta» es una idea en espera de visto bueno. Lo que se viene está en la <a href="/roadmap">hoja de ruta</a>.</p>
+<footer>Sátira y ficción: ningún personaje es real.</footer>
+</main>
+<script>
+(async function () {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = n => n == null ? '—' : new Intl.NumberFormat('es').format(n);
+  let N;
+  try { N = await (await fetch('/niveles.json', { cache: 'no-store' })).json(); } catch (e) { document.getElementById('tabla').innerHTML = '<tr><td colspan="5" class="hint">No se pudieron cargar los niveles.</td></tr>'; return; }
+  const asesor = id => { const a = typeof ADV !== 'undefined' && ADV.find(x => x.id === id); return a ? `Asesor: <b>${esc(a.n)}</b> <span class="hint">(${esc(a.d)})</span>` : ''; };
+  document.getElementById('tabla').innerHTML = N.niveles.map(l => {
+    const que = [l.abre ? esc(l.abre) : '', l.asesor ? asesor(l.asesor) : ''].filter(Boolean).join('<br>');
+    return `<tr id="n${l.n}"><td class="n"><b>${l.n}</b></td><td>${que}</td><td class="n">${nf(l.xp)}</td><td class="n">${esc(l.partidas)}</td><td><span class="tag t-${esc(l.estado)}">${esc(N.estados[l.estado])}</span></td></tr>`;
+  }).join('');
+})();
+</script>
+</body>
+</html>

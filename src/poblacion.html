@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La población · Corruptópolis</title>
+<meta name="description" content="Cómo decide hoy Corruptópolis cuánto se habla de un meme en cada distrito, y la civilización que viene: ciudadanos con opinión, iguales para todos.">
+<meta name="theme-color" content="#0c1020">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/paginas.css">
+<script src="/packs/index.js"></script>
+<script>(function(){var p=(window.CORRUPTO_LOCALE&&CORRUPTO_LOCALE.pack)||'es-ES';if(!/^[a-z]{2}-[A-Z]{2}$/.test(p))p='es-ES';document.write('<script src="/packs/'+p+'/datos.js"><\/script>')})();</script>
+<script>/* lo que el motor espera de la pantalla del juego */
+let G=null;function lvQuota(m,q){return q}function lvSetup(){}function lvMonth(){}function lvAfterDeal(){}function memeUnlocked(){return true}function advUnlocked(){return true}function mastery(){return 0}</script>
+<script src="/reliquias.js"></script>
+<script src="/motor.js"></script>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="/">← Corruptópolis</a><a href="/niveles">Niveles</a><a href="/poblacion" aria-current="page">Población</a><a href="/roadmap">Hoja de ruta</a></nav>
+<div class="eyebrow">La ciudad y su gente</div>
+<h1>La población de Corruptópolis</h1>
+<p class="lead">Cada meme que juegas cae en un distrito, y la gente de ese distrito decide cuánto se habla de él. Esta página explica cómo funciona hoy y hacia dónde va: una civilización de ciudadanos con opinión propia, la misma para todos.</p>
+
+<h2>Hoy en el juego</h2>
+<div class="box hoy">
+<p style="margin-top:0">La ciudad tiene seis distritos y cada uno tiene su <b>pueblo</b>: la mezcla de seis maneras de propagar un meme (<span id="pueblos"></span>). Los porcentajes salen de la semilla de la partida, así que el reto del día tiene la misma mezcla para todo el mundo, juegue desde donde juegue.</p>
+<p style="margin-bottom:0">Hoy pesa <b>un solo pueblo por distrito: el dominante</b>, el que tiene el porcentaje más alto. El resto de la mezcla solo cuenta en dos casos: el asesor que premia los distritos con un 20 % o más de trolls, y el Bardeo del Desaforado, que remezcla un distrito en los meses de regla.</p>
+</div>
+
+<h3>La ciudad del reto de hoy</h3>
+<p class="hint" id="hoy-titulo"></p>
+<div class="grid6" id="ciudad"></div>
+
+<h3>Cómo se calcula el habla de un meme en un distrito</h3>
+<div class="formula">habla = 10 × Resonancia del meme + 10 × afinidad(pueblo dominante, modo del meme) + extras</div>
+<p>La <b>afinidad</b> dice cuánto le gusta a cada pueblo cada modo de difusión. Va de −1 a +2, así que mueve el habla entre −10 y +20 por meme:</p>
+<div class="wrap"><table id="tabla-p"></table></div>
+<p class="hint">Los <b>extras</b> son los del candidato (+25 en su distrito, +20 a los memes locales con «De la calle», −10 si es soso), los asesores, los favores de las misiones, las reliquias y las reglas del jefe. El habla nunca baja de cero.</p>
+
+<h3>Cómo se calcula el viral y el odio</h3>
+<div class="formula">viral = 1 + encaje positivo(familia, distrito) + 3 si es el distrito del leak + extras</div>
+<div class="formula">odio = Quemadura del meme + costo del modo − encaje(familia, distrito)</div>
+<p>El <b>encaje</b> es la otra mitad del distrito: no depende de la gente, sino de su institución. Va de −2 a +2. Si es positivo suma viral; en cualquier caso resta odio (un mal encaje lo suma). Cada fila suma 0: ninguna familia es mejor en abstracto. Las columnas no: el <span id="blando"></span> es el distrito blando y los duros son <span id="duros"></span>.</p>
+<div class="wrap"><table id="tabla-m"></table></div>
+<p class="hint">El <b>costo del modo</b> es 0 para el golpe y el eco, +1 para el ejército de cuentas y +2 para el montaje. Con 12 de odio, el distrito veta tu candidatura.</p>
+
+<h3>El impacto del mes</h3>
+<div class="formula">impacto = (habla de los memes jugados + habla de los pegados) × (viral de los memes + combos) × multiplicadores</div>
+<p>Cada meme jugado se queda <b>pegado</b> en su distrito unos meses y suma 5 × Resonancia de habla cada vez que lanzas. Si el impacto llega a la cuota del mes, sigues.</p>
+
+<h3>Pruébalo</h3>
+<div class="box">
+<div class="calc">
+<label>Meme<select id="c-meme"></select></label>
+<label>Distrito<select id="c-d"></select></label>
+<label>Pueblo dominante<select id="c-p"></select></label>
+</div>
+<div class="res" id="c-res"></div>
+<p class="hint" id="c-nota" style="margin-bottom:0"></p>
+</div>
+
+<h2>La civilización</h2>
+<div class="box idea">
+<p style="margin-top:0"><span class="tag t-decidido">Decidido</span> <b>La ciudad y su gente son deterministas.</b> Son las mismas para todo el mundo, sin importar la bandera con la que juegues ni el país desde el que entres. El paquete de cada país cambia los nombres y el acento, pero no a las personas.</p>
+<p style="margin-bottom:0"><span class="tag t-propuesta">Propuesta</span> Lo que sigue es cómo podría funcionar. Nada de esto está en el juego todavía.</p>
+</div>
+
+<h3>1. Ciudadanos en vez de porcentajes</h3>
+<p>Cada distrito pasa a tener ciudadanos con nombre: por ejemplo, 72 por distrito. Cada uno tiene:</p>
+<ul>
+<li><b>Un arquetipo social:</b> quién es (el jubilado que mira la obra, la estudiante del centro, el puntero del barrio…).</li>
+<li><b>Un pueblo memético:</b> cómo propaga lo que le llega (troll, clon, fudder, janny, memero o bot). Es el mismo pueblo de hoy, pero persona por persona.</li>
+<li><b>Una opinión en los seis ejes de la criba</b> y un ánimo hacia el Régimen.</li>
+</ul>
+<p>Todo eso sale de una semilla fija de la ciudad, que no cambia nunca.</p>
+
+<h3>2. Habla × peso: que cuente toda la mezcla</h3>
+<p>Hoy decide solo el pueblo dominante. Con ciudadanos, cada uno pesa según lo receptivo que está a ese meme:</p>
+<div class="formula">habla = 10 × Resonancia + 10 × Σ (peso del ciudadano × afinidad de su pueblo con el modo) / Σ pesos</div>
+<p>El <b>peso</b> de un ciudadano sube si el meme toca algo que le importa (su eje de la criba, su institución) y baja si ya está saturado de ese tema. Con todos los pesos iguales, la fórmula da el promedio de la mezcla, y la ciudad de hoy es su caso particular: un distrito donde solo cuenta el dominante.</p>
+
+<h3>3. Qué la mueve</h3>
+<ul>
+<li><b>Los memes.</b> Dentro de tu partida, los ciudadanos que alcanza un meme se mueven un poco, y ese cambio se ve en el mapa.</li>
+<li><b>El Régimen.</b> Sus reglas de los meses 4, 8 y 12 empujan la opinión, no solo los números.</li>
+<li><b>La criba.</b> El voto de la gente (solo agregado y con consentimiento aparte) ajusta los ejes de la ciudad.</li>
+</ul>
+
+<h3>4. Igual para todos, también con el tiempo</h3>
+<p>La civilización de un día sale de la semilla de la ciudad más lo que pasó hasta el día anterior en todo el mundo. Durante un día no cambia, así que el reto es idéntico para todos. De un día al siguiente cambia igual para todos. Tu bandera no cambia a la gente: decide con qué memes la tocas.</p>
+
+<h3>5. Por partes</h3>
+<ol>
+<li>Ciudadanos fijos que reemplazan al pueblo dominante, calibrados para que el juego no se desbalancee.</li>
+<li>La opinión se mueve dentro de la partida y se ve en el mapa.</li>
+<li>Memoria de un día al otro, sumando las partidas de todo el mundo.</li>
+<li>La criba alimenta los ejes.</li>
+</ol>
+<p class="hint">El seguimiento está en la <a href="/roadmap#siguiente">hoja de ruta</a>.</p>
+<footer>Sátira y ficción: ningún personaje es real.</footer>
+</main>
+<script>
+(function () {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sg = x => `<span class="${x > 0 ? 'pos' : x < 0 ? 'neg' : 'cero'}">${x > 0 ? '+' : ''}${x}</span>`;
+  const y = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a.join('');
+  document.getElementById('pueblos').textContent = y(PUEBLO);
+  // la ciudad del reto de hoy, con el mismo motor que el juego
+  let ok = true;
+  try { const n = dayNum(); mNewRun('', n); mStartRun(0); document.getElementById('hoy-titulo').textContent = `Reto del día nº ${n} · rival: ${G.boss.n} (${G.boss.t}). En naranja, el pueblo dominante de cada distrito.`; }
+  catch (e) { ok = false; document.getElementById('hoy-titulo').textContent = 'No se pudo armar la ciudad de hoy en este navegador.'; }
+  if (ok) document.getElementById('ciudad').innerHTML = D.map((d, i) => {
+    const m = G.mix[i], dom = m.indexOf(Math.max(...m));
+    return `<div class="box"><b>${esc(d.n)}</b> <span class="hint">· ${esc(d.r)}</span><div class="bars" style="margin-top:8px">${m.map((p, k) => `<div class="${k === dom ? 'dom' : ''}"><span>${esc(PUEBLO[k])}</span><i><b style="width:${p}%"></b></i><span>${p} %</span></div>`).join('')}</div></div>`;
+  }).join('');
+  // tablas de afinidad y encaje
+  document.getElementById('tabla-p').innerHTML = `<thead><tr><th>Pueblo \\ modo</th>${MODO_ES.map(m => `<th class="n">${esc(m)}</th>`).join('')}</tr></thead><tbody>${PUEBLO.map((p, i) => `<tr><td>${esc(p)}</td>${P[i].map(x => `<td class="n">${sg(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  document.getElementById('tabla-m').innerHTML = `<thead><tr><th>Familia \\ distrito</th>${D.map(d => `<th class="n">${esc(d.n)}</th>`).join('')}</tr></thead><tbody>${LIN.map((l, i) => `<tr><td>${esc(l)}</td>${M[i].map(x => `<td class="n">${sg(x)}</td>`).join('')}</tr>`).join('')}<tr><td class="hint">suma</td>${D.map((_, j) => `<td class="n">${sg(M.reduce((a, r) => a + r[j], 0))}</td>`).join('')}</tr></tbody>`;
+  const col = D.map((_, j) => M.reduce((a, r) => a + r[j], 0)); const mx = Math.max(...col), mn = Math.min(...col);
+  document.getElementById('blando').textContent = D[col.indexOf(mx)].n;
+  document.getElementById('duros').textContent = y(D.filter((_, j) => col[j] === mn).map(d => d.n));
+  // calculadora
+  const sel = (id, ops) => { document.getElementById(id).innerHTML = ops.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join(''); };
+  sel('c-meme', POOL.slice().sort((a, b) => a[1].localeCompare(b[1], 'es')).map(r => [r[0], `${r[1]} · ${LIN[r[2]]}, ${MODO_ES[r[7]]}, R${r[3]}`]));
+  sel('c-d', D.map((d, i) => [i, d.n]));
+  sel('c-p', PUEBLO.map((p, i) => [i, p]));
+  const $ = id => document.getElementById(id);
+  function domDe(d) { return ok ? G.mix[d].indexOf(Math.max(...G.mix[d])) : 0; }
+  function calc() {
+    const r = POOL.find(x => x[0] === $('c-meme').value); const d = +$('c-d').value; const pd = +$('c-p').value;
+    const lin = r[2], R = r[3], Q = r[5], modo = r[7], m = M[lin][d];
+    const h = Math.max(0, 10 * R + 10 * P[pd][modo]); const v = 1 + Math.max(0, m); const o = Math.max(0, Q + MODO_Q[modo] - m);
+    $('c-res').innerHTML = `<div><span class="eyebrow">Habla</span><b style="color:var(--habla)">${h}</b></div><div><span class="eyebrow">Viral</span><b style="color:var(--viral)">${v}</b></div><div><span class="eyebrow">Impacto solo</span><b>${h * v}</b></div><div><span class="eyebrow">Odio</span><b style="color:var(--odio)">${o}</b></div>`;
+    $('c-nota').innerHTML = `10 × ${R} de Resonancia ${P[pd][modo] >= 0 ? '+' : '−'} ${Math.abs(10 * P[pd][modo])} por la afinidad de los ${esc(PUEBLO[pd])} con el ${esc(MODO_ES[modo]).toLowerCase()}; encaje de ${esc(LIN[lin])} en ${esc(D[d].n)}: ${m > 0 ? '+' : ''}${m}. Sin leak, asesores ni extras.`;
+  }
+  $('c-d').addEventListener('change', () => { $('c-p').value = domDe(+$('c-d').value); calc(); });
+  $('c-meme').addEventListener('change', calc); $('c-p').addEventListener('change', calc);
+  $('c-p').value = domDe(0); calc();
+})();
+</script>
+</body>
+</html>

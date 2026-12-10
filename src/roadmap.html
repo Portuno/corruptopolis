@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hoja de ruta · Corruptópolis</title>
+<meta name="description" content="Qué se está haciendo en Corruptópolis, qué viene después y qué falta decidir.">
+<meta name="theme-color" content="#0c1020">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/paginas.css">
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="/">← Corruptópolis</a><a href="/niveles">Niveles</a><a href="/poblacion">Población</a><a href="/roadmap" aria-current="page">Hoja de ruta</a></nav>
+<div class="eyebrow">Hoja de ruta</div>
+<h1>Lo que se está construyendo</h1>
+<p class="lead">Lo que está en marcha, lo que viene y lo que falta decidir. Cada pedido nuevo entra acá con su fecha y, cuando se termina, pasa a «hecho».</p>
+<p class="hint" id="act"></p>
+<div class="filtros" id="filtros" role="group" aria-label="Filtrar por estado"></div>
+<div id="lista"><p class="hint">Cargando…</p></div>
+<footer>Sátira y ficción: ningún personaje es real.</footer>
+</main>
+<script>
+(async function () {
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fecha = f => { if (!f) return ''; const [y, m, d] = f.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  let R;
+  try { R = await (await fetch('/roadmap.json', { cache: 'no-store' })).json(); } catch (e) { document.getElementById('lista').innerHTML = '<p class="hint">No se pudo cargar la hoja de ruta.</p>'; return; }
+  document.getElementById('act').textContent = 'Actualizada el ' + fecha(R.actualizado) + '.';
+  const orden = Object.keys(R.estados);
+  let filtro = location.hash.slice(1);
+  if (!orden.includes(filtro)) filtro = '';
+  function pintar() {
+    const f = document.getElementById('filtros');
+    f.innerHTML = [['', 'Todo'], ...orden.map(k => [k, R.estados[k]])].map(([k, t]) => {
+      const n = k ? R.items.filter(i => i.estado === k).length : R.items.length;
+      return `<button data-f="${k}" aria-pressed="${filtro === k}">${esc(t)} · ${n}</button>`;
+    }).join('');
+    const grupos = (filtro ? [filtro] : orden).map(k => {
+      const it = R.items.filter(i => i.estado === k);
+      if (!it.length) return '';
+      return `<h2>${esc(R.estados[k])}</h2>` + it.map(i => `<div class="item" id="${esc(i.id)}"><b>${esc(i.titulo)}</b><span class="tag t-${esc(i.estado)}">${esc(R.areas[i.area] || i.area)}</span><p>${esc(i.detalle)}</p><small>${i.pedido ? 'Pedido el ' + fecha(i.pedido) : ''}${i.pedido && i.hecho ? ' · ' : ''}${i.hecho ? 'hecho el ' + fecha(i.hecho) : ''}</small></div>`).join('');
+    }).join('');
+    document.getElementById('lista').innerHTML = grupos || '<p class="hint">Nada por acá.</p>';
+  }
+  document.getElementById('filtros').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filtro = b.dataset.f; history.replaceState(null, '', filtro ? '#' + filtro : location.pathname); pintar();
+  });
+  pintar();
+})();
+</script>
+</body>
+</html>

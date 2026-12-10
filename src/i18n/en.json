@@ -6,7 +6,7 @@
   "revisado": false,
   "fecha": "2026-12-09",
   "nota": "Inglés de todo el juego (fases I2.1 a I2.5), escrito por Claude. Falta revisión de una persona nativa.",
-  "cobertura": "875/875"
+  "cobertura": "878/878"
  },
  "_hash": {
   "bandera.buscar": "b06dba9d98",
@@ -481,6 +481,7 @@
   "ui.casa.evos_vacio": "ff90de29bc",
   "ui.casa.expedientes-del-regimen": "69781e1971",
   "ui.casa.gana-las-elecciones-a": "26f1debf9a",
+  "ui.casa.hoja-de-ruta": "ff71ee636e",
   "ui.casa.hoy_ganaron": "f7846afe3c",
   "ui.casa.hoy_jugadas": "e1ca5d3554",
   "ui.casa.hoy_mejor": "19addfc8b5",
@@ -490,9 +491,11 @@
   "ui.casa.misma_ciudad": "190ae793fb",
   "ui.casa.musica": "cc146a8994",
   "ui.casa.nivel_de_3": "15cef771c7",
+  "ui.casa.niveles": "9f7b70de6a",
   "ui.casa.no_se_pudo": "8bbf3bf84c",
   "ui.casa.pantalla-completa": "2567e3be4c",
   "ui.casa.partidas": "ed35e923ff",
+  "ui.casa.poblacion": "7e2e4693f5",
   "ui.casa.privacidad": "8a73595d3f",
   "ui.casa.pts": "4628223872",
   "ui.casa.ranking": "4870cc478b",
@@ -1375,6 +1378,7 @@
  "ui.casa.evos_vacio": "play the right pairs in the same month",
  "ui.casa.expedientes-del-regimen": "The Regime’s files",
  "ui.casa.gana-las-elecciones-a": "Win the election one meme at a time.",
+ "ui.casa.hoja-de-ruta": "ROADMAP",
  "ui.casa.hoy_ganaron": {
   "one": "{n} won",
   "other": "{n} won"
@@ -1390,9 +1394,11 @@
  "ui.casa.misma_ciudad": "The same city for everyone. One attempt only.",
  "ui.casa.musica": "Music",
  "ui.casa.nivel_de_3": "LEVEL {n} OF 3 ▸",
+ "ui.casa.niveles": "LEVELS",
  "ui.casa.no_se_pudo": "COULDN’T COPY",
  "ui.casa.pantalla-completa": "⛶ Full screen",
  "ui.casa.partidas": "Runs",
+ "ui.casa.poblacion": "POPULATION",
  "ui.casa.privacidad": "PRIVACY",
  "ui.casa.pts": "{x} pts",
  "ui.casa.ranking": "Ranking",

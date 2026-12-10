@@ -1,0 +1,48 @@
+/* Corruptópolis · estilo común de las páginas de lectura (/niveles, /poblacion, /roadmap) */
+:root{--ink:#0c1020;--panel:#141a2c;--line:#2a3352;--dim:#8690b0;--fg:#ece8da;--sodium:#ffb547;--viral:#ff6fb0;--habla:#5fd4e0;--odio:#ff4f6a;--ok:#7be08a;--rel:#c98bff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--fg);font:16px/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:940px;margin:0 auto;padding:28px 16px 90px}
+a{color:var(--sodium)}
+nav.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font:13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:26px}
+nav.top a{text-decoration:none;color:var(--dim)}nav.top a:hover,nav.top a[aria-current]{color:var(--sodium)}
+nav.top a.home{color:var(--fg);font-weight:600}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+h1{font-family:"Chakra Petch","Arial Narrow",sans-serif;font-size:clamp(30px,6vw,48px);line-height:1.05;margin:8px 0 10px}
+h2{font-family:"Chakra Petch","Arial Narrow",sans-serif;font-size:24px;margin:40px 0 10px}
+h3{font-family:"Chakra Petch","Arial Narrow",sans-serif;font-size:18px;margin:22px 0 6px}
+.lead{font-size:18px;color:#d7dcea;max-width:760px}
+.box{background:var(--panel);border:1px solid var(--line);padding:16px 18px;margin:14px 0;min-width:0}
+.box.idea{border-left:4px solid var(--rel)}
+.box.hoy{border-left:4px solid var(--habla)}
+.hint{color:var(--dim);font-size:14px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+td.n,th.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.tag{display:inline-block;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid currentColor;padding:1px 7px;white-space:nowrap}
+.t-juego,.t-hecho{color:var(--ok)}.t-decidido,.t-en-curso{color:var(--habla)}.t-propuesta,.t-despues{color:var(--dim)}.t-siguiente{color:var(--sodium)}.t-decidir{color:var(--viral)}
+.formula{font:15px "IBM Plex Mono",monospace;background:#0f1424;border:1px solid var(--line);padding:12px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--odio)}.cero{color:var(--dim)}
+.grid6{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.bars div{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:3px 0}
+.bars i{display:block;height:9px;background:var(--line)}.bars i b{display:block;height:9px;background:var(--habla)}
+.bars .dom i b{background:var(--sodium)}.bars .dom{color:var(--sodium)}
+.bars span:last-child{font-family:"IBM Plex Mono",monospace;text-align:right;color:var(--dim)}
+label{font-size:14px;color:var(--dim)}
+select,input{background:#0f1424;color:var(--fg);border:1px solid var(--line);padding:6px 8px;font:14px "IBM Plex Sans",sans-serif}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.calc label{display:flex;flex-direction:column;gap:4px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.res div{background:#0f1424;border:1px solid var(--line);padding:10px 12px}
+.res b{display:block;font:700 26px "Chakra Petch",sans-serif}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.filtros button{background:transparent;color:var(--dim);border:1px solid var(--line);padding:5px 10px;font:12px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.filtros button[aria-pressed=true]{color:var(--ink);background:var(--sodium);border-color:var(--sodium)}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item b{font-family:"Chakra Petch",sans-serif;font-size:18px}
+.item p{grid-column:1/-1;margin:0;color:#d7dcea;font-size:15px}
+.item small{grid-column:1/-1;color:var(--dim);font:12px "IBM Plex Mono",monospace}
+footer{margin-top:50px;color:var(--dim);font-size:13px}

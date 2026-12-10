@@ -494,6 +494,7 @@
  "ui.casa.evos_vacio": "juega las parejas correctas el mismo mes",
  "ui.casa.expedientes-del-regimen": "Expedientes del Régimen",
  "ui.casa.gana-las-elecciones-a": "Gana las elecciones a golpe de meme.",
+ "ui.casa.hoja-de-ruta": "HOJA DE RUTA",
  "ui.casa.hoy_ganaron": {
   "one": "{n} ganó",
   "other": "{n} ganaron"
@@ -509,9 +510,11 @@
  "ui.casa.misma_ciudad": "La misma ciudad para todos. Una sola oportunidad.",
  "ui.casa.musica": "Música",
  "ui.casa.nivel_de_3": "NIVEL {n} DE 3 ▸",
+ "ui.casa.niveles": "NIVELES",
  "ui.casa.no_se_pudo": "NO SE PUDO",
  "ui.casa.pantalla-completa": "⛶ Pantalla completa",
  "ui.casa.partidas": "Partidas",
+ "ui.casa.poblacion": "POBLACIÓN",
  "ui.casa.privacidad": "PRIVACIDAD",
  "ui.casa.pts": "{x} pts",
  "ui.casa.ranking": "Ranking",

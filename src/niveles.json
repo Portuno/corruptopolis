@@ -1,0 +1,27 @@
+{
+  "_nota": "Lo que abre cada nivel. La lee /niveles. xp: la del juego (LVL_XP en index.html, nivel visible = interno + 4). asesor: id de ADV (el nombre sale del paquete de cada país). partidas: casual · medio · bueno, contando las 3 de la formación.",
+  "estados": { "juego": "En el juego", "decidido": "Decidido", "propuesta": "Propuesta" },
+  "niveles": [
+    { "n": 1, "estado": "juego", "partidas": "1", "abre": "Formación 1: tres meses, dos distritos y el odio. Galturn te lleva de la mano." },
+    { "n": 2, "estado": "juego", "partidas": "2", "abre": "Formación 2: premios entre meses, cambiar la mano, los eventos ??? y el primer jefe." },
+    { "n": 3, "estado": "juego", "partidas": "3", "abre": "Formación 3: la campaña entera, de octubre a las elecciones." },
+    { "n": 4, "estado": "juego", "xp": 0, "partidas": "3", "abre": "Campaña libre y rankings (universal y del día). Mazo básico de 18 cartas y 6 asesores; las demás cartas se abren jugando cada familia." },
+    { "n": 5, "estado": "juego", "xp": 80, "partidas": "4 · 4 · 4", "asesor": "primo" },
+    { "n": 6, "estado": "juego", "xp": 190, "partidas": "5 · 5 · 5", "asesor": "barra" },
+    { "n": 7, "estado": "juego", "xp": 450, "partidas": "8 · 7 · 7", "asesor": "cura", "abre": "Tus propios memes: cada victoria te deja subir uno a tu corpus (hasta 12). Además de la XP, pide ganar una partida." },
+    { "n": 8, "estado": "juego", "xp": 700, "partidas": "10 · 10 · 9", "asesor": "bot", "abre": "Primer hueco de reliquia: entras a la partida con una reliquia elegida del grimorio. Cada victoria abre una página nueva." },
+    { "n": 9, "estado": "decidido", "xp": 1100, "partidas": "14 · 13 · 12", "asesor": "data", "abre": "Memes de otros jugadores de tu bandera como premio entre meses." },
+    { "n": 10, "estado": "decidido", "xp": 1600, "partidas": "19 · 17 · 16", "asesor": "editor", "abre": "Fundar tu propia bandera." },
+    { "n": 11, "estado": "juego", "xp": 2200, "partidas": "25 · 23 · 20", "asesor": "puntero", "abre": "Segundo hueco de reliquia." },
+    { "n": 12, "estado": "propuesta", "xp": 2900, "partidas": "32 · 29 · 26", "asesor": "vocero", "abre": "Primer personaje recurrente que acompaña al candidato." },
+    { "n": 13, "estado": "propuesta", "xp": 3700, "partidas": "40 · 36 · 32", "asesor": "tiktoker", "abre": "Presión 1: una campaña opcional más dura (cuota +10 %) que paga más puntos y XP." },
+    { "n": 14, "estado": "juego", "xp": 4500, "partidas": "48 · 43 · 38", "asesor": "periodista", "abre": "Tercer hueco de reliquia." },
+    { "n": 15, "estado": "propuesta", "xp": 5300, "partidas": "56 · 50 · 44", "asesor": "abuela", "abre": "Cargos en tu bandera: presentarte a líder y votar." },
+    { "n": 16, "estado": "propuesta", "xp": 6200, "partidas": "65 · 57 · 51", "abre": "Segundo personaje recurrente y Presión 2." },
+    { "n": 17, "estado": "propuesta", "xp": 7200, "partidas": "75 · 66 · 59", "abre": "Jefes de segundo rango del Régimen en tus partidas." },
+    { "n": 18, "estado": "propuesta", "xp": 8400, "partidas": "87 · 77 · 68", "abre": "Presión 3 y un asesor nuevo." },
+    { "n": 19, "estado": "propuesta", "xp": 9800, "partidas": "101 · 89 · 79", "abre": "Tercer personaje recurrente." },
+    { "n": 20, "estado": "propuesta", "xp": 11400, "partidas": "117 · 103 · 91", "abre": "Presión 4 y un asesor nuevo." },
+    { "n": 21, "estado": "propuesta", "xp": 13200, "partidas": "135 · 118 · 105", "abre": "Presión 5 y la insignia de «cebado» en el ranking." }
+  ]
+}

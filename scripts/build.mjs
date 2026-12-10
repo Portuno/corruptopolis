@@ -84,7 +84,7 @@ if (existsSync('dist/llms.txt')) writeFileSync('dist/index.md', readFileSync('di
 
 // sitemap.xml y robots.txt: solo páginas indexables (las respuestas de la API van con noindex)
 const hoy = new Date().toISOString().slice(0, 10);
-const paginas = [['/', 'daily', '1.0'], ['/agentes', 'daily', '0.9'], ['/reliquias', 'weekly', '0.8'], ['/developers', 'weekly', '0.8'], ['/mcp', 'monthly', '0.6'], ['/about', 'monthly', '0.5'], ['/contact', 'monthly', '0.4'], ['/privacidad', 'yearly', '0.3']];
+const paginas = [['/', 'daily', '1.0'], ['/agentes', 'daily', '0.9'], ['/reliquias', 'weekly', '0.8'], ['/niveles', 'weekly', '0.7'], ['/poblacion', 'weekly', '0.7'], ['/roadmap', 'daily', '0.7'], ['/developers', 'weekly', '0.8'], ['/mcp', 'monthly', '0.6'], ['/about', 'monthly', '0.5'], ['/contact', 'monthly', '0.4'], ['/privacidad', 'yearly', '0.3']];
 const abs = path => (site || '') + path;
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

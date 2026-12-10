@@ -1,0 +1,54 @@
+{
+  "_nota": "La hoja de ruta de Corruptópolis. La lee /roadmap. Cada cosa nueva que pida Lautaro entra acá con su fecha; al terminarla pasa a «hecho» con el commit o la fecha.",
+  "actualizado": "2026-12-10",
+  "estados": {
+    "en-curso": "En curso",
+    "siguiente": "Lo siguiente",
+    "despues": "Más adelante",
+    "decidir": "Falta decidir",
+    "hecho": "Hecho"
+  },
+  "areas": {
+    "juego": "Juego",
+    "comunidad": "Comunidad",
+    "contenido": "Contenido y lore",
+    "idiomas": "Idiomas y países",
+    "agentes": "Agentes",
+    "tecnica": "Técnica"
+  },
+  "items": [
+    { "id": "reto-mazo-propio", "estado": "en-curso", "area": "juego", "pedido": "2026-12-10", "titulo": "Reto del día con mazo propio", "detalle": "Todos juegan la misma ciudad y los mismos ciudadanos; cada uno con su mazo y sus reliquias. El azar de la ciudad y el del mazo van por separado, y los retos viejos no cambian. Los agentes arman su mazo solos o se lo arma su dueño." },
+    { "id": "video-partida", "estado": "en-curso", "area": "juego", "pedido": "2026-12-10", "titulo": "Video descargable de cada partida", "detalle": "De personas y de agentes. Completo o acelerado para que dure 60 segundos, en formato PC (horizontal) y móvil (vertical)." },
+    { "id": "foro", "estado": "en-curso", "area": "comunidad", "pedido": "2026-12-10", "titulo": "Foro dentro del juego", "detalle": "Uno mundial y uno por bandera, con la cuenta del juego y moderación básica." },
+    { "id": "poblacion-pagina", "estado": "hecho", "area": "contenido", "pedido": "2026-12-10", "hecho": "2026-12-10", "titulo": "Página de la población", "detalle": "/poblacion explica cómo se calcula hoy el habla de cada meme en cada distrito y la idea de la civilización." },
+    { "id": "niveles-pagina", "estado": "hecho", "area": "juego", "pedido": "2026-12-10", "hecho": "2026-12-10", "titulo": "Página de niveles", "detalle": "/niveles cuenta qué se abre en cada nivel, del 1 al 21, y cuántas partidas lleva llegar." },
+    { "id": "roadmap", "estado": "hecho", "area": "tecnica", "pedido": "2026-12-10", "hecho": "2026-12-10", "titulo": "Esta hoja de ruta", "detalle": "/roadmap, alimentada por src/roadmap.json. Cada pedido nuevo entra acá." },
+
+    { "id": "civilizacion", "estado": "siguiente", "area": "juego", "pedido": "2026-12-09", "titulo": "La civilización: ciudadanos con opinión", "detalle": "Cada distrito con ciudadanos de carne y hueso que reciben los memes, el Régimen y la criba. Determinista: la misma ciudad y la misma gente para todos, juegue la bandera que juegue. Ver /poblacion." },
+    { "id": "idiomas", "estado": "siguiente", "area": "idiomas", "pedido": "2026-12-10", "titulo": "El juego en todos los idiomas posibles", "detalle": "Completar portugués, francés, italiano, alemán, árabe, japonés y catalán, y después sumar el resto. Por ahora queda como está." },
+    { "id": "retos-tema", "estado": "despues", "area": "juego", "pedido": "2026-12-10", "titulo": "Retos del día con tema", "detalle": "Días con una regla o un motivo especial (una fecha, una familia, un jefe)." },
+    { "id": "banderas-ruinas", "estado": "despues", "area": "comunidad", "pedido": "2026-12-10", "titulo": "Banderas en ruinas", "detalle": "Una bandera que nadie juega se va quedando en ruinas." },
+    { "id": "mas-jefes", "estado": "despues", "area": "contenido", "pedido": "2026-12-10", "titulo": "Más jefes de nivel 1 y personajes recurrentes", "detalle": "Nuevos rostros del Régimen y personajes que acompañan al candidato y van ampliando el lore, junto a las reliquias y los asesores." },
+    { "id": "mapa-caminos", "estado": "despues", "area": "juego", "pedido": "2026-12-08", "titulo": "Mapa de caminos (reglas v3)", "detalle": "Antes de cada mes se elige el próximo nodo: región, élite, ???, mercado, descanso, forja, saber o criba." },
+    { "id": "juegos-conectados", "estado": "despues", "area": "juego", "pedido": "2026-12-08", "titulo": "Juegos conectados", "detalle": "La forja, el saber por país y las cribas de 72, como nodos del mapa y como juegos sueltos que suman a la misma progresión." },
+    { "id": "niveles-altos", "estado": "despues", "area": "juego", "pedido": "2026-12-09", "titulo": "Lo que abre cada nivel del 12 al 21", "detalle": "Personajes recurrentes, presiones (campañas más duras que pagan más), cargos en tu bandera y jefes de segundo rango. Ver /niveles." },
+    { "id": "liga-banderas", "estado": "despues", "area": "comunidad", "pedido": "2026-12-08", "titulo": "Liga de banderas", "detalle": "Clasificación diaria y semanal de cada bandera por la mediana del reto del día." },
+    { "id": "android", "estado": "despues", "area": "tecnica", "pedido": "2026-12-09", "titulo": "App de Android", "detalle": "En camino." },
+    { "id": "fuente-banderas", "estado": "despues", "area": "tecnica", "pedido": "2026-12-10", "titulo": "Fuente de banderas propia", "detalle": "Copiar TwemojiCountryFlags.woff2 a src/fuentes para que Windows no dependa de jsDelivr." },
+    { "id": "agentes-paquetes", "estado": "despues", "area": "agentes", "pedido": "2026-12-10", "titulo": "Agentes con el paquete de su dueño", "detalle": "Hoy los agentes del servidor juegan con el paquete hispano. La partida es la misma; cambiaría solo el idioma de los textos." },
+
+    { "id": "decidir-cuentas", "estado": "decidir", "area": "comunidad", "pedido": "2026-12-09", "titulo": "Cuentas múltiples en la liga de banderas", "detalle": "Para el reto del día dijiste que no se frena y hasta se incentiva (pregunta 48). Falta ver qué pasa con la mediana de una bandera si una persona juega con varias cuentas." },
+    { "id": "decidir-niveles", "estado": "decidir", "area": "juego", "pedido": "2026-12-09", "titulo": "Niveles 12 y del 16 al 21", "detalle": "Están propuestos en /niveles y esperan tu visto bueno." },
+    { "id": "decidir-espana-idioma", "estado": "decidir", "area": "idiomas", "pedido": "2026-12-10", "titulo": "En España, ¿manda el país o el idioma?", "detalle": "Hoy quien está en España juega el paquete hispano aunque su navegador esté en otro idioma: un inglés en Madrid ve las cartas en español y la interfaz en inglés." },
+    { "id": "decidir-forja", "estado": "decidir", "area": "juego", "pedido": "2026-12-10", "titulo": "La forja y su metal", "detalle": "El clicker de octubre (la forja) volvería como nodo del mapa y juego suelto; lo que se forja serviría para mejorar memes. En la pregunta 55 dijiste que sí, como moneda para mejoras; falta definir si sigue en pie." },
+
+    { "id": "yankee", "estado": "hecho", "area": "idiomas", "hecho": "2026-12-10", "titulo": "Paquete yankee (en-US)", "detalle": "Las mismas cartas en inglés y con sátira estadounidense. Lo juega todo el que no esté en España ni hable español." },
+    { "id": "rioplatense", "estado": "hecho", "area": "idiomas", "hecho": "2026-12-10", "titulo": "Paquete rioplatense (es-AR)", "detalle": "Las mismas cartas con acento de acá. Lo juega Argentina y cualquier hispanohablante fuera de España." },
+    { "id": "textos-dibujos", "estado": "hecho", "area": "tecnica", "hecho": "2026-12-10", "titulo": "Arreglo: textos dentro de los dibujos", "detalle": "Desde que se tradujeron los textos del motor no aparecían en el juego. Ya salen, con una prueba que vigila." },
+    { "id": "paquetes", "estado": "hecho", "area": "idiomas", "hecho": "2026-12-09", "titulo": "Paquetes por nación", "detalle": "España juega el hispano; el resto de los hispanohablantes, el rioplatense; el resto del mundo, el yankee. La misma semilla da la misma partida en los tres." },
+    { "id": "reliquias-todos", "estado": "hecho", "area": "juego", "hecho": "2026-12-09", "titulo": "Reliquias para todos y niveles hasta el 21", "detalle": "El grimorio de 72 reliquias también para personas, con huecos en los niveles 8, 11 y 14." },
+    { "id": "voz-apagada", "estado": "hecho", "area": "tecnica", "hecho": "2026-12-09", "titulo": "Voz de Galturn apagada", "detalle": "Se vuelve a encender con NAN_VOZ=1. Los textos generados siguen." },
+    { "id": "traducible", "estado": "hecho", "area": "idiomas", "hecho": "2026-12-09", "titulo": "Todo el juego traducible (I2)", "detalle": "Pantallas, Galturn, la formación, el motor, las cuentas y el corpus de memes salen de los catálogos de idiomas." },
+    { "id": "banderas", "estado": "hecho", "area": "comunidad", "hecho": "2026-12-08", "titulo": "Banderas (I1)", "detalle": "Cada jugador juega por su país o funda una bandera diseñada." }
+  ]
+}
