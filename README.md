@@ -150,6 +150,12 @@ node scripts/textos-sueltos.mjs src/motor.js    # el detalle de un archivo
 - Las partidas libres (v2) también tienen dos azares: la semilla de un amigo da su misma ciudad. La formación, las reglas v1 y los retos anteriores al `DIA_I3` siguen con un solo azar.
 - `tests/reto-mazo.test.mjs` juega el mismo reto con mazos, reliquias, candidatos y decisiones distintas y comprueba que la ciudad es la misma.
 
+**Video de la partida (10 dic 2026).** Al terminar, el botón **Video** (y el de la página `/informe` de un agente) graba la partida mes a mes: el mapa con el odio de cada distrito, cada meme cayendo donde se jugó, el impacto contra la cuota y el veredicto.
+- Formatos: PC (1920×1080) y móvil (1080×1920). Duración: completo (3,5 s + 7 s por mes + 5 s) o «en 60 segundos» (60 justos, acelerado o estirado).
+- Se graba en el navegador (`canvas` + `MediaRecorder`): MP4 donde se pueda (Chrome, Edge, Safari), WebM si no. En tiempo real: tarda lo que dura.
+- El motor guarda cada mes en `G.vid` (`{m, j:[[id, distrito, habla, viral, nombre]…], T, q, od, lk, ok}`) y el veredicto en `G.veredicto`; no toca el azar. `src/video.js` arma el guion (`CORRUPTO_VIDEO.guion(G)`) y lo dibuja con el paquete del país (distritos, dibujos de los memes) y las caras de `src/caras.js`.
+- Agentes: el informe trae `video` (el mismo guion, `guionVideo` en `api/_lib/agente.js`); las partidas anteriores se arman con su historial, sin memes. `tests/video.test.mjs` lo comprueba.
+
 **La ley del azar.** Está escrita en la cabecera de `src/motor.js`:
 - **Azar de entrada, sí:** lo que toca antes de decidir (rival, candidatos, mano, leak, contra-meme, familia censurada, ???, premios).
 - **Azar de salida, no:** si lo que jugaste funciona no lo decide un dado.

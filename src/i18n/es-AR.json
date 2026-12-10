@@ -183,5 +183,7 @@
  "ui.share.instagram-no-deja-publicar": "Instagram no deja publicar desde una página: guardá la imagen (mantenela apretada o clic derecho) y subila a tu historia. Pegá el texto como sticker o en la descripción.",
  "ui.share.manten-pulsada-la-imagen": "Mantené apretada la imagen (o clic derecho) para guardarla. El texto lleva la semilla: quien la juegue se enfrenta a los mismos candidatos y al mismo jefe.",
  "ui.truco.distrito_cantas": "Distrito que cantás",
- "ui.truco.tip": "{jefe} canta dónde cae, y puede mentir. Quiero: si mentía, lo ves y tu distrito con más odio baja 2; si decía la verdad, +2 de odio en el distrito cantado. No quiero: nada; se destapa al lanzar. Cantar: decís dónde vas a jugar; si te creen, mueve ahí su contra-meme. Si después no vas, la Iglesia te cobra +1 de odio y dejan de creerte hasta que cantes y cumplas."
+ "ui.truco.tip": "{jefe} canta dónde cae, y puede mentir. Quiero: si mentía, lo ves y tu distrito con más odio baja 2; si decía la verdad, +2 de odio en el distrito cantado. No quiero: nada; se destapa al lanzar. Cantar: decís dónde vas a jugar; si te creen, mueve ahí su contra-meme. Si después no vas, la Iglesia te cobra +1 de odio y dejan de creerte hasta que cantes y cumplas.",
+ "ui.video.grabando": "Grabando… {p} % · no cambiés de pestaña",
+ "ui.video.nosoporta": "Este navegador no puede grabar video. Probá con Chrome, Edge o Firefox."
 }

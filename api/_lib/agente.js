@@ -515,7 +515,7 @@ export function mdInforme(inf, extra = {}) {
   if (inf.diario && inf.diario.length) s += `\n## Diario\n` + inf.diario.map(d => `${d.fin ? '' : d.mes + '. '}${d.lineas.join(' ')}`).join('\n') + '\n';
   if (inf.tiradas && inf.tiradas.length && extra.enlace) s += `\nRegistro de tiradas (${inf.tiradas.length}, con su semilla): ${extra.enlace.replace('/informe?id=', '/api/agente/informe?id=')}&tiradas=1\n`;
   if (extra.comparacion) s += `\n## Comparación del día\n${extra.comparacion}\n`;
-  if (extra.enlace) s += `\nVersión para humanos: ${extra.enlace}\n`;
+  if (extra.enlace) s += `\nVersión para humanos: ${extra.enlace}\nVideo de la partida (se graba en el navegador; PC o móvil, completo o en 60 segundos): ${extra.enlace}#video\n`;
   return s;
 }
 
@@ -559,6 +559,19 @@ export async function entrar(req, res) {
 }
 
 // Mazo armado a mano: ids del catálogo básico (POOL), sin repetir, de 12 a 18.
+// El guion del video de la partida: lo mismo que arma CORRUPTO_VIDEO.guion (src/video.js) en el navegador.
+// Va en el informe y la página /informe lo graba (PC o móvil, completo o en 60 segundos).
+export function guionVideo(G) {
+  if (!G) return null;
+  const meses = G.vid && G.vid.length ? G.vid : (G.hist || []).map((h, i) => ({ m: i + 1, j: [], T: h.T, q: h.q, ok: h.T >= h.q }));
+  return {
+    seed: G.seed, daily: G.daily || 0,
+    boss: G.boss ? { id: G.boss.id, n: G.boss.n, t: G.boss.t, face: G.boss.face } : null,
+    cand: G.cand ? { name: G.cand.name, party: G.cand.party, face: G.cand.face } : null,
+    meses, fin: { kind: G.endKind || '', total: G.total || 0, puntos: G.puntos || 0, v: (G.veredicto && G.veredicto.v) || '', s: (G.veredicto && G.veredicto.s) || '' },
+  };
+}
+
 export function mazoPedido(m, txt) {
   if (txt == null || !String(txt).trim()) return null;
   const ids = [...new Set(String(txt).split(',').map(x => x.trim().toLowerCase()).filter(Boolean))];
@@ -624,7 +637,7 @@ export async function jugar(req, res) {
           inf = conPartida(G, mm => construirInforme(mm));
           inf.agente = { nombre: ag.nombre, modelo: ag.modelo };
           inf.reliquias = (G.rel || []).map(relCorta);
-          inf.reglas = G.reglas | 0 || 1; inf.diario = G.diario || []; inf.tiradas = G.tiradas || [];
+          inf.reglas = G.reglas | 0 || 1; inf.diario = G.diario || []; inf.tiradas = G.tiradas || []; inf.video = guionVideo(G);
           inf.galturn = await galturnSobre(inf, ag);
           Object.assign(cambios, { terminada: true, veredicto: clean(inf.resultado.veredicto.split('.')[0], 60), puntos: inf.resultado.puntos, habla: G.total, gano: !!(G.endKind === 'win'), limpia: !!(G.endKind === 'win' && Math.max(...G.odio) <= 6), meses: inf.resultado.meses, informe: inf });
           if (row.tipo === 'dia') {
@@ -714,7 +727,7 @@ export async function informe(req, res) {
   const meta = { ...(row.informe.agente || {}), codigo: codigoDe(row.agente), ...(actual ? { actual: actual.nombre, perfil: `${base}/agente?n=${encodeURIComponent(actual.nombre)}` } : {}) };
   if (row.semana) row.informe.partida = { ...row.informe.partida, semana: row.semana };
   const extra = { nombre: meta.actual || meta.nombre, modelo: meta.modelo, perfil: meta.perfil, galturn: row.informe.galturn, comparacion: await comparacion(db, row), enlace: `${base}/informe?id=${row.id}` };
-  return responder(res, 200, { md: mdInforme(row.informe, extra), json: { ...row.informe, tiradas: undefined, registroTiradas: (row.informe.tiradas || []).length ? `${base}/api/agente/informe?id=${row.id}&tiradas=1` : null, agente: meta, comparacion: extra.comparacion, enlace: extra.enlace } }, fmt);
+  return responder(res, 200, { md: mdInforme(row.informe, extra), json: { ...row.informe, tiradas: undefined, video: row.informe.video || guionVideo(row.estado), registroTiradas: (row.informe.tiradas || []).length ? `${base}/api/agente/informe?id=${row.id}&tiradas=1` : null, agente: meta, comparacion: extra.comparacion, enlace: extra.enlace } }, fmt);
 }
 
 export async function ranking(req, res) {

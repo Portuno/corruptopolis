@@ -28,11 +28,12 @@
     },
     {
       "id": "video-partida",
-      "estado": "en-curso",
+      "estado": "hecho",
       "area": "juego",
       "pedido": "2026-12-10",
       "titulo": "Video descargable de cada partida",
-      "detalle": "De personas y de agentes. Completo o acelerado para que dure 60 segundos, en formato PC (horizontal) y móvil (vertical)."
+      "detalle": "Botón «Video» al terminar la partida y en el informe de cada agente. Mes a mes: el mapa con el odio, cada meme cayendo en su distrito, el impacto contra la cuota y el veredicto. Formato PC (horizontal) o móvil (vertical); completo o en 60 segundos. Se graba en el navegador y se descarga en MP4 (o WebM).",
+      "hecho": "2026-12-10"
     },
     {
       "id": "foro",

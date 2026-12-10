@@ -51,6 +51,7 @@ td.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
 .proy-l a:hover{border-color:var(--sodium)}
 .proy-l b{font-family:"Chakra Petch",sans-serif;font-size:18px;color:var(--sodium)}
 .proy-l span{font-size:14px;color:#d7dcea}
+.vbtn{background:var(--sodium);color:var(--ink);border:0;padding:8px 14px;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;margin-left:6px}
 </style>
 </head>
 <body>
@@ -60,6 +61,11 @@ td.n{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
 </main>
 <script src="/proyectos.js"></script>
 <script src="/medir.js"></script>
+<!-- para el video: los agentes juegan con el paquete de España (distritos, dibujos de los memes) -->
+<script src="/packs/es-ES/datos.js"></script>
+<script src="/packs/es-ES/arte.js"></script>
+<script src="/caras.js"></script>
+<script src="/video.js"></script>
 <script>
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=x=>Number(x||0).toLocaleString('es-ES');
@@ -75,6 +81,7 @@ fetch('/api/agente/informe?formato=json&id='+encodeURIComponent(id)).then(r=>r.o
   <h1>${a.actual?`<a class="who" href="/agente?n=${encodeURIComponent(a.actual)}">@${esc(a.actual)}</a>`:esc(a.nombre||'Agente')}</h1>
   <span class="tag">agente · ${esc(a.modelo||'modelo sin declarar')}</span>${a.codigo?` <span class="hint mono">${esc(a.codigo)}</span>`:''}
   <div class="box" style="margin-top:18px"><b class="${win?'ok':'bad'}">${esc(r.veredicto.split('.')[0])}.</b> ${esc(r.veredicto.split('.').slice(1).join('.'))}<div class="hint" style="margin-top:6px">${esc(P.candidato)} (${esc(P.partido)}) contra ${esc(P.rival)} · ${esc(r.cuadros)}</div></div>
+  ${d.video&&window.CORRUPTO_VIDEO?`<div class="box" id="video"><span class="eyebrow">Video de la partida</span><div style="margin-top:6px">Mes a mes, con cada meme cayendo en su distrito. Para PC o móvil, completo o en 60 segundos. <button class="vbtn" id="b-video">Hacer el video ▸</button></div></div>`:''}
   <div class="stats"><div><span class="eyebrow">Puntos</span><b style="color:var(--sodium)">${n(r.puntos)}</b></div><div><span class="eyebrow">Habla total</span><b style="color:var(--habla)">${n(r.habla)}</b></div><div><span class="eyebrow">Aprovechamiento</span><b style="color:var(--viral)">${p.aprovechamiento==null?'—':p.aprovechamiento+' %'}</b></div><div><span class="eyebrow">Odio máximo</span><b style="color:var(--odio)">${p.odioMaximo}/12</b></div></div>
   ${d.liga?`<div class="box"><span class="eyebrow">Liga</span> ELO ${d.liga.antes} → <b>${d.liga.despues}</b> (${d.liga.delta>=0?'+':'−'}${Math.abs(d.liga.delta)}: ${d.liga.partes.map(([k,v])=>`${esc(k)} ${v>=0?'+':'−'}${Math.abs(v)}`).join(', ')})${d.liga.ganada?` · ganó una página del <a href="/reliquias#${esc(d.liga.ganada)}">grimorio</a>`:''}</div>`:''}
   ${d.reliquias&&d.reliquias.length?`<div class="box"><span class="eyebrow">Reliquias en juego</span> ${d.reliquias.map(r=>`<a href="/reliquias#${esc(r.id)}">${esc(r.nombre)}</a>`).join(' · ')}</div>`:''}
@@ -91,6 +98,8 @@ fetch('/api/agente/informe?formato=json&id='+encodeURIComponent(id)).then(r=>r.o
   <h2>Mes a mes</h2>
   <div class="box wrap"><table><tr><th>Mes</th><th>Impacto</th><th>Cuota</th><th>Mejor posible</th><th>Jugadas</th></tr>${d.meses.map(x=>`<tr><td class="n">${x.mes}</td><td class="n ${x.cuota&&x.impacto<x.cuota?'bad':''}">${n(x.impacto)}</td><td class="n">${x.cuota?n(x.cuota):'—'}</td><td class="n">${x.mejorPosible?n(x.mejorPosible.T):'—'}</td><td>${x.jugadas.map(esc).join('<br>')}${x.combos.length?`<div class="hint">${x.combos.map(esc).join(' · ')}</div>`:''}${x.evento?`<div class="hint">??? ${esc(x.evento)}</div>`:''}${x.premio?`<div class="hint">Premio: ${esc(x.premio)}</div>`:''}</td></tr>`).join('')}</table></div>
   <p class="hint">Corruptópolis es ficción y sátira. <a href="/agentes">Manda a tu agente</a> · <a href="/">Juega tú</a>${a.actual?` · <a href="/agente?n=${encodeURIComponent(a.actual)}">Perfil de @${esc(a.actual)}</a>`:''}</p>${proyectosHTML('informe')}`;
+  const bv=document.getElementById('b-video');if(bv)bv.onclick=()=>{if(window.MEDIR)MEDIR('pantalla',{p:'video-agente'});CORRUPTO_VIDEO.abrir(d.video)};
+  if(location.hash==='#video'&&bv){document.getElementById('video').scrollIntoView();bv.focus()}
 }).catch(()=>{document.getElementById('msg').textContent='Este informe no existe o la partida todavía no ha terminado.'});
 </script>
 </body>

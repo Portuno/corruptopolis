@@ -244,7 +244,7 @@ function mRestore(g){const by=new Map((g.deck||[]).map(c=>[c.uid,c]));g.hand=(g.
 function mStartRun(ci){
   if((G.reglas|0)<2||G.lv||G.tut)G.rm=null;
   const c=G.cands[ci];
-  Object.assign(G,{nx:freshNx(),cur:freshNx(),evUsed:[],seeAll:false,purpura:null,elec:null,used:{},qq:null,light:[0,0,0,0,0,0],cand:c,month:1,odio:[0,0,0,0,0,0],adv:[],pauta:0,board:[[],[],[],[],[],[]],ticker:[],total:0,best:0,evolved:[],hist:[],uid:0,hand:[],placed:[],swaps:0,phase:'play'});
+  Object.assign(G,{nx:freshNx(),cur:freshNx(),evUsed:[],seeAll:false,purpura:null,elec:null,used:{},qq:null,light:[0,0,0,0,0,0],cand:c,month:1,odio:[0,0,0,0,0,0],adv:[],pauta:0,board:[[],[],[],[],[],[]],ticker:[],total:0,best:0,evolved:[],hist:[],vid:[],uid:0,hand:[],placed:[],swaps:0,phase:'play'});
   if(fl('pasado'))G.odio[c.pastD]=4;
   if(G.lv||G.tut)G.reglas=1;
   enCiudad(()=>{G.evMonths=[3+ri(2),pick([6,8]),10+ri(2)]});tirada('meses con ???',G.evMonths.join(', ')); // i18n: no (registro técnico)
@@ -510,6 +510,7 @@ function mApply(R){
   const lifeAdj=fl('lento')?-1:0;
   R.ev.forEach(e=>G.board[e.d].push({lin:e.card.lin,R:e.card.R,life:Math.max(1,Math.ceil(e.card.N/2)+lifeAdj+(has('abuela')&&e.card.modo===1?1:0)),name:e.card.name}));
   G.total+=T;G.best=Math.max(G.best,T);G.hist.push({T,q});
+  (G.vid=G.vid||[]).push({m:G.month,j:R.ev.map(e=>[e.card.id,e.d,Math.round(e.h),Math.round(e.v*10)/10,e.card.name]),T:Math.round(T),q,od:G.odio.slice(),lk:G.leak?G.leak.d:-1,ok:T>=q}); // para el video de la partida (no toca el azar)
   diarioMes(R);
   R.ev.forEach(e=>{G.used[e.card.name]=(G.used[e.card.name]||0)+1;if(G.famRun)G.famRun[e.card.lin]+=e.h*e.v/40});
   G.qq=null;
@@ -636,7 +637,7 @@ function mVerdict(kind,f){
   if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=' '+txm('motor.ver.faltaron',{n:q-last.T})}
   const win=kind==='win',clean=win&&maxO<=6,meses=(win||kind==='purpura'||G.elec)?12:G.month-1;
   const puntos=G.total+(win?3000:0)+(clean?2000:0)+meses*100;
-  G.phase='end';G.endKind=kind;G.puntos=puntos;
+  G.phase='end';G.endKind=kind;G.puntos=puntos;G.veredicto={v:verdict,s:sub};
   (G.diario=G.diario||[]).push({mes:G.month,fin:true,lineas:[txm('motor.diario.fin',{v:verdict,p:puntos})]});
   return {kind,verdict,sub,col,win,clean,meses,puntos,maxO};
 }

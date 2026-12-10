@@ -49,8 +49,13 @@ test('partida de práctica completa con reglas v2, informe con diario y registro
   assert.equal(inf.reglas, 2);
   assert.equal(inf.tiradas, undefined, 'el JSON no arrastra las tiradas');
   assert.ok(inf.registroTiradas && inf.registroTiradas.includes('&tiradas=1'));
+  // el guion del video: un mes por mes jugado, con sus memes (id, distrito, habla, viralidad, nombre) y el veredicto
+  assert.ok(inf.video && inf.video.meses.length >= 1 && inf.video.meses.length <= 12, 'el informe trae el guion del video');
+  assert.ok(inf.video.meses.every(x => Array.isArray(x.j) && x.j.every(j => j.length === 5 && j[1] >= 0 && j[1] < 6) && x.od.length === 6));
+  assert.ok(inf.video.meses.some(x => x.j.length > 0) && inf.video.fin.v && inf.video.cand.face);
   const md = await llamar(A.informe, informe);
   assert.match(md.body, /## Diario/);
+  assert.match(md.body, /Video de la partida .+#video/);
   const tir = await llamar(A.informe, informe + '&tiradas=1');
   assert.match(tir.h['content-type'], /text\/plain/);
   assert.match(tir.body, /^Corruptópolis · registro de tiradas · semilla .+ · reglas v2\n/);
