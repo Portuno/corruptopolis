@@ -3,7 +3,7 @@
  * Cada país + idioma tiene su paquete con las mismas variables globales.
  * El motor (index.html) no contiene texto de lore: lo lee de aquí.
  */
-const PACK={id:'es-ES',pais:'ES',idioma:'es',nombre:'España',ciudad:'Corruptópolis',lore:'ESP'};
+const PACK={id:'es-ES',pais:'ES',idioma:'es',nombre:'España',ciudad:'Corruptópolis',lore:'ESP',rio:'RÍO APRENDIZ',local:'castizo'};
 
 const D=[
  {n:'Puerto',r:'económico',lm:'Muelle del Levante · Torres del ÍBICE',key:'q'},

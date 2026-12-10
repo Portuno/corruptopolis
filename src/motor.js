@@ -68,7 +68,8 @@ function tramo(m){return m<=4?0:m<=8?1:2}
 const HERIDA_CIERRE=5, HERIDA_V=2;
 // Textos para personas (fase I2.3): salen de los catálogos, claves motor.*. En el navegador, en el idioma
 // del jugador; en el servidor (agentes), en español: api/_lib/motor.js carga i18n.js con es.json.
-function tx(k,v){const I=typeof globalThis!=='undefined'&&globalThis.CORRUPTO_I18N;return I?I.t(k,v):k}
+// txm y no tx: tx es la función con la que los paquetes escriben dentro de los dibujos (arte.js)
+function txm(k,v){const I=typeof globalThis!=='undefined'&&globalThis.CORRUPTO_I18N;return I?I.t(k,v):k}
 // Textos del paquete con huecos {x} (noticias de eventos): el paquete ya los trae en su idioma
 function PT(k,v){let s=(typeof PACK_TXT!=='undefined'&&PACK_TXT[k])||k;for(const x in v||{})s=s.split('{'+x+'}').join(v[x]);return s}
 function fichaOn(){return v2()&&!G.tut&&!G.lv}
@@ -77,8 +78,8 @@ function herida(d){return !!(G.heridas&&G.heridas.some(h=>h.d===d))}
 function abrirHerida(id,d){
   if(!fichaOn()||!HERIDAS[id])return;G.heridas=G.heridas||[];if(G.heridas.some(h=>h.id===id))return;
   G.heridas.push({id,d,t:HERIDAS[id].t,mes:G.month});
-  news(tx('motor.herida.abre',{t:esc(HERIDAS[id].t),d:D[d].n,v:String(HERIDA_V)}));
-  diarioNota(tx('motor.diario.herida_abre',{d:D[d].n,t:HERIDAS[id].t}));
+  news(txm('motor.herida.abre',{t:esc(HERIDAS[id].t),d:D[d].n,v:String(HERIDA_V)}));
+  diarioNota(txm('motor.diario.herida_abre',{d:D[d].n,t:HERIDAS[id].t}));
 }
 function questPaso(q){const st=G.quests&&G.quests[q.id];return st&&st.estado==='activa'?q.pasos[st.paso]:null}
 // Al empezar el mes: se abren misiones y, si una está en el arreglo, su ??? aparece en su distrito
@@ -86,7 +87,7 @@ function questMes(){
   if(!fichaOn())return;G.quests=G.quests||{};G.qQuest=null;
   for(const q of QUESTS){
     let st=G.quests[q.id];
-    if(!st&&G.month===q.desde){st=G.quests[q.id]={paso:0,hasta:G.month+q.pasos[0].plazo-1,estado:'activa'};news(tx('motor.mision.paso',{n:esc(q.n),txt:esc(q.pasos[0].txt)}))}
+    if(!st&&G.month===q.desde){st=G.quests[q.id]={paso:0,hasta:G.month+q.pasos[0].plazo-1,estado:'activa'};news(txm('motor.mision.paso',{n:esc(q.n),txt:esc(q.pasos[0].txt)}))}
     if(st&&st.estado==='activa'&&st.paso===2&&G.qQuest==null)G.qQuest=q.d;
   }
 }
@@ -96,7 +97,7 @@ function questLanzar(R){
   const en=d=>R.ev.filter(e=>e.d===d);
   if(G.heridas&&G.heridas.length){
     const cerradas=G.heridas.filter(h=>en(h.d).length&&G.odio[h.d]<=HERIDA_CIERRE);
-    for(const h of cerradas){news(tx('motor.herida.cierra',{d:D[h.d].n,t:esc(h.t)}));diarioNota(tx('motor.diario.herida_cierra',{d:D[h.d].n}))}
+    for(const h of cerradas){news(txm('motor.herida.cierra',{d:D[h.d].n,t:esc(h.t)}));diarioNota(txm('motor.diario.herida_cierra',{d:D[h.d].n}))}
     G.heridas=G.heridas.filter(h=>!cerradas.includes(h));
   }
   for(const q of QUESTS){
@@ -106,8 +107,8 @@ function questLanzar(R){
     if(q.id==='puerto'&&st.paso===1)ok=en(0).length>=2&&G.odio[0]<=6;
     if(q.id==='cabildo'&&st.paso===0)ok=R.ev.some(e=>e.card.lin===4);
     if(q.id==='cabildo'&&st.paso===1)ok=en(1).some(e=>e.m>=1);
-    if(ok){st.paso++;st.hasta=G.month+q.pasos[st.paso].plazo;news(tx('motor.mision.paso',{n:esc(q.n),txt:esc(q.pasos[st.paso].txt)}));diarioNota(tx('motor.diario.mision_paso',{n:q.n}))}
-    else if(G.month>=st.hasta){st.estado='fallida';G.odio[q.d]+=2;news(tx('motor.mision.fracasa',{n:esc(q.n),d:D[q.d].n}));diarioNota(tx('motor.diario.mision_fracaso',{n:q.n}))}
+    if(ok){st.paso++;st.hasta=G.month+q.pasos[st.paso].plazo;news(txm('motor.mision.paso',{n:esc(q.n),txt:esc(q.pasos[st.paso].txt)}));diarioNota(txm('motor.diario.mision_paso',{n:q.n}))}
+    else if(G.month>=st.hasta){st.estado='fallida';G.odio[q.d]+=2;news(txm('motor.mision.fracasa',{n:esc(q.n),d:D[q.d].n}));diarioNota(txm('motor.diario.mision_fracaso',{n:q.n}))}
   }
 }
 // El ??? del arreglo: sin dados (la cara del que habla no gasta azar)
@@ -121,15 +122,15 @@ function questFin(qid,si){
   (G.favores=G.favores||[]).push(fv);st.estado='cumplida';st.final=si?'si':'no';
   if(qid==='puerto'){if(si)G.odio[1]+=2;else G.odio[0]+=3}
   else{if(si)G.odio[1]+=2;else odioAll(1)}
-  news(tx('motor.mision.favor',{n:esc(q.n),op:esc(si?q.fin.si[0]:q.fin.no[0]),favor:FAVORES[fv]}));
+  news(txm('motor.mision.favor',{n:esc(q.n),op:esc(si?q.fin.si[0]:q.fin.no[0]),favor:FAVORES[fv]}));
   G.qQuest=null;
 }
 // Palabras de la ficha
 function reputacion(d){const o=G.odio[d],m=(G.board[d]||[]).length;
-  return tx('motor.rep.'+(o>=10?'al_borde':o>=8?'te_odian':m>=2&&o<=3?'te_quieren':m>=1&&o<=5?'te_conocen':m===0&&o<=3?'te_ignoran':'te_toleran'))}
+  return txm('motor.rep.'+(o>=10?'al_borde':o>=8?'te_odian':m>=2&&o<=3?'te_quieren':m>=1&&o<=5?'te_conocen':m===0&&o<=3?'te_ignoran':'te_toleran'))}
 function atributos(){
   const h=G.hist||[],r=h.length?h.reduce((a,x)=>a+Math.min(3,x.q?x.T/x.q:1),0)/h.length:0,roce=G.roces|0,mem=(G.board||[]).reduce((a,l)=>a+l.length,0);
-  return {punteria:tx('motor.atr.'+(!h.length?'por_ver':r>=1.6?'certera':r>=1.15?'justa':'al_limite')),audacia:tx('motor.atr.'+(!h.length?'por_ver':roce>=3?'temeraria':roce>=1?'atrevida':'prudente')),arraigo:tx('motor.atr.'+(mem>=7?'arraigada':mem>=3?'conocida':'de_paso'))};
+  return {punteria:txm('motor.atr.'+(!h.length?'por_ver':r>=1.6?'certera':r>=1.15?'justa':'al_limite')),audacia:txm('motor.atr.'+(!h.length?'por_ver':roce>=3?'temeraria':roce>=1?'atrevida':'prudente')),arraigo:txm('motor.atr.'+(mem>=7?'arraigada':mem>=3?'conocida':'de_paso'))};
 }
 
 function cantoRegimen(){
@@ -144,19 +145,19 @@ function contraVisto(){return G.canto&&!G.canto.visto?G.canto.decl:G.counter}
 function mQuerer(si){
   const c=G.canto;if(!c||c.querido!=null||G.phase!=='play')return null;
   c.querido=!!si;tirada(si?'quiero':'no quiero',D[c.decl].n); // i18n: no
-  if(!si){news(tx('motor.truco.no_quiero',{t:esc(G.boss.t)}));return {querido:false}}
+  if(!si){news(txm('motor.truco.no_quiero',{t:esc(G.boss.t)}));return {querido:false}}
   c.visto=true;
   if(!c.verdad){const d=G.odio.indexOf(Math.max(...G.odio)),baja=Math.min(2,G.odio[d]);G.odio[d]-=baja;
-    news(tx('motor.truco.mentia',{d:D[G.counter].n})+(baja?' '+tx('motor.truco.calma',{d:D[d].n,n:String(baja)}):''));
+    news(txm('motor.truco.mentia',{d:D[G.counter].n})+(baja?' '+txm('motor.truco.calma',{d:D[d].n,n:String(baja)}):''));
     return {querido:true,mentia:true,real:G.counter,d,baja}}
-  G.odio[c.decl]+=2;news(tx('motor.truco.verdad',{d:D[c.decl].n}));
+  G.odio[c.decl]+=2;news(txm('motor.truco.verdad',{d:D[c.decl].n}));
   return {querido:true,mentia:false,real:G.counter,d:c.decl}
 }
 function mCantar(d){
   const c=G.canto;if(!c||c.yo||G.phase!=='play'||!(d>=0&&d<6))return null;
   const creido=G.creible!==false;c.yo={d,creido};tirada('tu canto',`${D[d].n} (${creido?'te creen':'no te creen'})`); // i18n: no
-  if(creido){G.counter=d;c.visto=true;news(tx('motor.truco.te_cree',{t:esc(G.boss.t),d:D[d].n}))}
-  else news(tx('motor.truco.no_te_cree',{t:esc(G.boss.t)}));
+  if(creido){G.counter=d;c.visto=true;news(txm('motor.truco.te_cree',{t:esc(G.boss.t),d:D[d].n}))}
+  else news(txm('motor.truco.no_te_cree',{t:esc(G.boss.t)}));
   return c.yo
 }
 function seedHash(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h|0}
@@ -242,13 +243,13 @@ function mStartRun(ci){
   if(c.trait.id==='millonario')G.adv.push(pick(ADV.filter(a=>canAdv(a.id))).id);
   for(let k=0;k<rx('adv');k++){const pool=ADV.filter(a=>!G.adv.includes(a.id)&&canAdv(a.id));if(pool.length&&G.adv.length<5)G.adv.push(pick(pool).id)}
   if(G.lv)lvSetup();
-  news(tx('motor.noticia.candidatura',{diario:pick(DIARIOS),c:esc(c.name),lema:esc(c.slogan)}));
+  news(txm('motor.noticia.candidatura',{diario:pick(DIARIOS),c:esc(c.name),lema:esc(c.slogan)}));
 }
 function mStartMonth(){
   G.cur=G.nx||freshNx();G.nx=freshNx();
   G.qq=null;if(G.evMonths&&G.evMonths.includes(G.month)){const a=ri(6);let b;do{b=ri(6)}while(b===a);G.qq=[a,b];tirada('???',`${D[a].n} y ${D[b].n}`)}
   G.placed=[];G.swaps=Math.max(0,(G.cand.trait.id==='militante'?2:1)+G.cur.sw+rx('swap')+(fav('naviera')?1:0));G.sel=-1;G.bardeo=null;
-  if((G.month===4||G.month===8)&&rx('reset')){odioAll(-rx('reset'));news(tx('motor.grimorio.olvida',{n:String(rx('reset'))}))}
+  if((G.month===4||G.month===8)&&rx('reset')){odioAll(-rx('reset'));news(txm('motor.grimorio.olvida',{n:String(rx('reset'))}))}
   if(v2()&&G.prox&&G.prox.mes===G.month){G.leak=G.prox.leak}
   else G.leak={d:G.month===1?1:ri(6),t:G.month===1?A09[0]:pick(A09.slice(1))};
   do{G.counter=ri(6)}while(G.counter===G.leak.d);
@@ -268,9 +269,9 @@ function mStartMonth(){
   if(G.lv)lvMonth();
   deal();
   if(G.lv)lvAfterDeal();
-  if(G.qq)news(tx('motor.qq',{a:D[G.qq[0]].n,b:D[G.qq[1]].n}));
-  news(tx('motor.noticia.leak',{diario:pick(DIARIOS),d:D[G.leak.d].n,t:esc(G.leak.t)}));
-  if(ruleOn())news(tx('motor.noticia.regla',{t:esc(G.boss.t),regla:esc(G.boss.rule.split(':')[0])}));
+  if(G.qq)news(txm('motor.qq',{a:D[G.qq[0]].n,b:D[G.qq[1]].n}));
+  news(txm('motor.noticia.leak',{diario:pick(DIARIOS),d:D[G.leak.d].n,t:esc(G.leak.t)}));
+  if(ruleOn())news(txm('motor.noticia.regla',{t:esc(G.boss.t),regla:esc(G.boss.rule.split(':')[0])}));
   else if(G.month>1)news(`<b>${esc(G.boss.n)}</b> · «${esc(G.boss.taunts[(G.month+G.seed.length)%G.boss.taunts.length])}»`);
 }
 function deal(){if(G.fixed){G.hand=G.fixed.slice();G.placed=[];G.sel=-1;return}
@@ -309,12 +310,12 @@ function bolsaInfo(){
 /* ---------- jugadas ---------- */
 // Motivo por el que no se puede poner esa carta ahí, o '' si se puede (sin reglas de la formación).
 function mPlaceError(i,d){
-  if(G.phase!=='play')return tx('motor.error.no_momento');
-  const c=G.hand[i];if(!c)return tx('motor.error.no_en_mano');
-  if(!(d>=0&&d<6))return tx('motor.error.distrito');
-  if(G.placed.some(p=>p.card.uid===c.uid))return tx('motor.error.ya_en_mapa');
-  if(G.open&&!G.open.includes(d))return tx('motor.error.cerrado',{d:D[d].n});
-  if(G.placed.length>=maxPlays())return tx('motor.error.maximo',{n:String(maxPlays())});
+  if(G.phase!=='play')return txm('motor.error.no_momento');
+  const c=G.hand[i];if(!c)return txm('motor.error.no_en_mano');
+  if(!(d>=0&&d<6))return txm('motor.error.distrito');
+  if(G.placed.some(p=>p.card.uid===c.uid))return txm('motor.error.ya_en_mapa');
+  if(G.open&&!G.open.includes(d))return txm('motor.error.cerrado',{d:D[d].n});
+  if(G.placed.length>=maxPlays())return txm('motor.error.maximo',{n:String(maxPlays())});
   return '';
 }
 function mPlace(i,d){const e=mPlaceError(i,d);if(e)return e;G.placed.push({card:G.hand[i],d});G.sel=-1;return ''}
@@ -322,7 +323,7 @@ function mSwap(){if(G.swaps<=0||G.placed.length||G.phase!=='play')return false;G
 
 /* ---------- eventos ??? ---------- */
 function addCardId(id){const r=POOL.find(x=>x[0]===id);if(r&&!G.deck.some(c=>c.id===id))G.deck.push(mk(r,G.uid++))}
-function loseRandomCard(){if(G.deck.length>6){const k=ri(G.deck.length);news(tx('motor.mcc.sale',{m:esc(G.deck[k].name)}));G.deck.splice(k,1)}}
+function loseRandomCard(){if(G.deck.length>6){const k=ri(G.deck.length);news(txm('motor.mcc.sale',{m:esc(G.deck[k].name)}));G.deck.splice(k,1)}}
 function odioAll(n){G.odio=G.odio.map(o=>Math.max(0,o+n))}
 function applyEvent(ev,yes,d){
   const cur=G.cur;const od=(i,n)=>{G.odio[i]=Math.max(0,G.odio[i]+n)};
@@ -347,10 +348,10 @@ function applyEvent(ev,yes,d){
     case 'hacker+':G.seeAll=true;od(d,3);break; case 'hacker-':odioAll(-1);break;
     case 'marcha+':od(d,-3);od(d===5?1:5,2);break; case 'marcha-':od(d,2);break;
     case 'encuesta+':cur.v+=3;cur.q*=1.1;break;
-    case 'abogado+':if(G.deck.length>6){let k=0;G.deck.forEach((c,i)=>{if(c.R<G.deck[k].R)k=i});news(tx('motor.mcc.sale',{m:esc(G.deck[k].name)}));G.deck.splice(k,1)}break;
+    case 'abogado+':if(G.deck.length>6){let k=0;G.deck.forEach((c,i)=>{if(c.R<G.deck[k].R)k=i});news(txm('motor.mcc.sale',{m:esc(G.deck[k].name)}));G.deck.splice(k,1)}break;
     case 'mural+':G.light[d]=Math.min(1,G.light[d]+.5);od(d,-1);break;
     case 'operativo+':od(d,-2);G.swaps=Math.max(0,G.swaps-1);break; case 'operativo-':od(d,3);cur.dv[d]+=4;break;
-    case 'mutacion+':{const c=pick(G.deck);c.R=Math.min(12,c.R+2);c.mutated=true;news(tx('motor.mcc.muto',{m:esc(c.name)}))}break;
+    case 'mutacion+':{const c=pick(G.deck);c.R=Math.min(12,c.R+2);c.mutated=true;news(txm('motor.mcc.muto',{m:esc(c.name)}))}break;
     case 'filtracion+':cur.v+=3;odioAll(1);break; case 'filtracion-':G.light=G.light.map(l=>l*.6);break;
     case 'spot+':cur.ap+=1;loseRandomCard();break;
     case 'desahucio+':od(d,-4);od(d===0?1:0,2);break; case 'desahucio-':od(d,2);break;
@@ -380,12 +381,12 @@ function mOpenEvent(d){
 }
 function mAnswerEvent(yes){
   if(G.phase!=='event')return false;
-  if(G.ev&&G.ev.quest){questFin(G.ev.quest,yes);tirada('misión',`${G.ev.quest}: ${yes?G.ev.si[0]:G.ev.no[0]}`);diarioNota(tx('motor.diario.mision_fin',{d:D[G.evD].n,op:yes?G.ev.si[0]:G.ev.no[0]}));G.phase='play';return true} // i18n: no (registro técnico)
+  if(G.ev&&G.ev.quest){questFin(G.ev.quest,yes);tirada('misión',`${G.ev.quest}: ${yes?G.ev.si[0]:G.ev.no[0]}`);diarioNota(txm('motor.diario.mision_fin',{d:D[G.evD].n,op:yes?G.ev.si[0]:G.ev.no[0]}));G.phase='play';return true} // i18n: no (registro técnico)
   const od0=G.odio.slice();
   const rs0=G.rs;applyEvent(G.ev,yes,G.evD);if(rx('evento'))G.cur.evRel=1;
   if(G.rs!==rs0)tirada('resultado del evento',`${G.ev.id}: ${G.ticker[0]?G.ticker[0].replace(/<[^>]+>/g,''):'sin novedad'}`); // i18n: no (registro técnico)
   if(yes&&HERIDAS[G.ev.id]&&(!HERIDAS[G.ev.id].sabe||G.odio[G.evD]-od0[G.evD]>=4))abrirHerida(G.ev.id,G.evD);
-  diarioNota(tx('motor.diario.evento',{d:D[G.evD].n,op:yes?G.ev.si[0]:G.ev.no[0]}));news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
+  diarioNota(txm('motor.diario.evento',{d:D[G.evD].n,op:yes?G.ev.si[0]:G.ev.no[0]}));news(`<b>${esc(D[G.evD].n)}</b> · ${esc(yes?G.ev.si[0]:G.ev.no[0])}.`);
   G.qq=null;G.phase='play';
   return true;
 }
@@ -397,7 +398,7 @@ function cardScore(card,d){
   const pd=domPueblo(d);const m=encaje(card,d);const c=G.cand;
   let h=10*card.R+10*P[pd][card.modo];
   if(fl('aburrido'))h-=10;
-  if(c.trait.id==='calle'&&card.terr==='castizo')h+=20;
+  if(c.trait.id==='calle'&&card.terr!=='global')h+=20;
   if(d===c.home)h+=25+rx('hHome');
   if(d===0&&fav('muelle'))h+=20;
   if(G.rel)h+=rx('h')+rx('hl'+card.lin)+rx('hm'+card.modo);
@@ -441,24 +442,24 @@ function turnScore(placed){
   const ev=placed.map(p=>({...p,...cardScore(p.card,p.d)}));
   const combos=[];
   const byLin={};ev.forEach(e=>byLin[e.card.lin]=(byLin[e.card.lin]||0)+1);
-  Object.entries(byLin).forEach(([l,n])=>{if(n===2)combos.push([tx('motor.combo.combo',{fam:LIN[l]}),2]);if(n>=3)combos.push([tx('motor.combo.tridente',{fam:LIN[l]}),5])});
+  Object.entries(byLin).forEach(([l,n])=>{if(n===2)combos.push([txm('motor.combo.combo',{fam:LIN[l]}),2]);if(n>=3)combos.push([txm('motor.combo.tridente',{fam:LIN[l]}),5])});
   const ds=[...new Set(ev.map(e=>e.d))];
   let pairs=0;for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++)if(ADJ[ds[i]].includes(ds[j]))pairs++;
-  if(pairs)combos.push([tx('motor.combo.cadena',{n:String(pairs)}),pairs*(1+rx('cadena'))]);
+  if(pairs)combos.push([txm('motor.combo.cadena',{n:String(pairs)}),pairs*(1+rx('cadena'))]);
   const byModo={};ev.forEach(e=>byModo[e.card.modo]=(byModo[e.card.modo]||0)+1);
-  Object.entries(byModo).forEach(([m,n])=>{if(n>=3)combos.push([tx('motor.combo.saturacion',{modo:MODO_ES[m]}),3])});
-  if(ev.length>ds.length)combos.push([tx('motor.combo.doble'),2+rx('doble')]);
-  if(rx('vCombo')&&combos.length)combos.push([tx('motor.combo.grim_combos'),rx('vCombo')*combos.length]);
-  if(rx('vDist3')&&ds.length>=3)combos.push([tx('motor.combo.grim_tres'),rx('vDist3')]);
+  Object.entries(byModo).forEach(([m,n])=>{if(n>=3)combos.push([txm('motor.combo.saturacion',{modo:MODO_ES[m]}),3])});
+  if(ev.length>ds.length)combos.push([txm('motor.combo.doble'),2+rx('doble')]);
+  if(rx('vCombo')&&combos.length)combos.push([txm('motor.combo.grim_combos'),rx('vCombo')*combos.length]);
+  if(rx('vDist3')&&ds.length>=3)combos.push([txm('motor.combo.grim_tres'),rx('vDist3')]);
   let persist=0;G.board.forEach(list=>list.forEach(b=>persist+=b.R*(has('bot')?10:5)));
   if(rx('hPers'))persist=Math.round(persist*(1+rx('hPers')));
   const x=[];
-  if(has('cm'))x.push([tx('motor.mult.cm'),'cm',1.5]);
-  if(has('data')&&ds.length>=3)x.push([tx('motor.mult.data'),'data',2]);
+  if(has('cm'))x.push([txm('motor.mult.cm'),'cm',1.5]);
+  if(has('data')&&ds.length>=3)x.push([txm('motor.mult.data'),'data',2]);
   if(G.cur&&G.cur.h1&&ev.length)ev[0].h+=G.cur.h1;
   if(rx('hFirst')&&ev.length)ev[0].h+=rx('hFirst');
-  if(rx('mult'))x.push([tx('motor.mult.grim'),'rel',1+rx('mult')]);
-  if(G.month===12&&rx('elec'))x.push([tx('motor.mult.grim_elec'),'relE',1+rx('elec')]);
+  if(rx('mult'))x.push([txm('motor.mult.grim'),'rel',1+rx('mult')]);
+  if(G.month===12&&rx('elec'))x.push([txm('motor.mult.grim_elec'),'relE',1+rx('elec')]);
   const H=ev.reduce((a,e)=>a+e.h,0)+persist;
   const V=ev.reduce((a,e)=>a+e.v,0)+combos.reduce((a,c)=>a+c[1],0)+(has('pauta')?G.pauta:0);
   const T=Math.round(H*V*x.reduce((a,b)=>a*b[2],1));
@@ -469,9 +470,9 @@ function turnScore(placed){
 // Primera mitad: cuenta y reacciones de cada distrito (consume azar, escribe el teletipo).
 function mScore(){
   if(G.canto)G.canto.destapado=true;
-  if(G.canto&&!G.canto.visto){G.canto.visto=true;news(G.canto.verdad?tx('motor.truco.destapa_verdad',{d:D[G.counter].n}):tx('motor.truco.destapa_farol',{decl:D[G.canto.decl].n,d:D[G.counter].n}))}
+  if(G.canto&&!G.canto.visto){G.canto.visto=true;news(G.canto.verdad?txm('motor.truco.destapa_verdad',{d:D[G.counter].n}):txm('motor.truco.destapa_farol',{decl:D[G.canto.decl].n,d:D[G.counter].n}))}
   const R=turnScore(G.placed);R.q=quota(G.month);R.odio0=G.odio.slice();
-  R.reacts=R.ev.map(e=>{const txt=pick(REACT[e.pd]);news(tx('motor.noticia.sacude',{diario:pick(DIARIOS),m:esc(e.card.name),d:D[e.d].n,pueblo:PUEBLO[e.pd],r:esc(txt)}));return txt});
+  R.reacts=R.ev.map(e=>{const txt=pick(REACT[e.pd]);news(txm('motor.noticia.sacude',{diario:pick(DIARIOS),m:esc(e.card.name),d:D[e.d].n,pueblo:PUEBLO[e.pd],r:esc(txt)}));return txt});
   return R;
 }
 // Segunda mitad: odio, memoria de la ciudad, luz, evoluciones. Devuelve {vetoF, evo, evos}.
@@ -481,7 +482,7 @@ function mApply(R){
   const touched=new Set(R.ev.map(e=>e.d));
   G.odio=G.odio.map((o,i)=>touched.has(i)?o:Math.max(0,o-1-rx('cool')));
   if(G.canto&&G.canto.yo){const y=G.canto.yo;y.cumplido=touched.has(y.d);
-    if(y.cumplido)G.creible=true;else{G.creible=false;G.odio[2]+=1;news(tx('motor.truco.farol_tuyo',{d:D[y.d].n,iglesia:D[2].n}))}}
+    if(y.cumplido)G.creible=true;else{G.creible=false;G.odio[2]+=1;news(txm('motor.truco.farol_tuyo',{d:D[y.d].n,iglesia:D[2].n}))}}
   questLanzar(R);if(fichaOn()&&Math.max(...G.odio)>=9)G.roces=(G.roces|0)+1;
   G.board.forEach(l=>l.forEach(b=>b.life--));G.board=G.board.map(l=>l.filter(b=>b.life>0));
   const lifeAdj=fl('lento')?-1:0;
@@ -497,7 +498,7 @@ function mApply(R){
   for(const e of EVO){const a=played.find(c=>c.id===e.a),b=played.find(c=>c.id===e.b);
     if(a&&b){G.deck=G.deck.filter(c=>c.uid!==a.uid&&c.uid!==b.uid);G.deck.push(mk(e.c,G.uid++));G.evolved.push(e.c[1]);evos.push({id:e.c[0],name:e.c[1]})}}
   const evo=evos[evos.length-1]||null;
-  if(evo)news(tx('motor.evolucion',{m:esc(evo.name)}));
+  if(evo)news(txm('motor.evolucion',{m:esc(evo.name)}));
   let vetoF=G.odio.findIndex(o=>o>=vetoAt());
   while(vetoF>=0&&(G.escudo||0)<rx('escudo')){G.escudo=(G.escudo||0)+1;G.odio[vetoF]=9;news(`<b>GRIMORIO</b> · ${D[vetoF].n} iba a vetarte; una reliquia lo impidió. El odio vuelve a 9.`);vetoF=G.odio.findIndex(o=>o>=vetoAt())}
   return {vetoF,evo,evos};
@@ -535,20 +536,20 @@ function mOffers(){
 }
 function mTakeOffer(i){
   const o=G.offers&&G.offers[i];if(!o||G.phase!=='reward')return null;
-  if(o.k==='rel'){G.rel.push(o.r.id);(G.relFound=G.relFound||[]).push(o.r.id);news(tx('motor.premio.reliquia',{p:String(o.r.p),n:esc(o.r.n)}))}
-  else if(o.k==='adv'){G.adv.push(o.a.id);news(tx('motor.premio.asesor',{n:esc(o.a.n)}))}
-  else{G.deck.push(mk(o.r,G.uid++));news(tx('motor.premio.meme',{m:esc(o.r[1])}))}
-  diarioNota(tx('motor.diario.premio',{x:o.k==='adv'?tx('motor.diario.premio_asesor',{n:o.a.n}):o.k==='rel'?tx('motor.diario.premio_reliquia',{n:o.r.n}):tx('motor.diario.premio_meme',{m:o.r[1]})}));
+  if(o.k==='rel'){G.rel.push(o.r.id);(G.relFound=G.relFound||[]).push(o.r.id);news(txm('motor.premio.reliquia',{p:String(o.r.p),n:esc(o.r.n)}))}
+  else if(o.k==='adv'){G.adv.push(o.a.id);news(txm('motor.premio.asesor',{n:esc(o.a.n)}))}
+  else{G.deck.push(mk(o.r,G.uid++));news(txm('motor.premio.meme',{m:esc(o.r[1])}))}
+  diarioNota(txm('motor.diario.premio',{x:o.k==='adv'?txm('motor.diario.premio_asesor',{n:o.a.n}):o.k==='rel'?txm('motor.diario.premio_reliquia',{n:o.r.n}):txm('motor.diario.premio_meme',{m:o.r[1]})}));
   return o;
 }
-function mSkipOffer(){if(G.phase!=='reward')return false;news(tx('motor.premio.nada'));diarioNota(tx('motor.diario.sin_premio'));return true}
+function mSkipOffer(){if(G.phase!=='reward')return false;news(txm('motor.premio.nada'));diarioNota(txm('motor.diario.sin_premio'));return true}
 
 /* ---------- diario: tres líneas por mes, secas, sacadas del estado (sin adjetivos) ---------- */
 function diarioNota(t){(G.diarioPend=G.diarioPend||[]).push(t);const d=G.diario&&G.diario[G.diario.length-1];if(d&&d.mes===G.month&&G.phase==='reward')d.lineas.push(t)}
 function diarioMes(R){
   const D_=d=>D[d].n,maxO=Math.max(...G.odio),dO=G.odio.indexOf(maxO);
-  const l1=R.ev.length?tx('motor.diario.memes',{mes:MONTHS[G.month-1],n:R.ev.length,lista:R.ev.map(e=>tx('motor.diario.jugada',{m:e.card.name,d:D_(e.d)})).join(', ')}):tx('motor.diario.ningun',{mes:MONTHS[G.month-1]});
-  const l2=tx(isElection()?'motor.diario.impacto_elec':'motor.diario.impacto',{t:R.T,q:R.q,estado:tx(R.T>=R.q?'motor.diario.cumplida':'motor.diario.no_cumplida'),o:String(maxO),d:D_(dO)});
+  const l1=R.ev.length?txm('motor.diario.memes',{mes:MONTHS[G.month-1],n:R.ev.length,lista:R.ev.map(e=>txm('motor.diario.jugada',{m:e.card.name,d:D_(e.d)})).join(', ')}):txm('motor.diario.ningun',{mes:MONTHS[G.month-1]});
+  const l2=txm(isElection()?'motor.diario.impacto_elec':'motor.diario.impacto',{t:R.T,q:R.q,estado:txm(R.T>=R.q?'motor.diario.cumplida':'motor.diario.no_cumplida'),o:String(maxO),d:D_(dO)});
   const extra=(G.diarioPend||[]).filter(x=>!/^Premio|^Sin premio/.test(x));G.diarioPend=[];
   (G.diario=G.diario||[]).push({mes:G.month,lineas:[l1,l2].concat(extra.length?[extra.join(' ')]:[])});
 }
@@ -557,7 +558,7 @@ function registroTexto(){
   const t=G.tiradas||[];
   return `Corruptópolis · registro de tiradas · semilla ${G.seed} · reglas v${G.reglas||1}\n`+t.map(x=>`${String(x.n).padStart(3)} · mes ${String(x.mes).padStart(2)} · ${x.fase} · ${x.tipo}: ${x.valor} [rs ${x.rs}]`).join('\n'); // i18n: no (registro técnico)
 }
-function diarioTexto(){return (G.diario||[]).map(d=>`${d.fin?tx('motor.diario.final'):d.mes+'.'} ${d.lineas.join(' ')}`).join('\n')}
+function diarioTexto(){return (G.diario||[]).map(d=>`${d.fin?txm('motor.diario.final'):d.mes+'.'} ${d.lineas.join(' ')}`).join('\n')}
 function mNextMonth(){G.phase='play';G.month++;mStartMonth()}
 
 /* ---------- elecciones (mes 12): T = cuota secreta → 50 % ---------- */
@@ -600,21 +601,21 @@ function mVerdict(kind,f){
   const maxO=Math.max(...G.odio);
   let verdict,sub,col;
   if(kind==='win'&&G.purpura&&!rx('purpura'))kind='purpura';
-  if(kind==='purpura'){verdict=tx('motor.ver.purpura');col='#c98bff';sub=tx('motor.ver.purpura_sub',{c:G.cand.name,mes:MONTHS[G.purpura.m-1],d:D[G.purpura.d].n})}
+  if(kind==='purpura'){verdict=txm('motor.ver.purpura');col='#c98bff';sub=txm('motor.ver.purpura_sub',{c:G.cand.name,mes:MONTHS[G.purpura.m-1],d:D[G.purpura.d].n})}
   else if(kind==='win'){
-    if(maxO<=6){verdict=tx('motor.ver.fondo');col='var(--ok)';sub=tx(G.elec?'motor.ver.fondo_sub_pct':'motor.ver.fondo_sub',{c:G.cand.name,pct:G.elec?pctTxt(G.elec.s):''})}
-    else{verdict=tx('motor.ver.sucio');col='var(--warn)';sub=tx(G.elec?'motor.ver.sucio_sub_pct':'motor.ver.sucio_sub',{c:G.cand.name,boss:G.boss.n,p1:G.elec?pctTxt(G.elec.s):'',p2:G.elec?pctTxt(100-G.elec.s):'',d:D[G.odio.indexOf(maxO)].n})}
-  }else if(kind==='lvok'){verdict=tx('motor.ver.aguantaste');col='var(--ok)';sub=tx('motor.ver.aguantaste_sub',{c:G.cand.name,m:String(G.month)})}
-  else if(kind==='veto'){verdict=tx('motor.ver.vetado');col='var(--odio)';sub=tx('motor.ver.vetado_sub',{d:D[f].n,o:String(G.odio[f]),c:G.cand.name,boss:G.boss.n})}
-  else if(G.elec){verdict=tx('motor.ver.urnas');col='var(--odio)';sub=tx('motor.ver.urnas_sub',{c:G.cand.name,p1:pctTxt(G.elec.s),p2:pctTxt(100-G.elec.s),boss:G.boss.n,t:G.boss.t})}
-  else{verdict=tx('motor.ver.sin_cuota');col='var(--odio)';sub=tx('motor.ver.sin_cuota_sub',{mes:MONTHS[G.month-1],t:G.boss.t})}
-  if(G.purpura&&kind==='win')sub+=' '+tx('motor.ver.purpura_desviada');
-  else if(G.purpura&&kind!=='purpura')sub+=' '+tx('motor.ver.purpura_igual');
-  if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=' '+tx('motor.ver.faltaron',{n:q-last.T})}
+    if(maxO<=6){verdict=txm('motor.ver.fondo');col='var(--ok)';sub=txm(G.elec?'motor.ver.fondo_sub_pct':'motor.ver.fondo_sub',{c:G.cand.name,pct:G.elec?pctTxt(G.elec.s):''})}
+    else{verdict=txm('motor.ver.sucio');col='var(--warn)';sub=txm(G.elec?'motor.ver.sucio_sub_pct':'motor.ver.sucio_sub',{c:G.cand.name,boss:G.boss.n,p1:G.elec?pctTxt(G.elec.s):'',p2:G.elec?pctTxt(100-G.elec.s):'',d:D[G.odio.indexOf(maxO)].n})}
+  }else if(kind==='lvok'){verdict=txm('motor.ver.aguantaste');col='var(--ok)';sub=txm('motor.ver.aguantaste_sub',{c:G.cand.name,m:String(G.month)})}
+  else if(kind==='veto'){verdict=txm('motor.ver.vetado');col='var(--odio)';sub=txm('motor.ver.vetado_sub',{d:D[f].n,o:String(G.odio[f]),c:G.cand.name,boss:G.boss.n})}
+  else if(G.elec){verdict=txm('motor.ver.urnas');col='var(--odio)';sub=txm('motor.ver.urnas_sub',{c:G.cand.name,p1:pctTxt(G.elec.s),p2:pctTxt(100-G.elec.s),boss:G.boss.n,t:G.boss.t})}
+  else{verdict=txm('motor.ver.sin_cuota');col='var(--odio)';sub=txm('motor.ver.sin_cuota_sub',{mes:MONTHS[G.month-1],t:G.boss.t})}
+  if(G.purpura&&kind==='win')sub+=' '+txm('motor.ver.purpura_desviada');
+  else if(G.purpura&&kind!=='purpura')sub+=' '+txm('motor.ver.purpura_igual');
+  if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=' '+txm('motor.ver.faltaron',{n:q-last.T})}
   const win=kind==='win',clean=win&&maxO<=6,meses=(win||kind==='purpura'||G.elec)?12:G.month-1;
   const puntos=G.total+(win?3000:0)+(clean?2000:0)+meses*100;
   G.phase='end';G.endKind=kind;G.puntos=puntos;
-  (G.diario=G.diario||[]).push({mes:G.month,fin:true,lineas:[tx('motor.diario.fin',{v:verdict,p:puntos})]});
+  (G.diario=G.diario||[]).push({mes:G.month,fin:true,lineas:[txm('motor.diario.fin',{v:verdict,p:puntos})]});
   return {kind,verdict,sub,col,win,clean,meses,puntos,maxO};
 }
 function emojiGrid(){

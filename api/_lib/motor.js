@@ -6,9 +6,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
-let API = null;
+const CACHE = {};
 
-function load() {
+// pack: la carpeta de src/packs. Los agentes juegan con el hispano; las pruebas cargan los demás
+// para comprobar que la mecánica es la misma en todos.
+function load(pack) {
   const root = process.cwd();
   const read = p => readFileSync(join(root, p), 'utf8');
   const src = [
@@ -20,7 +22,7 @@ function load() {
     // Textos del motor (fase I2.3): el catálogo español, para que los agentes lean lo mismo que antes
     read('src/i18n.js'),
     `CORRUPTO_I18N.registrar('es', ${read('src/i18n/es.json')});`,
-    read('src/packs/es-ES/datos.js'),
+    read(`src/packs/${pack}/datos.js`),
     read('src/reliquias.js'),
     read('src/motor.js'),
     // Exporta las funciones y deja leer o cambiar la partida activa
@@ -38,7 +40,11 @@ function load() {
   return new vm.Script(src, { filename: 'motor-servidor.js' }).runInContext(ctx);
 }
 
-export function motor() { return API || (API = load()); }
+export function motorDe(pack = 'es-ES') {
+  if (!/^[a-z]{2}-[A-Z]{2}$/.test(pack)) throw new Error('paquete inválido: ' + pack);
+  return CACHE[pack] || (CACHE[pack] = load(pack));
+}
+export function motor() { return motorDe('es-ES'); }
 
 // Ejecuta fn con la partida g como partida activa. Devuelve lo que devuelva fn.
 // La partida se pasa como objeto JSON (lo que se guarda en la base) y vuelve modificada.

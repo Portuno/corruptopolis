@@ -19,7 +19,7 @@
   'use strict';
   const PACKS = [
     { id: 'es-ES', idioma: 'es', nombre: 'Hispano', pais: 'ES', listo: true },
-    { id: 'es-AR', idioma: 'es-AR', nombre: 'Rioplatense', pais: 'AR', listo: false },
+    { id: 'es-AR', idioma: 'es-AR', nombre: 'Rioplatense', pais: 'AR', listo: true },
     { id: 'en-US', idioma: 'en', nombre: 'Yankee', pais: 'US', listo: false }
   ];
   const RESPALDO = 'es-ES';

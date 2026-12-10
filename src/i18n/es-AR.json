@@ -159,6 +159,7 @@
  "ui.help.jugar-un-meme-toca": "<b>Jugar un meme.</b> Tocá una carta y después un distrito. Hasta 3 cartas por mes. Cuando lo tengas, Lanzar. Podés cambiar la mano una vez por mes.",
  "ui.help.la-ciudad-recuerda-cada": "<b>La ciudad recuerda.</b> Cada meme jugado se queda pegado en su distrito unos meses y suma habla solo cada vez que lanzás.",
  "ui.help.la-partida-doce-meses": "<b>La partida.</b> Doce meses, de octubre de 2031 a las elecciones generales. Siete minutos si no dudás. Cada mes tenés una cuota de habla: si no llegás, se terminó. En el mes de las elecciones la cuota es secreta: solo ves encuestas, y el resultado se sabe en el escrutinio.",
+ "ui.help.las-cartas-cada-meme": "<b>Las cartas.</b> Cada meme tiene una familia (Rostros, Anfibios, Fósiles, Armazones, Verbo, Señal) y un modo: Golpe, Eco, Ejército o Trucho. La familia decide en qué distrito encaja; el modo, a qué pueblo le pega. Los números aparecen en el mapa al elegir la carta.",
  "ui.help.odio-cada-meme-quema": "<b>Odio.</b> Cada meme quema a la facción de su distrito: Quemadura − encaje. Si una facción llega a 12, te veta y perdés. Las facciones que no tocás se enfrían 1 por mes.",
  "ui.help.reto-del-dia-una": "<b>Reto del día.</b> Una ciudad igual para todos, una sola oportunidad por día. Al terminar copiás tu resultado en cuadraditos: 🟩 arrasaste, 🟦 cumpliste, 🟥 caíste.",
  "ui.help.semilla-cada-partida-tiene": "<b>Semilla.</b> Cada partida tiene una. Escribila en la portada para jugar exactamente los mismos candidatos, jefe y ciudad que un amigo.",

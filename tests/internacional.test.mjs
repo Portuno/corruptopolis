@@ -280,10 +280,9 @@ test('pantallas: cada clave que usa index.html existe en español e inglés', ()
   for (const k of usadas) { assert.ok(k in ES, `falta en es.json: ${k}`); assert.ok(k in EN, `falta en en.json: ${k}`); }
 });
 
-test('pantallas: no queda texto en español suelto en index.html (salvo el río del paquete, fase I2.4)', async () => {
+test('pantallas: no queda texto en español suelto en index.html (el río también sale del paquete)', async () => {
   const { auditar } = await import('../scripts/textos-sueltos.mjs');
-  const sueltos = auditar('src/index.html').filter(h => !/RÍO APRENDIZ/.test(h.texto));
-  assert.deepEqual(sueltos, []);
+  assert.deepEqual(auditar('src/index.html'), []);
 });
 
 test('pantallas: los textos con HTML traducidos traen las mismas etiquetas que el español', () => {
@@ -401,7 +400,7 @@ test('motor en el servidor: los agentes siguen leyendo en español', async () =>
 });
 
 // ---------------------------------------------------------------- fase I2.5: cuentas y corpus de memes
-test('cuentas y memes: sus textos salen de los catálogos y no queda texto suelto en el juego (salvo el río del paquete)', async () => {
+test('cuentas y memes: sus textos salen de los catálogos y no queda texto suelto en el juego', async () => {
   const EN = json('src/i18n/en.json');
   for (const f of ['src/online.js', 'src/memes.js']) {
     const js = readFileSync(f, 'utf8');
@@ -411,7 +410,7 @@ test('cuentas y memes: sus textos salen de los catálogos y no queda texto suelt
   }
   const { auditar } = await import('../scripts/textos-sueltos.mjs');
   const quedan = ['src/index.html', 'src/formacion.js', 'src/galturn.js', 'src/online.js', 'src/memes.js', 'src/motor.js', 'src/bandera-ui.js'].flatMap(f => auditar(f).map(h => `${f}:${h.linea} ${h.texto}`));
-  assert.deepEqual(quedan.filter(x => !/RÍO APRENDIZ/.test(x)), []);
+  assert.deepEqual(quedan, []);
 });
 
 // ---------------------------------------------------------------- paquetes por nación (9 dic 2026)
