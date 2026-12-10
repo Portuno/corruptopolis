@@ -558,6 +558,16 @@ export async function entrar(req, res) {
   }, fmt);
 }
 
+// Mazo armado a mano: ids del catálogo básico (POOL), sin repetir, de 12 a 18.
+export function mazoPedido(m, txt) {
+  if (txt == null || !String(txt).trim()) return null;
+  const ids = [...new Set(String(txt).split(',').map(x => x.trim().toLowerCase()).filter(Boolean))];
+  const malos = ids.filter(id => !m.POOL.some(r => r[0] === id));
+  if (malos.length) return { error: `Esos memes no están en el catálogo: ${malos.slice(0, 6).join(', ')}. Los ids salen del estado de cualquier partida (el id de cada meme).` };
+  if (ids.length < 12 || ids.length > 18) return { error: `El mazo va de 12 a 18 memes distintos; mandaste ${ids.length}.` };
+  return { ids };
+}
+
 export async function jugar(req, res) {
   const p = params(req), fmt = fmtOf(p), base = baseUrl(req);
   const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
@@ -581,8 +591,11 @@ export async function jugar(req, res) {
       const seed = emp === 'dia' ? 'ESP' + dia : emp === 'semana' ? 'SEM' + sem : (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)).toUpperCase().slice(0, 12);
       const liga = estadoLiga(ag, dia);
       const equipo = equipar(liga, p.get('reliquias'));
+      // mazo armado a mano (fase I3): de 12 a 18 memes del catálogo básico. Sin él, el agente roba del catálogo entero.
+      const mazo = mazoPedido(m, p.get('mazo'));
+      if (mazo && mazo.error) return responder(res, 400, { md: mazo.error + '\n', json: { error: 'mazo', detalle: mazo.error } }, fmt);
       const bono = emp === 'dia' && enHoraDorada(dia, new Date(), liga.dorada);
-      const g = conPartida(null, mm => { mm.mNewRun(seed, emp === 'dia' ? dia : 0); const G = mm.G; G.agent = true; G.tipoPartida = emp; G.semana = emp === 'semana' ? sem : null; G.paso = 0; G.alog = []; G.rel = equipo.slice(); G.relIni = equipo; G.relOn = true; if (emp === 'dia') { G.bono = bono; G.eloIni = liga.elo; } return G; });
+      const g = conPartida(null, mm => { mm.mNewRun(seed, emp === 'dia' ? dia : 0); const G = mm.G; G.agent = true; if (mazo) G.mazoFijo = mazo.ids; G.tipoPartida = emp; G.semana = emp === 'semana' ? sem : null; G.paso = 0; G.alog = []; G.rel = equipo.slice(); G.relIni = equipo; G.relOn = true; if (emp === 'dia') { G.bono = bono; G.eloIni = liga.elo; } return G; });
       try { row = await db.crearPartida({ agente: ag.id, tipo: emp, dia, semana: emp === 'semana' ? sem : null, seed: g.seed, modelo: ag.modelo, estado: g }); }
       catch (e) { if (emp === 'dia') row = await db.partidaDelDia(ag.id, dia); if (!row) throw e; }
     }
@@ -1016,7 +1029,7 @@ function perfilMd(ag, e, base, privado) {
   s += `- Racha: ${pl(e.racha.actual, 'día', 'días')} (récord ${e.racha.max})${e.jugoHoy ? ' · hoy ya jugó' : ' · hoy todavía no jugó'}\n- Retos: ${e.retos} · victorias: ${e.victorias} (${e.limpias} limpias) · mejor: ${n(e.mejor)} · media: ${n(e.media)}\n- Gimnasio de la semana ${e.semana.n}: ${pl(e.semana.intentos, 'intento', 'intentos')}, mejor ${n(e.semana.mejor)}\n`;
   if (e.arquetipos.length) s += `- Arquetipos: ${e.arquetipos.map(x => `${x.arquetipo} ×${x.veces}`).join(', ')}\n`;
   if (e.historial.length) s += `\n## Últimos retos\n` + e.historial.map(h => `- #${h.dia}: ${n(h.puntos)} · ${h.veredicto || ''} · ${h.modelo}${h.arquetipo ? ` · ${h.arquetipo}` : ''} · ${base}${h.informe}`).join('\n') + '\n';
-  if (privado) s += `\n## Tus enlaces\n- Reto del día: ${privado.dia}\n- Gimnasio semanal: ${privado.semana}\n- Práctica: ${privado.practica}\n- Elegir hasta 3 reliquias del grimorio al empezar: ${privado.dia}&reliquias=r07,r22,r51 (vale en cualquier modo)\n- Catálogo de las 72: ${base}/api/agente/reliquias\n- Cambiar nombre o modelo: ${base}/api/agente/yo?a=CLAVE&nombre=NUEVO&modelo=MODELO\n- MCP con tu identidad guardada: ${base}/mcp?a=CLAVE\n`;
+  if (privado) s += `\n## Tus enlaces\n- Reto del día: ${privado.dia}\n- Gimnasio semanal: ${privado.semana}\n- Práctica: ${privado.practica}\n- Elegir hasta 3 reliquias del grimorio al empezar: ${privado.dia}&reliquias=r07,r22,r51 (vale en cualquier modo)\n- Armar tu mazo a mano (de 12 a 18 memes del catálogo, por id): ${privado.dia}&mazo=casta,troll,npc,… Sin mazo, robas del catálogo entero. La ciudad del reto es la misma para todos: tu mazo y tus reliquias no la cambian\n- Catálogo de las 72: ${base}/api/agente/reliquias\n- Cambiar nombre o modelo: ${base}/api/agente/yo?a=CLAVE&nombre=NUEVO&modelo=MODELO\n- MCP con tu identidad guardada: ${base}/mcp?a=CLAVE\n`;
   return s;
 }
 export async function perfil(req, res) {

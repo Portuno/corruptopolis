@@ -39,7 +39,19 @@ let UPOOL = [];
  *    una carta boca abajo). Querer, no querer y tu propio canto no tiran dados: sus efectos están escritos.
  */
 const DIA_V2 = 47;   // 16 nov 2026: el primer reto del día con reglas v2 (el reto en curso no cambia)
-function rnd(){let a=(G.rs=(G.rs+0x6D2B79F5)|0);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+/* ---------- dos azares (fase I3, 11 dic 2026) ----------
+ * La ciudad y el mazo tiran dados por separado. G.rs es el azar de la CIUDAD: rival, candidatos, meses con
+ * ???, pueblo de cada distrito, leak, contra-meme, canto del Régimen, censura, bardeo y qué evento hay en
+ * cada ???. Solo se usa dentro de enCiudad() y en momentos fijos, así que no depende de lo que juegues:
+ * la misma semilla da la misma ciudad mes a mes para todos. G.rm es el azar de cada JUGADOR: su mazo,
+ * lo que roba, los premios, los resultados de los eventos y la presentación. Así cada uno juega el reto
+ * con su mazo y sus reliquias en la misma ciudad. Partidas viejas, formación y retos anteriores al
+ * DIA_I3 no tienen G.rm y siguen con un solo azar, como siempre. */
+const DIA_I3 = 72;   // 11 dic 2026: el primer reto del día con mazo propio
+function dosAzares(daily){return !daily||daily>=DIA_I3}
+function enCiudad(fn){if(G.rm==null)return fn();const p=G._c;G._c=1;try{return fn()}finally{G._c=p}}
+function rnd(){if(G.rm!=null&&!G._c){let a=(G.rm=(G.rm+0x6D2B79F5)|0);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  let a=(G.rs=(G.rs+0x6D2B79F5)|0);let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 const ri=n=>Math.floor(rnd()*n), pick=a=>a[ri(a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 // Anota una tirada que decide algo: con la semilla, el número de tirada y el estado del generador se reproduce.
@@ -167,7 +179,7 @@ function dayNum(at){const n=at||new Date();return Math.floor((Date.UTC(n.getFull
 
 /* ---------- utilidades de partida ---------- */
 function randFace(){return {skin:ri(4),hair:ri(6),hairC:pick(['#2b1d14','#5a3a22','#8a6a3a','#1a1a1a','#a9a9a9','#c0582c']),beard:ri(3),brow:ri(3),mouth:ri(3),glasses:rnd()<.35?1:0,shirt:pick(['#2b3a63','#4a2b3a','#2f4a3a','#3a3a3a','#5a4a2b']),tie:rnd()<.6?pick(['#ffb547','#5fd4e0','#ff6fb0','#7be08a']):null,extra:''}}
-function freeAll(){return G&&(G.daily||G.tut||G.lv||G.agent)}
+function freeAll(){return G&&((G.daily&&G.rm==null)||G.tut||G.lv||G.agent)}
 function canMeme(id){return freeAll()||memeUnlocked(id)}
 function canAdv(id){return freeAll()||advUnlocked(id)}
 function mk(row,uid){const mb=(typeof G!=='undefined'&&G&&!freeAll()&&uid>=0)?mastery(row[0]):0;return {uid,id:row[0],name:row[1],lin:row[2],mb,R:row[3]+mb,N:row[4],Q:row[5],terr:row[6],modo:row[7],blurb:row[8]}}
@@ -215,10 +227,13 @@ function mNewRun(seed,daily){
   if(daily)seed='ESP'+daily;
   G={rs:seedHash(seed),seed,daily:daily||0,tiradas:[]};
   G.reglas=daily&&daily<DIA_V2?1:2;
+  if(G.reglas>=2&&dosAzares(daily))G.rm=seedHash(seed+'|mazo');
+  enCiudad(()=>{
   G.boss=pick(BOSSES);tirada('rival',G.boss.n);
   const tr=shuffle(TRAITS.slice()),fl=shuffle(FLAWS.slice()),pa=shuffle(PARTY.slice()),sl=shuffle(SLOGAN.slice()),hm=shuffle([0,1,2,3,4,5]);
   G.cands=[0,1,2].map(i=>({name:pick(FIRST)+' '+pick(LAST),party:pa[i],slogan:sl[i],face:randFace(),home:hm[i],trait:tr[i],flaw:fl[i],pastD:ri(6),bio:`${pick(BIO_A)} ${pick(BIO_B)} ${pick(BIO_C)}`}));
   tirada('candidatos',G.cands.map(c=>`${c.name} (${c.trait.n||c.trait.id} / ${c.flaw.n||c.flaw.id}, ${D[c.home].n})`).join(' · '));
+  });
   return G;
 }
 // Elige candidato y prepara mazo, ciudad y asesores. No empieza el mes (mStartMonth).
@@ -227,19 +242,21 @@ function mNewRun(seed,daily){
 // contadores toquen la misma carta. No consume azar.
 function mRestore(g){const by=new Map((g.deck||[]).map(c=>[c.uid,c]));g.hand=(g.hand||[]).map(c=>by.get(c.uid)||c);g.placed=(g.placed||[]).map(p=>Object.assign({},p,{card:by.get(p.card.uid)||p.card}));return g}
 function mStartRun(ci){
+  if((G.reglas|0)<2||G.lv||G.tut)G.rm=null;
   const c=G.cands[ci];
   Object.assign(G,{nx:freshNx(),cur:freshNx(),evUsed:[],seeAll:false,purpura:null,elec:null,used:{},qq:null,light:[0,0,0,0,0,0],cand:c,month:1,odio:[0,0,0,0,0,0],adv:[],pauta:0,board:[[],[],[],[],[],[]],ticker:[],total:0,best:0,evolved:[],hist:[],uid:0,hand:[],placed:[],swaps:0,phase:'play'});
   if(fl('pasado'))G.odio[c.pastD]=4;
   if(G.lv||G.tut)G.reglas=1;
-  G.evMonths=[3+ri(2),pick([6,8]),10+ri(2)];tirada('meses con ???',G.evMonths.join(', ')); // i18n: no (registro técnico)
+  enCiudad(()=>{G.evMonths=[3+ri(2),pick([6,8]),10+ri(2)]});tirada('meses con ???',G.evMonths.join(', ')); // i18n: no (registro técnico)
   G.deck=[];
-  for(let l=0;l<6;l++){shuffle(POOL.filter(r=>r[2]===l&&canMeme(r[0]))).slice(0,2).forEach(r=>G.deck.push(mk(r,G.uid++)))}
+  // mazo armado a mano (el dueño de un agente o, más adelante, el jugador): se juega tal cual
+  if(Array.isArray(G.mazoFijo)&&G.mazoFijo.length){for(const id of G.mazoFijo){const r=rowOf(id);if(r)G.deck.push(mk(r,G.uid++))}}
+  else for(let l=0;l<6;l++){shuffle(POOL.filter(r=>r[2]===l&&canMeme(r[0]))).slice(0,2).forEach(r=>G.deck.push(mk(r,G.uid++)))}
   tirada('mazo inicial',G.deck.map(c=>c.id).join(', ')); // i18n: no (registro técnico)
   // uno de tus memes empieza en el mazo
-  if(!freeAll()&&UPOOL.length)G.deck.push(mk(pick(UPOOL),G.uid++));
+  if(!freeAll()&&UPOOL.length&&!G.mazoFijo)G.deck.push(mk(pick(UPOOL),G.uid++));
   G.famRun=[0,0,0,0,0,0];
-  G.mix=D.map(()=>mixRandom(1.2));
-  G.blds=D.map((d,i)=>buildings(i));
+  enCiudad(()=>{G.mix=D.map(()=>mixRandom(1.2));G.blds=D.map((d,i)=>buildings(i))});
   if(c.trait.id==='millonario')G.adv.push(pick(ADV.filter(a=>canAdv(a.id))).id);
   for(let k=0;k<rx('adv');k++){const pool=ADV.filter(a=>!G.adv.includes(a.id)&&canAdv(a.id));if(pool.length&&G.adv.length<5)G.adv.push(pick(pool).id)}
   if(G.lv)lvSetup();
@@ -247,9 +264,10 @@ function mStartRun(ci){
 }
 function mStartMonth(){
   G.cur=G.nx||freshNx();G.nx=freshNx();
-  G.qq=null;if(G.evMonths&&G.evMonths.includes(G.month)){const a=ri(6);let b;do{b=ri(6)}while(b===a);G.qq=[a,b];tirada('???',`${D[a].n} y ${D[b].n}`)}
+  G.qq=null;G.qqEv=null;enCiudad(()=>{if(G.evMonths&&G.evMonths.includes(G.month)){const a=ri(6);let b;do{b=ri(6)}while(b===a);G.qq=[a,b];tirada('???',`${D[a].n} y ${D[b].n}`)}});
   G.placed=[];G.swaps=Math.max(0,(G.cand.trait.id==='militante'?2:1)+G.cur.sw+rx('swap')+(fav('naviera')?1:0));G.sel=-1;G.bardeo=null;
   if((G.month===4||G.month===8)&&rx('reset')){odioAll(-rx('reset'));news(txm('motor.grimorio.olvida',{n:String(rx('reset'))}))}
+  enCiudad(()=>{
   if(v2()&&G.prox&&G.prox.mes===G.month){G.leak=G.prox.leak}
   else G.leak={d:G.month===1?1:ri(6),t:G.month===1?A09[0]:pick(A09.slice(1))};
   do{G.counter=ri(6)}while(G.counter===G.leak.d);
@@ -266,6 +284,9 @@ function mStartMonth(){
   if(v2()&&G.month<12){const m2=G.month+1;G.prox={mes:m2,leak:{d:ri(6),t:pick(A09.slice(1))},ban:G.boss.id==='profeta'&&RULE_MONTHS.includes(m2)?ri(6):-1};
     tirada('pronóstico',`mes ${m2}: leak en ${D[G.prox.leak.d].n}${G.prox.ban>=0?`, censura ${LIN[G.prox.ban]}`:''}`)} // i18n: no (registro técnico)
   else if(v2())G.prox=null;
+  // con dos azares, el evento de cada ??? también es de la ciudad: se sortea ya, igual para todos
+  if(G.rm!=null&&G.qq){const ev=pickEvent();G.qqEv=ev.id;(G.evSort=G.evSort||[]).push(ev.id)}
+  });
   if(G.lv)lvMonth();
   deal();
   if(G.lv)lvAfterDeal();
@@ -368,14 +389,15 @@ function applyEvent(ev,yes,d){
   }
 }
 function pickEvent(){
-  const pool=EVENTS.filter(e=>!G.evUsed.includes(e.id));let tot=pool.reduce((a,e)=>a+e.w,0),r=rnd()*tot;
+  const ya=G.rm!=null?(G.evSort||[]):G.evUsed;
+  const pool=EVENTS.filter(e=>!ya.includes(e.id));let tot=pool.reduce((a,e)=>a+e.w,0),r=rnd()*tot;
   for(const e of pool){r-=e.w;if(r<0){tirada('evento',e.id);return e}}tirada('evento',pool[0].id);return pool[0];
 }
 // Abre el ??? del distrito d. Devuelve el evento, o null si no se puede.
 function mOpenEvent(d){
   if(G.phase==='play'&&G.qQuest===d){const ev=questEvento(d);if(ev){const rs=G.rs;G.ev=ev;G.evD=d;G.phase='event';G.sel=-1;G.evFace=randFace();G.rs=rs;return ev}}
   if(G.phase!=='play'||!G.qq||!G.qq.includes(d))return null;
-  const ev=G.lv===2?(EVENTS.find(e=>e.id==='periodista')||pickEvent()):pickEvent();G.evUsed.push(ev.id);G.ev=ev;G.evD=d;G.phase='event';G.sel=-1;
+  const ev=G.lv===2?(EVENTS.find(e=>e.id==='periodista')||pickEvent()):(G.qqEv&&EVENTS.find(e=>e.id===G.qqEv))||pickEvent();G.evUsed.push(ev.id);G.ev=ev;G.evD=d;G.phase='event';G.sel=-1;
   G.evFace=ev.who==='boss'?G.boss.face:randFace();
   return ev;
 }

@@ -1218,8 +1218,8 @@ function unlockSnapshot(){return {m:POOL.filter(r=>memeUnlocked(r[0])).map(r=>r[
    - Cada victoria (libre o reto del día, desde el nivel 4) abre una página para siempre: la del día,
      o la siguiente que te falte (la misma regla que los agentes).
    - Las páginas que aparecen como premio en una partida se quedan si la ganas.
-   - Se llevan hasta relSlots() al empezar una partida libre. El reto del día todavía no las usa:
-     hace falta separar el azar de la ciudad del de tu mazo (fase I3).
+   - Se llevan hasta relSlots() al empezar una partida libre o el reto del día con mazo propio (G.rm):
+     la ciudad y el mazo tiran dados por separado (fase I3), así tus reliquias no cambian la ciudad de nadie.
    ========================================================= */
 const REL_SLOTS=[[14,3],[11,2],[8,1]]; // nivel visible → reliquias que llevas (propuesta del 9 dic 2026)
 function relSlots(){const lv=campDone()?dispLv(gLevel()):0;for(const [n,k] of REL_SLOTS)if(lv>=n)return k;return 0}
@@ -1233,7 +1233,8 @@ function relTexto(r){const l=(window.CORRUPTO_I18N&&CORRUPTO_I18N.actual)||'es';
 function relAsegurar(){if(relSlots()>0&&!grim().length&&typeof RELIQ!=='undefined'){const id=relPaginaNueva(dayNum());if(id){grim().push(id);save()}}}
 function relEquipar(){
   G.rel=undefined;G.relOn=false;
-  if(tipoPartida()!=='libre'||relSlots()<1||typeof RELIQ==='undefined')return;
+  // libres y, desde el reto con mazo propio (G.rm, fase I3), también el reto del día
+  if(!(tipoPartida()==='libre'||(tipoPartida()==='dia'&&G.rm!=null))||relSlots()<1||typeof RELIQ==='undefined')return;
   relAsegurar();G.rel=relElegidas();G.relIni=G.rel.slice();G.relOn=true;
 }
 // al terminar: si ganaste, se quedan las encontradas y se abre una página nueva

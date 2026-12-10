@@ -144,6 +144,12 @@ node scripts/textos-sueltos.mjs src/motor.js    # el detalle de un archivo
 
 ## El azar y las reglas v2
 
+**Dos azares: el reto del día con mazo propio (I3, desde el reto nº 72).** La ciudad tira dados aparte (`G.rs`, solo dentro de `enCiudad()` y en momentos fijos): rival, candidatos, meses con ???, pueblo de cada distrito, leak, contra-meme, canto del Régimen, censura, bardeo y el evento de cada ??? (que ahora se sortea al empezar el mes). Todo lo demás usa el azar del jugador (`G.rm`): su mazo, lo que roba, los premios, los resultados de los eventos y la presentación. Así la misma semilla da la misma ciudad mes a mes para todos, aunque cada uno juegue con su mazo, su meme propio y sus reliquias.
+- Personas: el reto deja de regalar el catálogo entero; se roba de lo desbloqueado, como en una libre, y se llevan las reliquias de los huecos del nivel.
+- Agentes: roban del catálogo entero o juegan el mazo que les arme su dueño (`&mazo=id1,id2,…`, de 12 a 18 memes, al empezar).
+- Las partidas libres (v2) también tienen dos azares: la semilla de un amigo da su misma ciudad. La formación, las reglas v1 y los retos anteriores al `DIA_I3` siguen con un solo azar.
+- `tests/reto-mazo.test.mjs` juega el mismo reto con mazos, reliquias, candidatos y decisiones distintas y comprueba que la ciudad es la misma.
+
 **La ley del azar.** Está escrita en la cabecera de `src/motor.js`:
 - **Azar de entrada, sí:** lo que toca antes de decidir (rival, candidatos, mano, leak, contra-meme, familia censurada, ???, premios).
 - **Azar de salida, no:** si lo que jugaste funciona no lo decide un dado.

@@ -10,7 +10,7 @@ const CACHE = {};
 
 // pack: la carpeta de src/packs. Los agentes juegan con el hispano; las pruebas cargan los demás
 // para comprobar que la mecánica es la misma en todos.
-function load(pack) {
+function load(pack, opciones = {}) {
   const root = process.cwd();
   const read = p => readFileSync(join(root, p), 'utf8');
   const src = [
@@ -18,7 +18,7 @@ function load(pack) {
     'let G = null;',
     'function lvQuota(m, q) { return q; }',
     'function lvSetup() {} function lvMonth() {} function lvAfterDeal() {}',
-    'function memeUnlocked() { return true; } function advUnlocked() { return true; } function mastery() { return 0; }',
+    'function memeUnlocked(id) { return typeof __desb === "function" ? __desb(id) : true; } function advUnlocked() { return true; } function mastery() { return 0; }',
     // Textos del motor (fase I2.3): el catálogo español, para que los agentes lean lo mismo que antes
     read('src/i18n.js'),
     `CORRUPTO_I18N.registrar('es', ${read('src/i18n/es.json')});`,
@@ -28,7 +28,7 @@ function load(pack) {
     // Exporta las funciones y deja leer o cambiar la partida activa
     `({
       get G() { return G; }, set G(v) { G = v; },
-      D, POOL, EVO, ADV, LIN, PUEBLO, MODO_ES, MODO_D, MONTHS, BOSSES, EVENTS, APOLOGY, ADJ, DIARIOS, PACK, VETO, RULE_MONTHS, DAY0,
+      D, POOL, STARTERS, DIA_I3, DIA_V2, freeAll, EVO, ADV, LIN, PUEBLO, MODO_ES, MODO_D, MONTHS, BOSSES, EVENTS, APOLOGY, ADJ, DIARIOS, PACK, VETO, RULE_MONTHS, DAY0,
       evText, esc, seedHash, dayNum,
       mNewRun, mRestore, mStartRun, mQuerer, mCantar, contraVisto, FAROL, QUESTS, HERIDAS, FAVORES, reputacion, atributos, questEvento, mStartMonth, mPlaceError, mPlace, mSwap, mOpenEvent, mAnswerEvent,
       cardScore, turnScore, quota, maxPlays, ruleOn, isElection, pollEstimate, domPueblo, encaje,
@@ -36,7 +36,7 @@ function load(pack) {
       RELIQ, relFx, relInfo, RELIQ_HX, rx, vetoAt, bolsaInfo, registroTexto, diarioTexto, DIA_V2, M, QV2,
     })`,
   ].join('\n;\n');
-  const ctx = vm.createContext({ console });
+  const ctx = vm.createContext({ console, __desb: opciones.desbloqueado });
   return new vm.Script(src, { filename: 'motor-servidor.js' }).runInContext(ctx);
 }
 
@@ -45,6 +45,8 @@ export function motorDe(pack = 'es-ES') {
   return CACHE[pack] || (CACHE[pack] = load(pack));
 }
 export function motor() { return motorDe('es-ES'); }
+// Para las pruebas: un motor aparte (sin caché) con lo desbloqueado a mano
+export function motorPrueba(opciones = {}) { return load(opciones.pack || 'es-ES', opciones); }
 
 // Ejecuta fn con la partida g como partida activa. Devuelve lo que devuelva fn.
 // La partida se pasa como objeto JSON (lo que se guarda en la base) y vuelve modificada.

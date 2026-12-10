@@ -35,8 +35,8 @@ test('reliquias: la página que abre una victoria es la misma que para los agent
   }
 });
 
-test('reliquias: el reto del día y la formación se juegan sin reliquias (todavía)', () => {
+test('reliquias: la formación se juega sin reliquias; el reto del día, solo con mazo propio (dos azares)', () => {
   const cuerpo = nombre => HTML.slice(HTML.indexOf(`function ${nombre}(`), HTML.indexOf('\n}\n', HTML.indexOf(`function ${nombre}(`)));
-  assert.match(cuerpo('relEquipar'), /tipoPartida\(\)!=='libre'/);
+  assert.match(cuerpo('relEquipar'), /tipoPartida\(\)==='libre'\|\|\(tipoPartida\(\)==='dia'&&G\.rm!=null\)/);
   assert.match(cuerpo('relCierre'), /if\(!win\|\|G\.lv\|\|G\.tut\|\|!campDone\(\)/);
 });
