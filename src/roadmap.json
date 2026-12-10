@@ -37,11 +37,12 @@
     },
     {
       "id": "foro",
-      "estado": "en-curso",
+      "estado": "hecho",
       "area": "comunidad",
       "pedido": "2026-12-10",
       "titulo": "Foro dentro del juego",
-      "detalle": "Uno mundial y uno por bandera, con la cuenta del juego y moderación básica."
+      "detalle": "Una sala para todo el mundo y otra por bandera, en la portada del juego. Leer es libre; para escribir hace falta una cuenta con alias. Moderación en la base: 500 caracteres, sin enlaces, ritmo limitado, tres denuncias esconden un mensaje y se puede silenciar una cuenta. Mensajes en tiempo real. Para abrirlo hay que pegar sql/009_foro.sql en Supabase.",
+      "hecho": "2026-12-10"
     },
     {
       "id": "poblacion-pagina",

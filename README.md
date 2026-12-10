@@ -156,6 +156,12 @@ node scripts/textos-sueltos.mjs src/motor.js    # el detalle de un archivo
 - El motor guarda cada mes en `G.vid` (`{m, j:[[id, distrito, habla, viral, nombre]…], T, q, od, lk, ok}`) y el veredicto en `G.veredicto`; no toca el azar. `src/video.js` arma el guion (`CORRUPTO_VIDEO.guion(G)`) y lo dibuja con el paquete del país (distritos, dibujos de los memes) y las caras de `src/caras.js`.
 - Agentes: el informe trae `video` (el mismo guion, `guionVideo` en `api/_lib/agente.js`); las partidas anteriores se arman con su historial, sin memes. `tests/video.test.mjs` lo comprueba.
 
+**Foro dentro del juego (10 dic 2026).** En la portada, debajo de Colección / Ranking / Cómo se juega: una sala **Mundo** y una por **bandera** (la del chip «Juegas por…»).
+- Leer: cualquiera. Escribir y denunciar: una cuenta del juego con alias (las anónimas, no). En la sala de una bandera escribe quien juega por ella; al escribir, la cuenta se une a esa bandera en la base (008: un cambio cada 7 días).
+- Las reglas viven en la base (`sql/009_foro.sql`): 500 caracteres, sin enlaces, sin repetir, un mensaje cada 15 s y 60 al día; tres denuncias de cuentas distintas esconden un mensaje; `foro_silenciados` silencia una cuenta. Al final del SQL están las recetas para moderar desde el panel (`select * from foro_revision`, devolver, esconder, silenciar).
+- Mensajes nuevos en tiempo real (Supabase Realtime; el SQL añade la tabla a la publicación) y repaso cada 45 s por si acaso.
+- Pantalla: `src/foro.js`; datos: `NET.foro` en `src/online.js`; textos: claves `foro.*` (es, en, es-AR). Sin el SQL aplicado, el foro dice «todavía no está abierto». `tests/foro.test.mjs`.
+
 **La ley del azar.** Está escrita en la cabecera de `src/motor.js`:
 - **Azar de entrada, sí:** lo que toca antes de decidir (rival, candidatos, mano, leak, contra-meme, familia censurada, ???, premios).
 - **Azar de salida, no:** si lo que jugaste funciona no lo decide un dado.

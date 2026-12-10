@@ -10,7 +10,7 @@
 // No necesita dependencias: tokeniza lo justo para separar cadenas, plantillas y comentarios.
 import { readFileSync } from 'node:fs';
 
-const ARCHIVOS = ['src/index.html', 'src/formacion.js', 'src/galturn.js', 'src/online.js', 'src/memes.js', 'src/motor.js', 'src/bandera-ui.js'];
+const ARCHIVOS = ['src/index.html', 'src/formacion.js', 'src/galturn.js', 'src/online.js', 'src/memes.js', 'src/motor.js', 'src/bandera-ui.js', 'src/foro.js', 'src/video.js'];
 const NO_TEXTO = new Set(['El', 'FOTÓGRAPHER', 'Fotógrapher', 'TERRETA', 'Terreta', 'HUB', 'Hub', 'VERSA', 'VERLO', 'VOS', 'POR', 'ESP', 'ARG', 'USA', 'VS', 'ENTER', 'MCC', 'NaN', 'Corruptópolis', 'CORRUPTÓPOLIS', 'CORRUPTÓ', 'POLIS', 'XP', 'OK', 'Post',
   'Chakra', 'Petch', 'Plex', 'Mono', 'Sans', 'IBM', 'Anton', 'monospace', 'sans', 'serif', 'Enter', 'Escape', 'Instagram', 'Reddit', 'Ctrl']);
 

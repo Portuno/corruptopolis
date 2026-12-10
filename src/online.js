@@ -424,13 +424,66 @@
     try { await sb.from('interes').insert({ opcion: cut(opcion, 20), user_id: user ? user.id : null }); } catch (e) {}
   }
 
+  /* ---------- foro: uno mundial y uno por bandera (sql/009_foro.sql) ---------- */
+  // Los errores llegan como códigos (foro_rapido, foro_enlaces…): la pantalla los traduce con las claves foro.error.*
+  function foroError(error) {
+    const m = String((error && (error.message || error.details || error.hint)) || '');
+    const c = (m.match(/foro_[a-z_]+/) || [''])[0];
+    if (c) return c;
+    if (error && (['42P01', '42883', 'PGRST202', 'PGRST205'].includes(error.code) || /does not exist|schema cache/i.test(m))) return 'foro_cerrado';
+    return 'foro_error';
+  }
+  const foroFallo = e => { const x = new Error(foroError(e)); x.original = e; return x; };
+  const foro = {
+    async leer(sala, antes) {
+      if (!on()) throw new Error('foro_sin_red');
+      let q = sb.from('foro_mensajes').select('id,sala,user_id,alias,bandera,texto,creado').eq('sala', sala).order('id', { ascending: false }).limit(40); // i18n: no
+      if (antes) q = q.lt('id', antes);
+      const { data, error } = await q;
+      if (error) throw foroFallo(error);
+      return data || [];
+    },
+    async publicar(sala, texto, bandera) {
+      if (!on()) throw new Error('foro_sin_red');
+      if (!real()) throw new Error('foro_solo_cuentas');
+      const { data, error } = await sb.rpc('foro_publicar', { p_sala: sala, p_texto: cut(texto, 600), p_bandera: bandera || null });
+      if (error) throw foroFallo(error);
+      return (Array.isArray(data) ? data[0] : data) || null;
+    },
+    async borrar(id) {
+      const { error } = await sb.rpc('foro_borrar', { p_id: id });
+      if (error) throw foroFallo(error);
+    },
+    async denunciar(id, motivo) {
+      if (!real()) throw new Error('foro_solo_cuentas');
+      const { data, error } = await sb.rpc('foro_denunciar', { p_id: id, p_motivo: motivo ? cut(motivo, 40) : null });
+      if (error) throw foroFallo(error);
+      return data;
+    },
+    // La bandera con la que la cuenta escribe en el foro (la de la base; puede ir hasta 7 días por detrás de la del juego)
+    async miBandera() {
+      if (!on() || !real()) return '';
+      try { const { data } = await sb.from('profiles').select('grupo').eq('id', user.id).maybeSingle(); return (data && data.grupo) || ''; } catch (e) { return ''; }
+    },
+    // Mensajes nuevos en tiempo real; devuelve la función para dejar de escuchar
+    escuchar(sala, cb) {
+      if (!on() || typeof sb.channel !== 'function') return () => {};
+      try {
+        const ch = sb.channel('foro-' + sala + '-' + Math.random().toString(36).slice(2, 8))
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'foro_mensajes', filter: 'sala=eq.' + sala }, p => { if (p && p.new && p.new.estado !== 'oculto') cb(p.new); }) // i18n: no
+          .subscribe();
+        return () => { try { sb.removeChannel(ch); } catch (e) {} };
+      } catch (e) { return () => {}; }
+    }
+  };
+
   window.NET = {
     configured: on(),
     userId: () => (user ? user.id : null),
     alias: () => (real() && profile && profile.alias) || '',
     anonimo: isAnon,
     real, token,
-    submitRun, queueSave, ranking, dailyStats, interest, openAccount,
+    submitRun, queueSave, ranking, dailyStats, interest, openAccount, foro,
     _mergeS: mergeS
   };
   document.addEventListener('DOMContentLoaded', chip);

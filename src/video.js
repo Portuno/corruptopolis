@@ -7,11 +7,11 @@
  * Usa lo que haya del paquete del país (nombres de distritos, dibujos de memes); si falta algo, se arregla solo.
  */
 (function (root) {
-  'use strict';
+  'use strict'; // i18n: no
   const TXT = {
-    es: { titulo: 'Video de la partida', formato: 'Formato', pc: 'PC · horizontal', movil: 'Móvil · vertical', duracion: 'Duración', completo: 'Completo · {s} s', corto: 'En 60 segundos', grabar: 'Grabar y descargar', grabando: 'Grabando… {p} % · no cambies de pestaña', listo: 'Listo: {f}', otra: 'Descargar otra vez', cerrar: 'Cerrar', nosoporta: 'Este navegador no puede grabar video. Prueba con Chrome, Edge o Firefox.', mes: 'Mes {m} de 12', cuota: 'Cuota', impacto: 'Impacto', reto: 'Reto del día nº {n}', semilla: 'Semilla {s}', contra: 'contra', total: 'Habla total', leak: 'LEAK', ok: 'CUOTA ✓', no: 'CUOTA ✗', win: 'GANÓ LAS ELECCIONES', perdio: 'PERDIÓ LAS ELECCIONES', cuotaFin: 'NO LLEGÓ A LA CUOTA', veto: 'VETADO', purpura: 'GANÓ, PERO LA PÚRPURA…', sinjugadas: 'sin memes este mes', aviso: 'Se graba en tiempo real: tarda lo mismo que dura.' },
-    'es-AR': { grabando: 'Grabando… {p} % · no cambiés de pestaña', nosoporta: 'Este navegador no puede grabar video. Probá con Chrome, Edge o Firefox.' },
-    en: { titulo: 'Run video', formato: 'Format', pc: 'Desktop · landscape', movil: 'Phone · portrait', duracion: 'Length', completo: 'Full · {s} s', corto: 'In 60 seconds', grabar: 'Record and download', grabando: 'Recording… {p} % · stay on this tab', listo: 'Done: {f}', otra: 'Download again', cerrar: 'Close', nosoporta: 'This browser can\'t record video. Try Chrome, Edge or Firefox.', mes: 'Month {m} of 12', cuota: 'Quota', impacto: 'Impact', reto: 'Daily challenge #{n}', semilla: 'Seed {s}', contra: 'vs', total: 'Total talk', leak: 'LEAK', ok: 'QUOTA ✓', no: 'QUOTA ✗', win: 'WON THE ELECTION', perdio: 'LOST THE ELECTION', cuotaFin: 'MISSED THE QUOTA', veto: 'VETOED', purpura: 'WON, BUT THE PURPLE…', sinjugadas: 'no memes this month', aviso: 'It records in real time: it takes as long as it lasts.' },
+    es: { titulo: 'Video de la partida', formato: 'Formato', pc: 'PC · horizontal', movil: 'Móvil · vertical', duracion: 'Duración', completo: 'Completo · {s} s', corto: 'En 60 segundos', grabar: 'Grabar y descargar', grabando: 'Grabando… {p} % · no cambies de pestaña', listo: 'Listo: {f}', otra: 'Descargar otra vez', cerrar: 'Cerrar', nosoporta: 'Este navegador no puede grabar video. Prueba con Chrome, Edge o Firefox.', mes: 'Mes {m} de 12', cuota: 'Cuota', impacto: 'Impacto', reto: 'Reto del día nº {n}', semilla: 'Semilla {s}', contra: 'contra', total: 'Habla total', leak: 'LEAK', ok: 'CUOTA ✓', no: 'CUOTA ✗', win: 'GANÓ LAS ELECCIONES', perdio: 'PERDIÓ LAS ELECCIONES', cuotaFin: 'NO LLEGÓ A LA CUOTA', veto: 'VETADO', purpura: 'GANÓ, PERO LA PÚRPURA…', sinjugadas: 'sin memes este mes', aviso: 'Se graba en tiempo real: tarda lo mismo que dura.' }, // i18n: no
+    'es-AR': { grabando: 'Grabando… {p} % · no cambiés de pestaña', nosoporta: 'Este navegador no puede grabar video. Probá con Chrome, Edge o Firefox.' }, // i18n: no
+    en: { titulo: 'Run video', formato: 'Format', pc: 'Desktop · landscape', movil: 'Phone · portrait', duracion: 'Length', completo: 'Full · {s} s', corto: 'In 60 seconds', grabar: 'Record and download', grabando: 'Recording… {p} % · stay on this tab', listo: 'Done: {f}', otra: 'Download again', cerrar: 'Close', nosoporta: 'This browser can\'t record video. Try Chrome, Edge or Firefox.', mes: 'Month {m} of 12', cuota: 'Quota', impacto: 'Impact', reto: 'Daily challenge #{n}', semilla: 'Seed {s}', contra: 'vs', total: 'Total talk', leak: 'LEAK', ok: 'QUOTA ✓', no: 'QUOTA ✗', win: 'WON THE ELECTION', perdio: 'LOST THE ELECTION', cuotaFin: 'MISSED THE QUOTA', veto: 'VETOED', purpura: 'WON, BUT THE PURPLE…', sinjugadas: 'no memes this month', aviso: 'It records in real time: it takes as long as it lasts.' }, // i18n: no
   };
   const I18N = () => root.CORRUPTO_I18N || null;
   function idioma() {
@@ -88,11 +88,11 @@
 
   // ---------- dibujo ----------
   const C = { ink: '#0c1020', panel: '#141a2c', line: '#2a3352', dim: '#8690b0', fg: '#ece8da', sodium: '#ffb547', viral: '#ff6fb0', habla: '#5fd4e0', odio: '#ff4f6a', ok: '#7be08a', river: '#16324a' };
-  const FD = '"Chakra Petch","Arial Narrow",Impact,sans-serif', FM = '"IBM Plex Mono",ui-monospace,monospace', FS = '"IBM Plex Sans",system-ui,sans-serif';
+  const FD = '"Chakra Petch","Arial Narrow",Impact,sans-serif', FM = '"IBM Plex Mono",ui-monospace,monospace', FS = '"IBM Plex Sans",system-ui,sans-serif'; // i18n: no
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const ease = x => 1 - Math.pow(1 - clamp(x), 3);
   const nf = n => (I18N() ? I18N().num(Math.round(n)) : Math.round(n).toLocaleString(idioma() === 'en' ? 'en-US' : 'es-ES'));
-  const distritos = () => (pk.D() && pk.D().length === 6 ? pk.D().map(d => d.n) : ['Puerto', 'Cabildo', 'Iglesia', 'Polideportivo', 'Universidad', 'Marina']);
+  const distritos = () => (pk.D() && pk.D().length === 6 ? pk.D().map(d => d.n) : ['Puerto', 'Cabildo', 'Iglesia', 'Polideportivo', 'Universidad', 'Marina']); // i18n: no
   const POLY0 = [[[628, 205], [850, 225], [856, 440], [632, 422]], [[336, 214], [592, 200], [612, 392], [322, 408]], [[40, 190], [232, 160], [318, 210], [302, 420], [62, 432]], [[310, 432], [620, 436], [652, 582], [280, 586]], [[250, 30], [562, 20], [582, 172], [330, 198], [240, 150]], [[592, 20], [842, 30], [852, 210], [604, 190]]];
   const poly = () => (pk.POLY() && pk.POLY().length === 6 ? pk.POLY() : POLY0);
   const centro = p => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
@@ -116,7 +116,7 @@
     P.forEach((p, d) => {
       const o = antes[d] + (despues[d] - antes[d]) * f; const heat = clamp(o / 12);
       ctx.beginPath(); p.forEach(([x, y], n) => n ? ctx.lineTo(ox + x * k, oy + y * k) : ctx.moveTo(ox + x * k, oy + y * k)); ctx.closePath();
-      ctx.fillStyle = `rgba(${Math.round(40 + 215 * heat)},${Math.round(52 + 27 * heat)},${Math.round(82 + 24 * heat)},.92)`; ctx.fill();
+      ctx.fillStyle = `rgba(${Math.round(40 + 215 * heat)},${Math.round(52 + 27 * heat)},${Math.round(82 + 24 * heat)},.92)`; ctx.fill(); // i18n: no
       const leak = mes.lk === d; ctx.lineWidth = leak ? 6 : 2; ctx.strokeStyle = leak ? C.odio : C.line; ctx.stroke();
     });
     // las cartas caen en su distrito (varias en el mismo distrito se abren en abanico)
@@ -230,7 +230,7 @@
   // ---------- grabar ----------
   // El canvas solo usa una fuente web si ya está cargada: se piden antes de dibujar (si no hay, se usa la del sistema)
   function fuentes() { try { return Promise.race([Promise.all(['700 40px "Chakra Petch"', '400 30px "IBM Plex Mono"', '600 30px "IBM Plex Mono"', '400 30px "IBM Plex Sans"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]); } catch (e) { return Promise.resolve(); } }
-  const TIPOS = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const TIPOS = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']; // i18n: no
   function tipo() { if (typeof MediaRecorder === 'undefined') return null; return TIPOS.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || null; }
   async function grabar(g, { formato = 'pc', duracion = 'completo', canvas, onProgress } = {}) {
     const mime = tipo(); if (!mime) throw new Error('nosoporta');
@@ -249,7 +249,7 @@
     });
     rec.stop(); await fin;
     const ext = /mp4/.test(mime) ? 'mp4' : 'webm';
-    return { blob: new Blob(trozos, { type: mime.split(';')[0] }), ext, nombre: `corruptopolis-${g.daily ? 'reto-' + g.daily : String(g.seed || 'partida').toLowerCase()}-${formato}${duracion === '60' ? '-60s' : ''}.${ext}` };
+    return { blob: new Blob(trozos, { type: mime.split(';')[0] }), ext, nombre: `corruptopolis-${g.daily ? 'reto-' + g.daily : String(g.seed || 'partida').toLowerCase()}-${formato}${duracion === '60' ? '-60s' : ''}.${ext}` }; // i18n: no
   }
 
   // ---------- la ventana ----------
