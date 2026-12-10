@@ -46,8 +46,9 @@ test('paquetes: la mecánica es la misma que en el hispano (cartas, evoluciones,
     igual(P.EVO.map(e => [e.a, e.b, ...mec(e.c)]), E.EVO.map(e => [e.a, e.b, ...mec(e.c)]), `${id}: EVO`);
     for (const [k, campos] of Object.entries({ ADV: ['id'], TRAITS: ['id'], FLAWS: ['id'], EVENTS: ['id', 'w'], BOSSES: ['id', 'face'] }))
       igual(P[k].map(x => campos.map(c => x[c])), E[k].map(x => campos.map(c => x[c])), `${id}: ${k}`);
-    igual(P.D.map(d => [d.r, d.key]), E.D.map(d => [d.r, d.key]), `${id}: distritos`);
-    for (const k of ['ADJ', 'POLY', 'LIN', 'PUEBLO', 'MONTHS', 'APOLOGY']) igual(P[k], E[k], `${id}: ${k}`);
+    igual(P.D.map(d => d.key), E.D.map(d => d.key), `${id}: distritos`);
+    for (const k of ['ADJ', 'POLY', 'APOLOGY']) igual(P[k], E[k], `${id}: ${k}`);
+    for (const k of ['LIN', 'PUEBLO', 'MONTHS', 'D']) assert.equal(P[k].length, E[k].length, `${id}: largo de ${k}`);
     igual([...P.STARTERS], [...E.STARTERS], `${id}: mazo inicial`);
     igual(P.QUESTS.map(q => [q.id, q.d, q.desde, q.pasos.map(p => p.plazo)]), E.QUESTS.map(q => [q.id, q.d, q.desde, q.pasos.map(p => p.plazo)]), `${id}: misiones`);
     igual(Object.entries(P.HERIDAS).map(([k, v]) => [k, !!v.sabe]), Object.entries(E.HERIDAS).map(([k, v]) => [k, !!v.sabe]), `${id}: heridas`);
@@ -121,5 +122,16 @@ test('navegador: ningún archivo pisa una función global de otro (el tx del mot
         visto[m[1]] = f;
       }
     }
+  }
+});
+
+test('yankee: todo en inglés, sin una palabra de español', () => {
+  const P = cargar('en-US');
+  const visibles = JSON.stringify([P.POOL.map(r => [r[1], r[8]]), P.EVO.map(e => [e.c[1], e.c[8]]), P.ADV, P.TRAITS, P.FLAWS, P.BOSSES, P.EVENTS, P.QUESTS, P.A09, P.ELEC_LINES, P.REACT, P.CAP, P.VERBO_ART, P.MODO_D, P.MODO_ES, P.LIN, P.PUEBLO, P.MONTHS, P.PACK_TXT, P.BIO_A, P.BIO_B, P.BIO_C, P.SLOGAN, P.D, P.GROUP, P.WHO, P.DIARIOS, P.PARTY, P.HERIDAS, P.FAVORES, P.FIRST, P.LAST]).replace(/Corruptópolis|Entrée/g, '');
+  assert.doesNotMatch(visibles, /[áéíóúñ¿¡ºª€]/);
+  // lo que se escribe dentro de los dibujos también
+  for (const r of [...P.POOL, ...P.EVO.map(e => e.c)]) {
+    const txt = [...P.memeArt({ id: r[0], lin: r[2] }).matchAll(/>([^<]+)</g)].map(m => m[1]).join(' ');
+    assert.doesNotMatch(txt, /[áéíóúñ¿¡ºª€]|(?<!\p{L})(EL|LA|LOS|DEL|QUE|POR|CON|MES|AÑOS)(?!\p{L})/u, `${r[0]}: ${txt}`);
   }
 });

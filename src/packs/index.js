@@ -20,7 +20,7 @@
   const PACKS = [
     { id: 'es-ES', idioma: 'es', nombre: 'Hispano', pais: 'ES', listo: true },
     { id: 'es-AR', idioma: 'es-AR', nombre: 'Rioplatense', pais: 'AR', listo: true },
-    { id: 'en-US', idioma: 'en', nombre: 'Yankee', pais: 'US', listo: false }
+    { id: 'en-US', idioma: 'en', nombre: 'Yankee', pais: 'US', listo: true }
   ];
   const RESPALDO = 'es-ES';
   // Zona horaria → país: pista sin red ni permisos para la primera visita (después manda la bandera).
