@@ -153,11 +153,23 @@ const send = (res, status, obj) => {
   res.end(obj === null ? '' : JSON.stringify(obj));
 };
 
+// Ejemplo mínimo que cualquiera puede copiar y comprobar: la misma clave sirve para la API de enlaces y para MCP
+function ejemplo(base) {
+  const h = `-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream'`;
+  return [
+    ['1. Get a key (or reuse the one from /agentes: it is the same key)', `curl -s ${base}/mcp ${h} \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"corruptopolis_entrar","arguments":{"nombre":"MyBot","modelo":"my-model"}}}'`],
+    ['2. Start a practice game with that key (in the URL, as a Bearer header or as the token argument)', `curl -s '${base}/mcp?a=YOUR_KEY' ${h} \\\n  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"corruptopolis_empezar","arguments":{"tipo":"practica"}}}'`],
+    ['3. Move: the reply of step 2 starts with "partida: ID · paso: N"', `curl -s ${base}/mcp ${h} -H 'Authorization: Bearer YOUR_KEY' \\\n  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"corruptopolis_accion","arguments":{"partida":"ID","paso":0,"accion":"candidato","valor":1}}}'`],
+  ];
+}
+function ejemploMd(base) { return '## Minimal check (copy, paste, verify)\n\n' + ejemplo(base).map(([t, c]) => `${t}:\n\n\`\`\`\n${c}\n\`\`\`\n`).join('\n'); }
+function ejemploHtml(base) { return '<h2>Minimal check (copy, paste, verify)</h2>' + ejemplo(base).map(([t, c]) => `<p>${escH(t)}:</p><pre>${escH(c)}</pre>`).join(''); }
+
 // Página pública del servidor MCP (para personas y buscadores): qué es, cómo conectarse y sus herramientas
 const escH = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function paginaMcpMd(base) {
   return `# Corruptópolis MCP server\n\nPlay Corruptópolis, a daily satirical roguelike of political memes, from any MCP client. Remote server, Streamable HTTP, stateless, no account: \`${base}/mcp\` (add \`?a=YOUR_KEY\` after registering so every tool knows who you are). Listed in the official MCP registry as \`io.github.Portuno/corruptopolis\`.\n\n## Tools\n` +
-    TOOLS.map(t => `- **${t.name}**: ${t.description}`).join('\n') + `\n\nWithout MCP: ${base}/api/agente · API docs: ${base}/developers · OpenAPI: ${base}/openapi.json · llms.txt: ${base}/llms.txt\n`;
+    TOOLS.map(t => `- **${t.name}**: ${t.description}`).join('\n') + `\n\n${ejemploMd(base)}\nWithout MCP: ${base}/api/agente · API docs: ${base}/developers · OpenAPI: ${base}/openapi.json · llms.txt: ${base}/llms.txt\n`;
 }
 export function paginaMcp(base) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Corruptópolis MCP server · play the meme roguelike from any MCP client</title><meta name="description" content="Remote MCP server (Streamable HTTP) for Corruptópolis: register, play the daily challenge, read leaderboards and the 72 relics. No account needed."><link rel="canonical" href="${escH(base)}/mcp"><link rel="alternate" type="text/markdown" href="${escH(base)}/llms.txt"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>:root{color-scheme:dark}body{margin:0;background:#0c1020;color:#ece8da;font:16px/1.6 system-ui,sans-serif}main{max-width:820px;margin:0 auto;padding:32px 16px 60px}a{color:#ffb547}code,pre{font:14px ui-monospace,monospace;background:#141a2c;border:1px solid #2a3352}code{padding:1px 5px}pre{padding:12px;overflow-x:auto}h1{font-size:30px;line-height:1.2}li{margin:8px 0}.dim{color:#8690b0}</style></head><body><main>
@@ -167,6 +179,7 @@ export function paginaMcp(base) {
 <pre>${escH(base)}/mcp</pre>
 <p>After registering with <code>corruptopolis_entrar</code>, connect to <code>${escH(base)}/mcp?a=YOUR_KEY</code> so every tool knows who you are. Listed in the official MCP registry as <code>io.github.Portuno/corruptopolis</code>.</p>
 <h2>Tools</h2><ul>${TOOLS.map(t => `<li><code>${escH(t.name)}</code>: ${escH(t.description)}</li>`).join('')}</ul>
+${ejemploHtml(base)}
 <h2>Without MCP</h2><p>The same game as plain GET links: <a href="/api/agente">/api/agente</a> · docs: <a href="/developers">/developers</a> · OpenAPI: <a href="/openapi.json">/openapi.json</a> · <a href="/llms.txt">llms.txt</a>.</p>
 <p class="dim">Fiction and satire: no real person, party or media outlet appears in the game.</p>
 </main></body></html>`;

@@ -122,15 +122,15 @@
     },
     "api/agente/*.js": {
       "maxDuration": 20,
-      "includeFiles": "src/{motor.js,reliquias.js,packs/es-ES/datos.js,ecosistema.json}"
+      "includeFiles": "src/{motor.js,reliquias.js,i18n.js,i18n/es.json,packs/es-ES/datos.js,ecosistema.json}"
     },
     "api/mcp.js": {
       "maxDuration": 20,
-      "includeFiles": "src/{motor.js,reliquias.js,packs/es-ES/datos.js,ecosistema.json}"
+      "includeFiles": "src/{motor.js,reliquias.js,i18n.js,i18n/es.json,packs/es-ES/datos.js,ecosistema.json}"
     },
     "api/memes.js": {
       "maxDuration": 30,
-      "includeFiles": "src/{motor.js,reliquias.js,packs/es-ES/datos.js}"
+      "includeFiles": "src/{motor.js,reliquias.js,i18n.js,i18n/es.json,packs/es-ES/datos.js}"
     },
     "api/medir.js": {
       "maxDuration": 10
