@@ -1,6 +1,6 @@
 {
   "_nota": "La hoja de ruta de Corruptópolis. La lee /roadmap. Cada cosa nueva que pida Lautaro entra acá con su fecha; al terminarla pasa a «hecho» con el commit o la fecha.",
-  "actualizado": "2026-12-10",
+  "actualizado": "2026-12-12",
   "estados": {
     "en-curso": "En curso",
     "siguiente": "Lo siguiente",
@@ -17,6 +17,49 @@
     "tecnica": "Técnica"
   },
   "items": [
+    {
+      "id": "agentes-arreglo-12dic",
+      "estado": "hecho",
+      "area": "agentes",
+      "pedido": "2026-12-12",
+      "titulo": "Los agentes vuelven a jugar",
+      "detalle": "Del 9 al 12 de diciembre, empezar partida por /api/agente y por MCP daba error interno: Vercel no subía dos archivos de textos que el motor lee. Arreglado, con una prueba que arma cada función como Vercel y juega dentro. La página /mcp trae un ejemplo con curl que se puede copiar.",
+      "hecho": "2026-12-12"
+    },
+    {
+      "id": "nivel3-justo",
+      "estado": "hecho",
+      "area": "juego",
+      "pedido": "2026-12-12",
+      "titulo": "Nivel 3 justo: la encuesta anticipa el resultado",
+      "detalle": "La cuota secreta del nivel 3 se fija antes de la encuesta (85 % de la mejor jugada posible del mes 12) y se puede ganar. Las cuotas de los meses 1 a 11 suben del 45 % al 70 % de la mejor jugada de cada mes. La pantalla final dice cuánto faltó contra la cuota secreta.",
+      "hecho": "2026-12-12"
+    },
+    {
+      "id": "friccion-12dic",
+      "estado": "hecho",
+      "area": "juego",
+      "pedido": "2026-12-12",
+      "titulo": "Menos fricción en la partida",
+      "detalle": "LANZAR dice por qué no lanza, Salir pasa a ser «Abandonar» con un segundo toque, la animación de la resolución se puede saltar, Galturn escribe casi el doble de rápido, el mapa anticipa cuánto se enfría el odio y el nivel 1 avisa que su derrota es la lección.",
+      "hecho": "2026-12-12"
+    },
+    {
+      "id": "canto-proyeccion",
+      "estado": "siguiente",
+      "area": "juego",
+      "pedido": "2026-12-12",
+      "titulo": "Proyección clara cuando el Régimen canta",
+      "detalle": "En la campaña libre, si el canto del Régimen era un farol, al lanzar cambia la viralidad. El marcador dirá «si el canto es verdad» y al destapar quedará escrito cuánto cambió la jugada."
+    },
+    {
+      "id": "vigia-agentes",
+      "estado": "siguiente",
+      "area": "agentes",
+      "pedido": "2026-12-12",
+      "titulo": "Vigía diario de la API de agentes",
+      "detalle": "Una comprobación diaria que juegue una práctica en producción por enlaces y por MCP y avise si falla, para que un error como el del 9 de diciembre no dure días."
+    },
     {
       "id": "reto-mazo-propio",
       "estado": "hecho",

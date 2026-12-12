@@ -257,6 +257,9 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
 .banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-family:var(--f-display);font-size:56px;text-shadow:0 0 30px rgba(0,0,0,.8);pointer-events:none;white-space:nowrap;animation:pop .3s ease-out}
 .port .banner{font-size:28px}
 .shake{animation:shake .35s}
+.btn.warn{border-color:var(--odio);color:var(--odio)}
+.launch-msg{font-size:13px;line-height:1.35;color:var(--warn);max-width:260px;text-align:end}
+.launch-msg b{color:var(--fg)}
 @keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
 
 .side{grid-area:side;display:flex;flex-direction:column;gap:12px;min-height:0}
@@ -856,6 +859,8 @@ h1,h2,h3{font-family:var(--f-display);letter-spacing:.02em;margin:0;font-weight:
       <div class="hint" id="handhint"></div>
       <div class="hint mono bolsa" id="bolsa" hidden></div>
       <button class="btn" id="b-swap" data-i18n="ui.mano.cambiar_mano">Cambiar mano</button>
+      <div class="launch-msg" id="launch-msg" role="status" aria-live="polite" hidden></div>
+      <button class="btn" id="b-skip" hidden data-i18n="ui.run.saltar">Saltar animación ▸▸</button>
       <button class="btn primary big" id="b-launch" data-i18n="ui.run.lanzar">Lanzar ▸</button>
     </div>
   </div>
@@ -1033,7 +1038,9 @@ function modoIcon(m,col){col=col||'currentColor';const st=`stroke="${col}" strok
    ========================================================= */
 let G=null, BUSY=false, curScreen='casa';
 const $=s=>document.querySelector(s);
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// PRISA: el jugador pidió saltar la animación de la resolución (botón, Espacio o un toque en el mapa)
+let PRISA=false;
+const sleep=ms=>PRISA?Promise.resolve():new Promise(r=>setTimeout(r,ms));
 const SAVE='corruptopolis.esp.v1';
 function blank(){return {runs:0,wins:0,best:0,seen:{},beaten:{},evos:{},clean:0}}
 let S=(()=>{try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&typeof s.runs==='number')return Object.assign(blank(),s)}catch(e){}return blank()})();
@@ -1314,7 +1321,7 @@ function renderRun(){
     const pre=turnScore(G.placed);const hide=ruleOn()&&G.boss.id==='tecnocrata'&&!G.seeAll;
     $('#sc-h').textContent=hide&&G.placed.length?'?':pre.H;$('#sc-v').textContent=hide&&G.placed.length?'?':pre.V;
     $('#sc-t').textContent=hide&&G.placed.length?'?':nf(pre.T);
-    if(sec){const e=G.placed.length&&!hide?pollEstimate(pre.T):null;$('#t-quota').textContent=e==null?'—':`${e}% ±4`;$('#t-qbar').style.width=(e==null?0:e)+'%';$('#sc-t').style.color='var(--fg)'}
+    if(sec){const e=G.placed.length&&!hide?pollEstimate(pre.T):null;$('#t-quota').textContent=e==null?'—':`${e}% ±5`;$('#t-qbar').style.width=(e==null?0:e)+'%';$('#sc-t').style.color='var(--fg)'}
     else{$('#t-qbar').style.width=(hide?0:Math.min(100,pre.T/q*100))+'%';$('#sc-t').style.color=!hide&&pre.T>=q?'var(--ok)':'var(--fg)'}
   }
   renderAdvs();renderCity();renderSide();renderHand();
@@ -1370,7 +1377,7 @@ function renderCity(){
       <text x="${cx+20*z}" y="${cy-24*z}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="${22*z}" fill="var(--fg)">${i===G.cand.home?'<tspan fill="var(--sodium)">★ </tspan>':''}${d.n}</text>
       <text x="${cx+20*z}" y="${cy-4*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${12*z}" fill="${PC[dp]}">${PUEBLO[dp]} ${G.mix[i][dp]}%</text>
       <g class="gauge ${hot?'hot':''} ${shown>=VETO?'veto':''}">${gauge}</g>
-      <text x="${gx+GW+6*z}" y="${gy+SH-1*z}" font-family="IBM Plex Mono,monospace" font-size="${13*z}" font-weight="600" fill="${shown>=9?'var(--odio)':'var(--dim)'}">${hide&&selCard?now:shown}/12</text>
+      <text x="${gx+GW+6*z}" y="${gy+SH-1*z}" font-family="IBM Plex Mono,monospace" font-size="${13*z}" font-weight="600" fill="${shown>=9?'var(--odio)':'var(--dim)'}">${hide&&selCard?now:shown}/12${G.placed.length&&!placedHere.length&&!(selCard&&add)&&o>0?`<tspan fill="var(--ok)"> → ${Math.max(0,o-1-rx('cool'))}</tspan>`:''}</text>
       ${stuck.length?`<text x="${cx}" y="${gy+SH+18*z}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${11*z}" fill="var(--habla)">${tt('ui.run.habla_pegado',{n:stuck.reduce((a,b)=>a+b.R*(has('bot')?10:5),0)})}</text>`:''}
       ${isLeak?`<g transform="translate(${p[0][0]+12},${p[0][1]+12}) scale(${z})"><rect width="62" height="20" fill="var(--odio)"/><text x="31" y="14" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#0c1020">LEAK +3</text></g>`:''}
       ${isCounter?`<g transform="translate(${p[1][0]-46*z},${p[1][1]+8})"><circle cx="${17*z}" cy="${17*z}" r="${18*z}" fill="#0c1020" stroke="var(--odio)" stroke-width="2"/><g transform="translate(${z},${z}) scale(${.2*z})">${faceInner(G.boss.face)}</g>${dudoso?`<text x="${32*z}" y="${8*z}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="${18*z}" fill="var(--odio)" stroke="#0c1020" stroke-width="${3*z}" paint-order="stroke">?</text>`:''}</g>`:''}
@@ -1518,9 +1525,14 @@ function setScore(h,v){const a=$('#sc-h'),b=$('#sc-v');if(a.textContent!=String(
 function pulseCls(el,c){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function pulse(el){if(!el)return;el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}
 function banner(t,col){const m=$('#map');m.querySelectorAll('.banner').forEach(b=>b.remove());const d=document.createElement('div');d.className='banner';d.style.color=col;d.textContent=t;m.appendChild(d);setTimeout(()=>d.remove(),900)}
+// Por qué LANZAR no hace nada: se dice al lado del botón (y el botón tiembla)
+function avisoLanzar(html){const m=$('#launch-msg'),b=$('#b-launch');if(!m)return;m.innerHTML=html;m.hidden=false;clearTimeout(avisoLanzar.t);avisoLanzar.t=setTimeout(()=>{m.hidden=true},4500);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}}
 async function launch(){
-  if(BUSY||G.phase!=='play'||!G.placed.length||!$('#splash').hidden)return;
-  if(G.lv&&!lvCanLaunch())return;
+  if(BUSY||G.phase!=='play'||!$('#splash').hidden)return;
+  if(!G.placed.length){avisoLanzar(tt('ui.run.lanzar_vacio'));return}
+  if(G.lv&&!lvCanLaunch()){if(G.gd&&G.gd.warn)avisoLanzar(G.gd.warn);return}
+  $('#launch-msg').hidden=true;
+  PRISA=false;$('#b-skip').hidden=false;
   BUSY=true;G.sel=-1;guardarPartida(true);renderRun();lvHide();galHide();
   const destapa=G.canto&&!G.canto.visto;
   const R=mScore();const q=R.q;const odio0=R.odio0;
@@ -1542,7 +1554,7 @@ async function launch(){
   if(has('pauta')&&G.pauta){v+=G.pauta;setScore(h,v);pulse($('#adv-pauta'));sfx.step(step++);await sleep(pace*.6)}
   for(const x of R.x){pulse($('#adv-'+x[1]));banner(`${x[0]} ×${x[2]}`,'var(--warn)');sfx.combo();await sleep(pace)}
   const T=R.T;galAskTitular(T,q);
-  const t0=performance.now(),dur=750;
+  const t0=performance.now(),dur=PRISA?0:750;
   await new Promise(res=>{const f=now=>{const k=Math.min(1,(now-t0)/dur);const val=Math.round(T*k*k);$('#sc-t').textContent=nf(val);if(!isElection())$('#t-qbar').style.width=Math.min(100,val/q*100)+'%';if(k<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
   $('#sc-t').style.color=isElection()?'var(--fg)':T>=q?'var(--ok)':'var(--odio)';pulseCls($('#sc-t'),'big');
   if(!isElection()&&T>=q*2){const m=$('#map');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}
@@ -1555,7 +1567,7 @@ async function launch(){
   await sleep(450);
   if(evoTxt){sfx.evo();banner(`⚡ ${tt('ui.lanza.evolucion')}: ${evoTxt}`,'var(--warn)');await sleep(1300)}
   const vetoF=A.vetoF;
-  BUSY=false;
+  BUSY=false;PRISA=false;$('#b-skip').hidden=true;
   if(G.lv){const f=lvOutcome(T,q,vetoF);if(f)return f()}
   if(vetoF>=0){sfx.lose();return endRun('veto',vetoF)}
   if(isElection())return runElection(T,G.lv?lvElectionQ(T,q):q);
@@ -1644,7 +1656,7 @@ function endRun(kind,f){
 let ELEC_DONE=null;
 async function runElection(T,q){
   G.phase='elec';BUSY=true;music.setTension(-1);
-  const E=electionData(T,q);G.elec={s:Math.round(E.s*10)/10,win:E.win};
+  const E=electionData(T,q);G.elec={s:Math.round(E.s*10)/10,win:E.win,q};
   const c=G.cand,b=G.boss,el=$('#elec');
   $('#el-verdict').hidden=true;
   const diff=Math.abs(E.boca-50);
@@ -1979,7 +1991,10 @@ $('#v-voz').checked=S.voz!==false;$('#v-voz').onchange=()=>{S.voz=$('#v-voz').ch
 if(window.NAN)NAN.check().then(e=>{$('#l-voz').hidden=!(e&&e.voz)});
 $('#splash').onclick=closeSplash;$('#el-verdict').onclick=closeElection;
 $('#b-home').onclick=()=>{music.stop();renderCasa();show('casa')};
-$('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;if(window.MEDIR&&G&&G.cand)MEDIR('partida_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,resultado:'abandono',mes:G.month,puntos:0,habla:G.total||0,seg:G.t0?Math.round((Date.now()-G.t0)/1000):0,nivel:nivelActual()});if(G&&!G.lv&&!G.tut)borrarPartida();G=null;music.stop();renderCasa();show('casa')};
+$('#b-quit').onclick=()=>{if(BUSY||(G&&G.phase==='between'))return;
+  // dos toques: el primero pregunta (antes un toque borraba la partida guardada)
+  const bq=$('#b-quit');if(!bq.dataset.seguro){bq.dataset.seguro='1';bq.textContent=tt('ui.run.salir_seguro');bq.classList.add('warn');clearTimeout(bq._t);bq._t=setTimeout(()=>{delete bq.dataset.seguro;bq.textContent=tt('ui.run.salir');bq.classList.remove('warn')},4000);return}
+  delete bq.dataset.seguro;bq.textContent=tt('ui.run.salir');bq.classList.remove('warn');if(window.MEDIR&&G&&G.cand)MEDIR('partida_fin',{tipo:tipoPartida(),nivelForm:G.lv||0,resultado:'abandono',mes:G.month,puntos:0,habla:G.total||0,seg:G.t0?Math.round((Date.now()-G.t0)/1000):0,nivel:nivelActual()});if(G&&!G.lv&&!G.tut)borrarPartida();G=null;music.stop();renderCasa();show('casa')};
 $('#b-cand-back').onclick=()=>{renderCasa();show('casa')};
 $('#b-grim').onclick=abrirGrimorio;
 $('#b-grim-x').onclick=()=>{$('#grim').hidden=true};
@@ -2021,6 +2036,10 @@ document.addEventListener('pointerup',e=>{
 });
 $('#city').addEventListener('click',e=>{const qq=e.target.closest('[data-qq]');if(qq){openEvent(+qq.dataset.qq);return}const pl=e.target.closest('[data-pl]');if(pl&&G.sel<0){unplace(+pl.dataset.pl);return}const d=e.target.closest('[data-d]');if(d)placeOn(+d.dataset.d)});
 $('#b-launch').onclick=launch;
+$('#b-skip').onclick=()=>{if(BUSY)PRISA=true};
+// Durante la resolución, Espacio o un toque en el mapa también la saltan
+document.addEventListener('keydown',e=>{if(BUSY&&!$('#b-skip').hidden&&(e.key===' '||e.key==='Escape')){PRISA=true;e.preventDefault()}});
+$('#map').addEventListener('click',()=>{if(BUSY&&!$('#b-skip').hidden)PRISA=true});
 $('#b-swap').onclick=swapHand;
 // Diario y registro de tiradas (pantalla final)
 function copiarTxt(t,btn){const lab=btn.textContent,hecho=()=>{btn.textContent=tt('ui.comun.copiado');setTimeout(()=>{btn.textContent=lab},1600)};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(hecho,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');hecho()}catch(e){}a.remove()})}
@@ -2068,7 +2087,10 @@ if(window.claude?.hot?.snapshot)try{window.claude.hot.snapshot(()=>({G,screen:cu
 window.GAME={getS:()=>S,setS:v=>{S=normCamp(Object.assign(blank(),v));try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}},refresh:()=>{if(curScreen==='casa')renderCasa()},dayNum:()=>dayNum(),screen:()=>curScreen,busy:()=>BUSY};
 function friendSeed(){
   try{const p=new URLSearchParams(location.search);const sd=(p.get('s')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);if(!sd)return;
-    $('#v-seed').value=sd;const f=$('#friend');f.innerHTML=`${tt('ui.amigo.retado',{s:`<b>${esc(sd)}</b>`})} ${typeof campDone==='function'&&!campDone()?tt('ui.amigo.antes_formacion'):tt('ui.amigo.pulsa_jugar')}`;f.hidden=false;
+    // 12 dic 2026: quien llega por un enlace juega esa ciudad sin pasar antes por la formación (antes tenía que hacer tres partidas guiadas)
+    $('#v-seed').value=sd;const f=$('#friend');const nuevo=typeof campDone==='function'&&!campDone();
+    f.innerHTML=`${tt('ui.amigo.retado',{s:`<b>${esc(sd)}</b>`})} ${nuevo?tt('ui.amigo.antes_formacion'):tt('ui.amigo.pulsa_jugar')}${nuevo?` <button class="btn primary" type="button" id="b-friend-go">${tt('ui.amigo.jugar_ya')}</button>`:''}`;f.hidden=false;
+    const go=$('#b-friend-go');if(go)go.onclick=()=>{f.hidden=true;if(window.MEDIR)MEDIR('pantalla',{p:'amigo_directo'});newRun(sd,0)};
     history.replaceState(null,'',location.pathname)}catch(e){}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-acct]');if(b&&window.NET){e.preventDefault();NET.openAccount(b.dataset.auth)}});

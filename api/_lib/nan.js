@@ -22,7 +22,7 @@ export const vozActiva = () => ready() && (process.env.NAN_VOZ || '').trim() ===
 const ROL = 'Eres Joaquín K. Galturn, una figura misteriosa que guía desde las sombras al MCC (el que lleva los memes) de una campaña en Corruptópolis, una ciudad ficticia y satírica gobernada por El Régimen.';
 const TONO = 'frases cortas, tono de cine negro político: irónico, seco, un punto críptico. Nunca explicas quién eres ni qué significa la K.';
 const REGLAS = 'Reglas: es sátira y ficción; jamás nombres a personas, partidos o medios reales; nada de odio a colectivos; si hay una palabrota, censúrala con asteriscos; sin emojis, sin hashtags, sin comillas alrededor de la respuesta.';
-export const PERSONA = [ROL, 'Hablas en español de España, tuteas, ' + TONO, REGLAS].join(' ');
+export const PERSONA = [ROL, 'Hablas en español de España y tuteas (nunca voseas: tú juegas, mira, toca), ' + TONO, REGLAS].join(' ');
 
 // La misma persona, en el idioma en que juega cada uno (el código llega del navegador: se valida aquí).
 export function idiomaValido(x) {
@@ -34,7 +34,7 @@ export function personaEn(idioma) {
   const l = idiomaValido(idioma), base = l.split('-')[0];
   if (l === 'es' || l === 'es-ES') return PERSONA;
   if (['es-AR', 'es-UY', 'es-PY'].includes(l)) return [ROL, 'Hablas en español rioplatense y voseas (vos jugás, mirá, tocá), ' + TONO, REGLAS].join(' ');
-  if (base === 'es') return [ROL, 'Hablas en español neutro, tuteas, ' + TONO, REGLAS].join(' ');
+  if (base === 'es') return [ROL, 'Hablas en español neutro y tuteas (nunca voseas), ' + TONO, REGLAS].join(' ');
   let nombre = l, conocido = false;
   try { const dn = new Intl.DisplayNames(['es'], { type: 'language' }); nombre = dn.of(l) || l; conocido = dn.of(base) !== base; } catch (e) {}
   if (!conocido) return PERSONA; // un código que nadie conoce: mejor en español que inventado

@@ -51,7 +51,7 @@ function galDialog(sub, parts, buttons) {
 }
 
 // Escribe el texto letra a letra y lo lee en voz alta. Si es el mismo texto que ya estaba, no lo repite.
-const GAL_CPS = 52;
+const GAL_CPS = 95; // 12 dic 2026: a 52 letras por segundo había que tocar para completar y otra vez para seguir
 function galType(box) {
   const body = box && box.querySelector('.gbody'); if (!body) return;
   const plain = Array.from(body.children).map(c => c.textContent).join(' ').replace(/\s+/g, ' ').trim();

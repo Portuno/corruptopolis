@@ -389,7 +389,7 @@ function aplicar(m, p) {
     if (A.evo) msg += `\n⚡ Evolución: nace «${A.evo.name}».`;
     if (out === 'next') { m.mOffers(); msg += `\nCuota cumplida${R.T >= R.q * 2 ? ' (arrasaste)' : ''}. Elige premio.`; }
     else if (out === 'elec') {
-      const E = m.electionData(R.T, R.q); G.elec = { s: Math.round(E.s * 10) / 10, win: E.win };
+      const E = m.electionData(R.T, R.q); G.elec = { s: Math.round(E.s * 10) / 10, win: E.win, q: R.q };
       L.eleccion = { voto: G.elec.s, gano: E.win, cuotaSecreta: R.q };
       const V = m.mVerdict(E.win ? 'win' : 'cuota'); G.verdictTxt = `**${V.verdict}.** ${V.sub}`;
       msg += `\nEscrutinio: ${G.cand.name} ${E.s.toFixed(1)} % · ${G.boss.n} ${(100 - E.s).toFixed(1)} %. La cuota secreta era ${n(R.q)}.`;

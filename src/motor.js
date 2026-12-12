@@ -615,7 +615,7 @@ function electionData(T,q){
   chunks.sort((a,b)=>a.k-b.k||a.j-b.j);
   const boca=Math.max(20,Math.min(80,s+(rnd()-.5)*8));
   tirada('recuento (solo presentación)',`${win?'gana':'pierde'} por impacto ${T} contra ${q}; boca de urna ${boca.toFixed(1)} %`); // i18n: no (registro técnico)
-  return {s:fs,win,sh,votes,total,chunks,boca};
+  return {s:fs,win,sh,votes,total,chunks,boca,q};
 }
 
 /* ---------- final ---------- */
@@ -634,7 +634,8 @@ function mVerdict(kind,f){
   else{verdict=txm('motor.ver.sin_cuota');col='var(--odio)';sub=txm('motor.ver.sin_cuota_sub',{mes:MONTHS[G.month-1],t:G.boss.t})}
   if(G.purpura&&kind==='win')sub+=' '+txm('motor.ver.purpura_desviada');
   else if(G.purpura&&kind!=='purpura')sub+=' '+txm('motor.ver.purpura_igual');
-  if(kind==='cuota'){const q=quota(G.month);const last=G.hist[G.hist.length-1];if(last)sub+=' '+txm('motor.ver.faltaron',{n:q-last.T})}
+  // lo que faltó contra la cuota de verdad (en las urnas, la secreta); nunca un número negativo
+  if(kind==='cuota'){const last=G.hist[G.hist.length-1];const q=G.elec&&G.elec.q?G.elec.q:last?last.q:quota(G.month);if(last&&q>last.T)sub+=' '+txm(G.elec?'motor.ver.faltaron_urnas':'motor.ver.faltaron',{n:Math.ceil(q-last.T),q})}
   const win=kind==='win',clean=win&&maxO<=6,meses=(win||kind==='purpura'||G.elec)?12:G.month-1;
   const puntos=G.total+(win?3000:0)+(clean?2000:0)+meses*100;
   G.phase='end';G.endKind=kind;G.puntos=puntos;G.veredicto={v:verdict,s:sub};

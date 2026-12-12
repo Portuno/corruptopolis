@@ -14,6 +14,7 @@
 
 /* ---------- avance ---------- */
 const LV_FREE = 4; // nivel en el que empieza el juego libre
+const LV3 = { mes: 0.45, sube: 0.025, urnas: 0.85 }; // nivel 3: cuota = fracción de la mejor jugada posible del mes: 45 % en el mes 1, +2,5 puntos por mes; 85 % en las urnas (ver lvAfterDeal)
 function normCamp(s) {
   if (!s) return s;
   s.camp = Math.max(0, Math.min(3, s.camp | 0));
@@ -96,6 +97,17 @@ function lvMonth() {
 }
 // Tras repartir: en el mes 4 del nivel 2 la cuota se fija por encima de la mejor jugada posible
 function lvAfterDeal() {
+  // Nivel 3 (12 dic 2026): la cuota sale de la mejor jugada posible con la mano que te tocó.
+  // Meses 1–11: del 45 % (mes 1) al 70 % (mes 11) de esa jugada, o la curva de siempre si pide más. Mes 12: la cuota secreta
+  // es el 85 % de la mejor jugada sin veto, fijada antes de la encuesta: la encuesta la mide a ella y se puede ganar.
+  if (G.lv === 3) {
+    G.q3 = null;
+    const base = quota(G.month), b = lvBest(0, true).ok || lvBest(1e12).any, mejor = b ? b.T : 0;
+    if (G.month < 12) G.q3 = Math.max(base, Math.round(mejor * (LV3.mes + LV3.sube * (G.month - 1)) / 10) * 10);   // del 45 % al 70 %
+    else G.q3 = Math.max(100, Math.round(mejor * LV3.urnas / 100) * 100);   // sin suelo: siempre se puede ganar
+    G.q3m = G.month;
+    if (G.month === 12) G.elecQ = G.q3;
+  }
   if (G.lv === 2 && G.month === 4) {
     G.q4 = null;
     const base = quota(4), best = lvBest(1e12).any;
@@ -107,6 +119,7 @@ function lvQuota(m, q) {
   const L = LV[G.lv];
   if (G.lv === 1) return L.quotas[m - 1] || q;
   if (G.lv === 2 && m === 4 && G.month === 4 && G.q4) return G.q4;
+  if (G.lv === 3 && G.q3 && m === G.q3m) return G.q3;
   return Math.round(q * (L.qMul || 1) / 10) * 10;
 }
 function lvLastMonth() { return G.month >= LV[G.lv].months; }
@@ -213,8 +226,9 @@ function lvSplashExtra(kind, extra) {
   if (G.lv === 2 && kind === 'mid') return `${extra} ${tt('form.splash_q4', { q: G.q4 })}`;
   return extra;
 }
-// Nivel 3: la cuota secreta queda un 10 % por encima de lo que logres. El Régimen gana el recuento por poco.
-function lvElectionQ(T, q) { const Q = G.lv === 3 ? Math.max(q, Math.ceil(T / 0.9)) : q; G.elecQ = Q; G.elecT = T; return Q; }
+// Nivel 3: la cuota secreta ya quedó fijada al repartir el mes 12 (lvAfterDeal); quota(12) la devuelve.
+// Antes del 12 dic 2026 se calculaba después, un 10 % por encima de lo logrado: la derrota era segura y la encuesta mentía.
+function lvElectionQ(T, q) { const Q = G.lv === 3 && G.elecQ ? G.elecQ : q; G.elecQ = Q; G.elecT = T; return Q; }
 
 /* ---------- final de cada nivel ----------
  * Los textos viven en los catálogos (form.fin.<nivel>.*); aquí solo cuántos hay de cada lista. */
@@ -222,7 +236,7 @@ const LV_END = { 1: { learn: 3, opens: 5 }, 2: { learn: 3, opens: 3 }, 3: { lear
 const lvLista = (n, k, cuantos) => Array.from({ length: cuantos }, (_, i) => tt(`form.fin.${n}.${k}.${i + 1}`)); // i18n: no
 function lvEndSub(n) {
   if (n === 2) return tt('form.fin.2.sub', { boss: G.boss.n, q: G.q4 || 0, max: G.q4max || 0 });
-  if (n === 3) return G.elec ? tt('form.fin.3.sub_urnas', { q: G.elecQ || 0 }) : tt('form.fin.3.sub_antes');
+  if (n === 3) return !G.elec ? tt('form.fin.3.sub_antes') : tt(G.elec.win ? 'form.fin.3.sub_gano' : 'form.fin.3.sub_urnas', { q: G.elecQ || 0, t: G.elecT || 0 });
   return tt('form.fin.1.sub');
 }
 function lvTrack(done) {
@@ -557,7 +571,7 @@ function flyCard(e) {
   return new Promise(res => {
     const idx = G.hand.findIndex(c => c.uid === e.card.uid);
     const src = $(`.card[data-i="${idx}"]`), dst = $(`#city [data-d="${e.d}"] .shape`);
-    if (!src || !dst) return res();
+    if (!src || !dst || (typeof PRISA !== 'undefined' && PRISA)) return res();
     const a = frameRect(src), b = frameRect(dst);
     const g = document.createElement('div'); g.className = 'flycard'; g.style.setProperty('--lc', LC[e.card.lin]);
     g.innerHTML = memeSVG(e.card);
