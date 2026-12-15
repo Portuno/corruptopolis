@@ -632,8 +632,8 @@ function mVerdict(kind,f){
   else if(kind==='veto'){verdict=txm('motor.ver.vetado');col='var(--odio)';sub=txm('motor.ver.vetado_sub',{d:D[f].n,o:String(G.odio[f]),c:G.cand.name,boss:G.boss.n})}
   else if(G.elec){verdict=txm('motor.ver.urnas');col='var(--odio)';sub=txm('motor.ver.urnas_sub',{c:G.cand.name,p1:pctTxt(G.elec.s),p2:pctTxt(100-G.elec.s),boss:G.boss.n,t:G.boss.t})}
   else{verdict=txm('motor.ver.sin_cuota');col='var(--odio)';sub=txm('motor.ver.sin_cuota_sub',{mes:MONTHS[G.month-1],t:G.boss.t})}
+  // Cláusulas ocultas (15 dic 2026): el final nunca dice cuál se rompió ni por qué se pierde. Solo el título, que es un acertijo.
   if(G.purpura&&kind==='win')sub+=' '+txm('motor.ver.purpura_desviada');
-  else if(G.purpura&&kind!=='purpura')sub+=' '+txm('motor.ver.purpura_igual');
   // lo que faltó contra la cuota de verdad (en las urnas, la secreta); nunca un número negativo
   if(kind==='cuota'){const last=G.hist[G.hist.length-1];const q=G.elec&&G.elec.q?G.elec.q:last?last.q:quota(G.month);if(last&&q>last.T)sub+=' '+txm(G.elec?'motor.ver.faltaron_urnas':'motor.ver.faltaron',{n:Math.ceil(q-last.T),q})}
   const win=kind==='win',clean=win&&maxO<=6,meses=(win||kind==='purpura'||G.elec)?12:G.month-1;

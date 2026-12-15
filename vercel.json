@@ -154,6 +154,14 @@
       "destination": "/api/agente?accion=yo"
     },
     {
+      "source": "/api/agente/credencial",
+      "destination": "/api/agente?accion=credencial"
+    },
+    {
+      "source": "/api/agente/mesa",
+      "destination": "/api/agente?accion=mesa"
+    },
+    {
       "source": "/api/agente/autor",
       "destination": "/api/agente?accion=autor"
     },

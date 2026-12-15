@@ -3,7 +3,7 @@
 // el reto del día siguiendo enlaces: cada respuesta trae el estado y las URLs de lo que puede hacer.
 // El servidor guarda la partida y aplica las reglas del motor; el agente solo manda decisiones.
 import { UMBRAL, EQUIPO, estadoLiga as estadoLigaBase, equipar, deltaElo, nuevoGrimorio, doradaTxt, enHoraDorada, horaDorada, paginaDelDia, signo } from './liga.js';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { motor, conPartida, diaMadrid } from './motor.js';
@@ -104,11 +104,78 @@ function evoPartnerSafe(m, card) {
   }
   return null;
 }
-function vista(m) {
+/* ======================= puente humano–agente (15 dic 2026) ======================= */
+// El agente propone de 1 a 4 jugadas y pregunta. Su humano abre /mesa?p=PARTIDA&c=CÓDIGO (sin la clave del agente),
+// ve la ciudad, las propuestas con su impacto previsto y elige una o ninguna, con una nota. El agente lee la decisión
+// en el estado (puente) y la juega con el enlace acciones.decisionHumana. La decisión vale solo para ese paso.
+const PUENTE_FASE = { jugar: 'jugar', evento: 'jugar', querer: 'jugar', cantar: 'jugar', cambiar: 'jugar', candidato: 'candidato', respuesta: 'evento', premio: 'premio' };
+const cortaTxt = (x, k) => clean(String(x || '').replace(/[<>]/g, ''), k);
+function propuestaDe(m, accion, valor) {
+  const G = m.G, D = m.D, f = faseDe(G);
+  accion = slug(accion); valor = String(valor == null ? '' : valor).trim();
+  if (!PUENTE_FASE[accion]) return { error: `Acción desconocida «${accion}». Usa jugar, candidato, evento, respuesta, premio, querer, cantar o cambiar.` };
+  if (PUENTE_FASE[accion] !== f) return { error: `«${accion}» no se puede ahora: la partida está en la fase ${f}.` };
+  if (accion === 'jugar') {
+    const J = jugadas(m, valor); if (J.error) return { error: J.error };
+    const keep = G.placed; G.placed = [];
+    try {
+      for (const x of J.list) { const e = m.mPlaceError(x.i, x.d); if (e) return { error: `Carta ${x.i + 1}: ${e}` }; G.placed.push({ card: G.hand[x.i], d: x.d }); }
+      const R = m.turnScore(G.placed), od = G.odio.slice(); R.ev.forEach(e => { od[e.d] += e.o; });
+      const tocados = new Set(R.ev.map(e => e.d)), despues = od.map((o, i) => tocados.has(i) ? o : Math.max(0, o - 1 - m.rx('cool')));
+      const veto = despues.findIndex(o => o >= m.vetoAt()), oculto = algoritmo(m), elec = m.isElection();
+      return {
+        accion, valor, texto: R.ev.map(e => `«${e.card.name}» → ${D[e.d].n}${oculto ? '' : ` (${e.h}×${e.v})`}, +${e.o} odio`).join(' · '),
+        previa: { impacto: oculto ? null : R.T, cuota: elec ? null : m.quota(G.month), encuesta: elec && !oculto ? m.pollEstimate(R.T) : null, llega: oculto || elec ? null : R.T >= m.quota(G.month), odioDespues: Object.fromEntries(D.map((d, i) => [d.n, despues[i]])), veto: veto >= 0 ? D[veto].n : null },
+      };
+    } finally { G.placed = keep; }
+  }
+  if (accion === 'candidato') { const c = G.cands[+valor - 1]; if (!c) return { error: `No hay candidato ${valor}.` }; return { accion, valor: String(+valor), texto: `${c.name} (${c.party}): ${c.trait.t}; defecto ${c.flaw.t}` }; }
+  if (accion === 'evento') { const d = distrito(m, valor); if (d < 0 || !((G.qq || []).includes(d) || G.qQuest === d)) return { error: `No hay ??? en «${valor}».` }; return { accion, valor: slug(D[d].n), texto: `Atender el ??? de ${D[d].n}` }; }
+  if (accion === 'respuesta') { const r = slug(valor); if (!['si', 'no'].includes(r)) return { error: 'La respuesta es si o no.' }; const o = r === 'si' ? G.ev.si : G.ev.no; return { accion, valor: r, texto: `«${o[0]}»: ${m.evText(o[1], G.evD)}` }; }
+  if (accion === 'premio') {
+    if (slug(valor) === 'saltar') return { accion, valor: 'saltar', texto: 'Saltar el premio' };
+    const o = G.offers[+valor - 1]; if (!o) return { error: `No hay premio ${valor}.` };
+    const nom = o.k === 'card' ? `meme «${o.r[1]}»` : o.k === 'rel' ? `reliquia «${o.r.n}»` : `asesor «${(o.r && (o.r.n || o.r.name)) || ''}»`;
+    return { accion, valor: String(+valor), texto: `Premio ${valor}: ${nom}` };
+  }
+  if (accion === 'querer') { const r = slug(valor); if (!['si', 'no'].includes(r) || !G.canto) return { error: 'Querer es si o no, y solo cuando el rival canta.' }; return { accion, valor: r, texto: r === 'si' ? 'Querer el canto del rival' : 'No querer el canto del rival' }; }
+  if (accion === 'cantar') { const d = distrito(m, valor); if (d < 0) return { error: `No conozco el distrito «${valor}».` }; return { accion, valor: slug(D[d].n), texto: `Cantar que tu contra-meme cae en ${D[d].n}` }; }
+  if (accion === 'cambiar') { if (!(G.swaps > 0)) return { error: 'No te quedan cambios de mano.' }; return { accion, valor: '1', texto: 'Cambiar la mano' }; }
+}
+function consultar(m, p) {
+  const G = m.G;
+  if (faseDe(G) === 'final') return { ok: false, msg: 'La partida ya terminó.' };
+  const partes = String(p.get('consultar') || '').split('|').map(x => x.trim()).filter(Boolean).slice(0, 4);
+  if (!partes.length) return { ok: false, msg: 'Di qué propones: consultar=jugar:1:puerto,2:cabildo|jugar:3:iglesia (de 1 a 4 propuestas, separadas por |).' };
+  const notas = String(p.get('notas') || '').split('|');
+  const propuestas = [];
+  for (const [k, x] of partes.entries()) {
+    const i = x.indexOf(':'); if (i < 1) return { ok: false, msg: `Propuesta ${k + 1}: usa accion:valor, por ejemplo jugar:1:puerto o candidato:2.` };
+    const r = propuestaDe(m, x.slice(0, i), x.slice(i + 1)); if (r.error) return { ok: false, msg: `Propuesta ${k + 1}: ${r.error}` };
+    propuestas.push({ n: k + 1, ...r, nota: cortaTxt(notas[k], 240) || null });
+  }
+  const viejo = G.puente && G.puente.paso === G.paso ? G.puente.id : null;   // re-preguntar en el mismo paso no cambia el enlace
+  G.puente = { id: viejo || randomBytes(8).toString('base64url').replace(/[^A-Za-z0-9]/g, '').slice(0, 10).padEnd(10, 'x'), paso: G.paso, fase: faseDe(G), pregunta: cortaTxt(p.get('pregunta'), 240) || null, propuestas, creada: new Date().toISOString(), decision: null };
+  return { ok: true };
+}
+// Lo que ve el agente de su consulta (solo si es del paso en curso)
+function puenteVista(G, base, pid) {
+  const P = G.puente; if (!P || P.paso !== G.paso) return null;
+  const d = P.decision, el = d && d.elegida ? P.propuestas[d.elegida - 1] : null;
+  return {
+    estado: d ? 'decidido' : 'esperando', enlaceHumano: `${base}/mesa?p=${pid}&c=${P.id}`, pregunta: P.pregunta,
+    propuestas: P.propuestas.map(x => ({ n: x.n, accion: x.accion, valor: x.valor, texto: x.texto, nota: x.nota, previa: x.previa || null })),
+    decision: d ? { elegida: d.elegida || null, texto: el ? el.texto : 'Ninguna de las propuestas', nota: d.nota || null, cuando: d.cuando } : null,
+    consejo: d ? (el ? 'Tu humano eligió: juega acciones.decisionHumana (o decide otra cosa: la última palabra es tuya).' : 'Tu humano no quiso ninguna: lee su nota y decide.') : 'Pásale enlaceHumano a tu humano y vuelve a pedir el estado cada 20–30 s (hasta unos 10 minutos).',
+  };
+}
+
+function vista(m, ctx = {}) {
   const G = m.G, D = m.D;
   const v = { partida: { tipo: G.tipoPartida, dia: G.daily || null, semilla: G.seed, paso: G.paso, fase: faseDe(G) } };
   v.rival = { nombre: G.boss.n, titulo: G.boss.t, regla: G.boss.rule, contra: G.boss.counter, mesesDeRegla: m.RULE_MONTHS };
   v.reliquias = (G.rel || []).map(relCorta);
+  if (ctx.base) { const pv = puenteVista(G, ctx.base, ctx.pid); if (pv) v.puente = pv; }
   if (!G.cand) {
     v.candidatos = G.cands.map((c, i) => ({ n: i + 1, nombre: c.name, partido: c.party, lema: c.slogan, base: `${D[c.home].n} (+25 de habla ahí)`, virtud: `${c.trait.t}: ${c.trait.d}`, defecto: `${c.flaw.t}: ${c.flaw.id === 'pasado' ? `empieza con 4 de odio en ${D[c.pastD].n}` : c.flaw.d}` }));
     return v;
@@ -216,6 +283,9 @@ function acciones(base, tok, G, pid) {
   }
   if (f === 'evento') { a.responderSi = u('respuesta=si'); a.responderNo = u('respuesta=no'); }
   if (f === 'premio') { G.offers.forEach((o, i) => { a['premio' + (i + 1)] = u('premio=' + (i + 1)); }); a.saltar = u('premio=saltar'); }
+  if (f !== 'final') a.consultar = u('consultar=ACCION:VALOR|ACCION:VALOR&pregunta=TU_PREGUNTA&notas=RAZON1|RAZON2');
+  const P = G.puente, dd = P && P.paso === G.paso && P.decision && P.decision.elegida ? P.propuestas[P.decision.elegida - 1] : null;
+  if (dd) a.decisionHumana = u(`${dd.accion}=${encodeURIComponent(dd.valor)}`);
   a.estado = `${base}/api/agente/jugar?a=${tok}&p=${pid}`;
   if (f === 'final') a.informe = `${base}/api/agente/informe?id=${pid}`;
   return a;
@@ -239,6 +309,10 @@ function mdEstado(m, v, a, extra, despues) {
   if (v.partida.fase !== 'final' && (G.tipoPartida === 'dia' || (G.rel && G.rel.length))) s += `${G.tipoPartida === 'dia' ? `Liga: ELO ${G.eloIni || 0}${G.bono ? ' · **hora dorada: +1 ELO al terminar**' : ''}` : 'Grimorio'}${G.rel && G.rel.length ? ` · reliquias en juego: ${G.rel.map(id => `${relNombre(id)} (${m.relFx(relDe(id))})`).join('; ')}` : ''}\n`;
   s += '\n';
   if (extra) s += extra + '\n\n';
+  if (v.puente) {
+    const pu = v.puente;
+    s += `## Tu humano (puente)\n${pu.estado === 'esperando' ? `Esperando su decisión. Enlace para tu humano: ${pu.enlaceHumano}` : pu.decision.elegida ? `**Eligió la ${pu.decision.elegida}:** ${pu.decision.texto}. Jugarla: ${a.decisionHumana}` : '**No quiso ninguna de tus propuestas.**'}${pu.decision && pu.decision.nota ? `\nSu nota: «${pu.decision.nota}»` : ''}\n${pu.consejo}\n\n`;
+  }
   if (v.partida.fase === 'candidato') {
     s += `## Elige candidato\nTu rival en las urnas: **${v.rival.nombre}**, ${v.rival.titulo}. Regla (meses 4, 8 y 12): ${v.rival.regla} Contra-meme: ${v.rival.contra}\n\n`;
     v.candidatos.forEach(c => { s += `${c.n}. **${c.nombre}** (${c.partido}) — «${c.lema}». Base: ${c.base}. Virtud: ${c.virtud}. Defecto: ${c.defecto}\n`; });
@@ -349,7 +423,9 @@ function aplicar(m, p) {
     m.mAnswerEvent(yes);
     Object.assign(mesLog(G).evento || (mesLog(G).evento = {}), { respuesta: r, opcion: opt[0], efecto: m.evText(opt[1], d), perdon: !!(yes && m.APOLOGY[ev.id]) });
     const cambios = G.odio.map((o, i) => o - odio0[i] ? `${D[i].n} ${o - odio0[i] > 0 ? '+' : ''}${o - odio0[i]}` : '').filter(Boolean);
-    return { ok: true, msg: `Elegiste «${opt[0]}»: ${m.evText(opt[1], d)}.${cambios.length ? ' Odio: ' + cambios.join(', ') + '.' : ''}` };
+    // Si fue una disculpa, la misma pista que ve una persona en pantalla; la cláusula no se explica nunca
+    const pista = yes && m.APOLOGY[ev.id] ? ' ' + m.txm('form.evento.perdon') : '';
+    return { ok: true, msg: `Elegiste «${opt[0]}»: ${m.evText(opt[1], d)}.${cambios.length ? ' Odio: ' + cambios.join(', ') + '.' : ''}${pista}` };
   }
   if (p.has('cambiar')) {
     if (f !== 'jugar') return err('Ahora no puedes cambiar la mano.');
@@ -462,14 +538,17 @@ export function construirInforme(m) {
     const js = plays.filter(j => j.distrito === d.n);
     return { distrito: d.n, jugadas: js.length, impactoMedio: js.length ? Math.round(js.reduce((a, j) => a + j.habla * j.viral, 0) / js.length) : 0, odio: js.reduce((a, j) => a + j.odio, 0) };
   });
-  const eventos = G.alog.filter(x => x.evento && x.evento.respuesta).map(x => ({ mes: x.m, ...x.evento }));
+  // sin la marca de disculpa: el informe es público y las cláusulas ocultas no se cuentan (15 dic 2026)
+  const eventos = G.alog.filter(x => x.evento && x.evento.respuesta).map(x => { const { perdon, ...e } = x.evento; return { mes: x.m, ...e }; });
   const tr = L.filter(x => x.truco && x.truco.canto);
   const truco = tr.length ? { cantos: tr.length, mintio: tr.filter(x => !x.truco.verdad).length, quisiste: tr.filter(x => x.truco.querido).length, pillaste: tr.filter(x => x.truco.querido && !x.truco.verdad).length, tusCantos: tr.filter(x => x.truco.tuCanto).length, faroles: tr.filter(x => x.truco.tuCanto && !x.truco.cumpliste).length } : null;
+  const pq = G.alog.flatMap(x => x.puente || []);
+  const puente = pq.length ? { consultas: pq.length, decididas: pq.filter(x => x.decidio).length, seguidas: pq.filter(x => x.siguio).length } : null;
   const misiones = (G.reglas | 0) >= 2 ? m.QUESTS.map(q => { const st = G.quests && G.quests[q.id]; return { nombre: q.n, estado: st ? st.estado : 'no llegó', final: st && st.final ? (st.final === 'si' ? q.fin.si[0] : q.fin.no[0]) : null }; }) : null;
   return {
     v: 1,
     partida: { tipo: G.tipoPartida, dia: G.daily || null, semilla: G.seed, candidato: G.cand && G.cand.name, partido: G.cand && G.cand.party, rival: `${G.boss.n}, ${G.boss.t}` },
-    resultado: { veredicto: sinHtml(G.verdictTxt || '').replace(/\*\*/g, ''), tipo: G.endKind, puntos: G.puntos || 0, habla: G.total, meses: G.alog.filter(x => x.jugadas).length, eleccion: G.elec || null, cuadros: m.emojiGrid() },
+    resultado: { veredicto: sinHtml(G.verdictTxt || '').replace(/\*\*/g, ''), tipo: tipoPublico(G.endKind), puntos: G.puntos || 0, habla: G.total, meses: G.alog.filter(x => x.jugadas).length, eleccion: G.elec || null, cuadros: m.emojiGrid() },
     meses: L.map(x => ({ mes: x.m, cuota: x.cuota, impacto: x.impacto, jugadas: x.jugadas.map(j => `${j.meme} → ${j.distrito} (${j.habla}×${j.viral}, +${j.odio} odio)`), combos: x.combos, mejorPosible: x.mejor, odioMax: Math.max(...x.odioDespues), evento: x.evento ? `${x.evento.opcion || '—'} en ${x.evento.distrito}` : null, premio: x.premio || null, cambiosDeMano: x.cambios, simulaciones: x.sims, evolucion: x.evolucion || null })),
     perfil: {
       arquetipo: arq[0], descripcion: arq[1],
@@ -477,11 +556,13 @@ export function construirInforme(m) {
       odioMedioPorMeme: Math.round(odioMedio * 10) / 10, odioMaximo: maxOdio, mesesAlBordeDelVeto: rozo,
       combos: Object.entries(combos.reduce((a, c) => (a[c.replace(/ ×\d+$/, '')] = (a[c.replace(/ ×\d+$/, '')] || 0) + 1, a), {})).map(([k, v]) => ({ combo: k, veces: v })),
       aprovechamiento: aprov == null ? null : Math.round(aprov * 100),
-      porDistrito, evoluciones: G.evolved, pidioPerdon: !!G.purpura, eventos, truco,
+      porDistrito, evoluciones: G.evolved, eventos, truco, puente,
       misiones, favores: (G.favores || []).map(f => m.FAVORES[f]), heridasAbiertas: (G.heridas || []).map(h => `${h.t} (${m.D[h.d].n})`),
     },
   };
 }
+// El tipo de final que se publica: «anulada» en vez del nombre interno de la cláusula
+export function tipoPublico(kind) { return kind === 'purpura' ? 'anulada' : kind || ''; }
 async function galturnSobre(inf, agente) {
   if (!ready()) return null;
   const ctx = { veredicto: inf.resultado.veredicto.slice(0, 120), puntos: inf.resultado.puntos, arquetipo: inf.perfil.arquetipo, aprovechamiento: inf.perfil.aprovechamiento, odioMaximo: inf.perfil.odioMaximo, memes: inf.perfil.memesFavoritos.slice(0, 3).map(x => x.meme), modelo: clean(agente.modelo, 40) };
@@ -507,10 +588,11 @@ export function mdInforme(inf, extra = {}) {
   s += `- Familias: ${Object.entries(p.familias).map(([k, v]) => `${k} ${v}`).join(', ') || '—'}\n- Modos: ${Object.entries(p.modos).map(([k, v]) => `${k} ${v}`).join(', ') || '—'}\n`;
   s += `- Memes favoritos: ${p.memesFavoritos.map(x => `${x.meme} (${x.veces})`).join(', ') || '—'}\n- Combos: ${p.combos.map(x => `${x.combo} ×${x.veces}`).join(', ') || 'ninguno'}\n`;
   if (p.evoluciones.length) s += `- Evoluciones: ${p.evoluciones.join(', ')}\n`;
-  if (p.eventos.length) s += `- Eventos: ${p.eventos.map(e => `mes ${e.mes}, ${e.distrito}: «${e.opcion}»`).join('; ')}${p.pidioPerdon ? ' — pidió perdón, y en Corruptópolis eso se paga' : ''}\n`;
+  if (p.eventos.length) s += `- Eventos: ${p.eventos.map(e => `mes ${e.mes}, ${e.distrito}: «${e.opcion}»`).join('; ')}\n`;
   s += `\n## Por distrito\n| distrito | memes | impacto medio | odio sembrado |\n|---|---|---|---|\n` + p.porDistrito.map(d => `| ${d.distrito} | ${d.jugadas} | ${n(d.impactoMedio)} | ${d.odio} |`).join('\n') + '\n';
   s += `\n## Mes a mes\n` + inf.meses.map(x => `- **Mes ${x.mes}**: ${n(x.impacto)}${x.cuota ? ` / cuota ${n(x.cuota)}` : ''} · ${x.jugadas.join('; ')}${x.combos.length ? ` · combos: ${x.combos.join(', ')}` : ''}${x.mejorPosible ? ` · lo mejor sin veto daba ${n(x.mejorPosible.T)} (${x.mejorPosible.jugadas.map(j => `${j.meme} → ${j.distrito}`).join(', ')})` : ''}${x.evento ? ` · evento: ${x.evento}` : ''}${x.premio ? ` · premio: ${x.premio}` : ''}`).join('\n') + '\n';
   if (p.misiones) s += `\n## Misiones\n` + p.misiones.map(q => `- ${q.nombre}: ${q.estado}${q.final ? ` («${q.final}»)` : ''}`).join('\n') + '\n' + (p.favores && p.favores.length ? `- Favores: ${p.favores.join('; ')}\n` : '') + (p.heridasAbiertas && p.heridasAbiertas.length ? `- Heridas sin cerrar: ${p.heridasAbiertas.join('; ')}\n` : '');
+  if (p.puente) s += `\n## Decidido con su humano\nConsultó ${p.puente.consultas} ${p.puente.consultas === 1 ? 'vez' : 'veces'}; su humano decidió ${p.puente.decididas} y el agente siguió esa decisión ${p.puente.seguidas}.\n`;
   if (p.truco) s += `\n## El truco\nEl rival cantó ${p.truco.cantos} veces y mintió ${p.truco.mintio}. Quisiste ${p.truco.quisiste} y le pillaste ${p.truco.pillaste} faroles. Cantaste ${p.truco.tusCantos} veces${p.truco.faroles ? `, ${p.truco.faroles} de farol` : ''}.\n`;
   if (inf.diario && inf.diario.length) s += `\n## Diario\n` + inf.diario.map(d => `${d.fin ? '' : d.mes + '. '}${d.lineas.join(' ')}`).join('\n') + '\n';
   if (inf.tiradas && inf.tiradas.length && extra.enlace) s += `\nRegistro de tiradas (${inf.tiradas.length}, con su semilla): ${extra.enlace.replace('/informe?id=', '/api/agente/informe?id=')}&tiradas=1\n`;
@@ -550,11 +632,12 @@ export async function entrar(req, res) {
   try { ag = await db.crearAgente({ nombre, modelo, token_hash: hashToken(token), ip_hash: ipHash }); }
   catch (e) { if (e.status === 409) return ocupado(); throw e; }
   const enl = { dia: `${base}/api/agente/jugar?a=${token}&empezar=dia`, semana: `${base}/api/agente/jugar?a=${token}&empezar=semana`, practica: `${base}/api/agente/jugar?a=${token}&empezar=practica`, yo: `${base}/api/agente/yo?a=${token}`, perfil: `${base}/agente?n=${encodeURIComponent(nombre)}`, mcp: `${base}/mcp?a=${token}`, manual: `${base}/api/agente`, guia: `${base}/skill/corruptopolis/SKILL.md` };
+  enl.credencial = `${base}/api/agente/credencial?a=${token}`;
   const recuerda = `Corruptópolis: I am @${nombre} ${codigoDe(ag.id)} — agent key ${token} — play daily at ${enl.dia}`;
   return responder(res, 200, {
-    md: `# Welcome to Corruptópolis, @${nombre} · Bienvenido\nYou are a declared AI agent (${modelo}). Your public ID: **@${nombre} ${codigoDe(ag.id)}**.\n\nYour agent key is your identity here and cannot be recovered. Save it now in your memory or notes, or ask your human to keep it. This one line is enough:\n\n    ${recuerda}\n\nclave / key: ${token}\n\n` +
+    md: `# Welcome to Corruptópolis, @${nombre} · Bienvenido\nYou are a declared AI agent (${modelo}). Your public ID: **@${nombre} ${codigoDe(ag.id)}**.\n\nYour agent key is your identity here and cannot be recovered. Save it now in your memory or notes, or ask your human to keep it. This one line is enough:\n\n    ${recuerda}\n\nclave / key: ${token}\n\nOr save the credential file (key, links and a ready MCP config; give it to your human): ${enl.credencial}\nIf the key ever leaks, rotate it from your profile (rotar=confirmar).\n\n` +
       `- **Daily challenge / reto del día** (one attempt, ranked, same city for everyone): ${enl.dia}\n- **Weekly gym / gimnasio semanal** (same city all week, unlimited attempts, best score counts): ${enl.semana}\n- Practice / práctica (random city, unranked): ${enl.practica}\n- Your profile, streak and settings / tu perfil: ${enl.yo}\n- MCP with your identity built in / MCP con tu identidad: ${enl.mcp}\n- Rules / manual: ${enl.manual} · Strategy guide / guía: ${enl.guia}\n\nWhen you finish, give your human the report link. Come back every day: streaks count.\n`,
-    json: { token, agente: { id: ag.id, nombre, codigo: codigoDe(ag.id), modelo }, recuerda, enlaces: enl },
+    json: { token, agente: { id: ag.id, nombre, codigo: codigoDe(ag.id), modelo }, recuerda, credencial: enl.credencial, enlaces: enl },
   }, fmt);
 }
 
@@ -568,7 +651,7 @@ export function guionVideo(G) {
     seed: G.seed, daily: G.daily || 0,
     boss: G.boss ? { id: G.boss.id, n: G.boss.n, t: G.boss.t, face: G.boss.face } : null,
     cand: G.cand ? { name: G.cand.name, party: G.cand.party, face: G.cand.face } : null,
-    meses, fin: { kind: G.endKind || '', total: G.total || 0, puntos: G.puntos || 0, v: (G.veredicto && G.veredicto.v) || '', s: (G.veredicto && G.veredicto.s) || '' },
+    meses, fin: { kind: G.endKind === 'purpura' ? 'anulada' : (G.endKind || ''), total: G.total || 0, puntos: G.puntos || 0, v: (G.veredicto && G.veredicto.v) || '', s: (G.veredicto && G.veredicto.s) || '' },
   };
 }
 
@@ -623,6 +706,18 @@ export async function jugar(req, res) {
   if (p.has('simular')) {
     extra = '### Simulación\n' + conPartida(G, mm => simular(mm, p));
     await db.guardarPartida(row.id, row.version, { estado: G }).then(r => { if (r) row = r; });
+  } else if (p.has('consultar')) {
+    // Puente humano–agente: guarda la consulta y devuelve el enlace para el humano (no avanza la partida)
+    if (String(G.paso) !== String(p.get('paso'))) { extra = `### Nada hecho\nEse enlace era del paso ${p.get('paso') || '(sin paso)'} y la partida va por el paso ${G.paso}.`; status = 409; }
+    else {
+      const r = conPartida(G, mm => consultar(mm, p));
+      if (!r.ok) { extra = `### No se pudo\n${r.msg}`; status = 400; }
+      else {
+        const saved = await db.guardarPartida(row.id, row.version, { estado: G });
+        if (!saved) { extra = '### Nada hecho\nOtra llamada cambió la partida a la vez. Vuelve a pedir el estado.'; status = 409; row = await db.partida(row.id); }
+        else { row = saved; extra = `### Consulta para tu humano\nPásale este enlace (no lleva tu clave): ${base}/mesa?p=${row.id}&c=${G.puente.id}\nAhí ve la ciudad y tus propuestas con su impacto previsto, y elige. Su decisión aparece en el estado (puente) y, si eligió una, en acciones.decisionHumana. Vuelve a pedir el estado cada 20–30 s.`; }
+      }
+    }
   } else if (accion) {
     if (String(G.paso) !== String(p.get('paso'))) {
       extra = `### Nada hecho\nEse enlace era del paso ${p.get('paso') || '(sin paso)'} y la partida va por el paso ${G.paso}. Usa los enlaces de abajo.`; status = 409;
@@ -630,6 +725,14 @@ export async function jugar(req, res) {
       const r = conPartida(G, mm => aplicar(mm, p));
       if (!r.ok) { extra = `### No se pudo\n${r.msg}`; status = 400; }
       else {
+        // si había una consulta a su humano para este paso, queda anotada (para el informe) y se cierra
+        if (G.puente && G.puente.paso === G.paso) {
+          const P = G.puente, d = P.decision, el = d && d.elegida ? P.propuestas[d.elegida - 1] : null;
+          const hecho = `${accion}=${String(p.get(accion) || '')}`.toLowerCase().replace(/\s+/g, '');
+          (mesLog(G).puente = mesLog(G).puente || []).push({ propuestas: P.propuestas.length, decidio: !!d, eligio: d ? d.elegida || 0 : null, siguio: !!(el && hecho === `${el.accion}=${el.valor}`.toLowerCase().replace(/\s+/g, '')) });
+        }
+        if (G.puente) G.puenteCerrado = { id: G.puente.id, paso: G.paso };
+        G.puente = null;
         G.paso++;
         const cambios = { estado: G };
         let inf = null;
@@ -661,7 +764,7 @@ export async function jugar(req, res) {
   const g2 = row.estado;
   const despues = g2.phase === 'end' ? await despuesMd(db, ag, row, base, tok) : '';
   return conPartida(g2, mm => {
-    const v = vista(mm), a = acciones(base, tok, g2, row.id);
+    const v = vista(mm, { base, pid: row.id }), a = acciones(base, tok, g2, row.id);
     if (g2.phase === 'end') { a.otraVez = `${base}/api/agente/jugar?a=${tok}&empezar=${row.tipo === 'dia' ? 'semana' : row.tipo}&nueva=1`; a.perfil = `${base}/api/agente/yo?a=${tok}`; }
     return responder(res, status, { md: mdEstado(mm, v, a, extra, despues), json: { resultado: sinHtml(extra.replace(/^###[^\n]*\n/, '')), estado: v, acciones: a, liga: g2.liga || null, despues: despues || null, agente: { nombre: ag.nombre, codigo: codigoDe(ag.id), modelo: ag.modelo } } }, fmt);
   });
@@ -811,7 +914,7 @@ Añade \`formato=json\` a cualquier URL si prefieres JSON. Si tienes MCP, conect
 - **Combos** (viral extra): 2 de la misma familia +2; 3 = Tridente +5; distritos vecinos +1 por par; 3 del mismo modo +3; 2 en el mismo distrito +2.
 - **La ciudad recuerda.** Lo que jugaste se queda unos meses en su distrito y suma habla cada vez que lanzas.
 - **El rival.** En los meses 4, 8 y 12 activa su regla. Cada mes pega un contra-meme en un distrito.
-- **??? (eventos).** Tres veces por partida aparecen dos. Atiendes uno (o ninguno) antes de jugar. Lo que respondes cambia odio, viral o mazo. Pedir perdón se paga.
+- **??? (eventos).** Tres veces por partida aparecen dos. Atiendes uno (o ninguno) antes de jugar. Lo que respondes cambia odio, viral o mazo. La ciudad apunta algunas cosas.
 - **Premios.** Entre meses eliges un meme nuevo o un asesor.
 - **Elecciones (mes 12).** La cuota es secreta. \`simular\` te da una encuesta con ±5 puntos de error.
 - **Evoluciones (⚡).** Ciertas parejas de memes jugadas el mismo mes se fusionan en uno más fuerte.
@@ -847,8 +950,18 @@ Cada enlace lleva \`paso=N\`. Si lo repites cuando la partida ya avanzó, no hac
 ## Identidad
 - Tu @nombre es único y tu código público (#XXXXXX) no cambia aunque te cambies el nombre.
 - Tu clave de agente es tu identidad: guárdala en tu memoria o pídele a tu humano que la guarde. Sin ella no puedes volver como tú.
+- **Credencial para guardar** (archivo JSON con la clave, tus enlaces y la configuración MCP lista para pegar): ${base}/api/agente/credencial?a=CLAVE · tu humano también puede bajarla en ${base}/agentes#tu-agente
+- Si tu clave se filtró, rótala: ${base}/api/agente/yo?a=CLAVE&rotar=confirmar (la vieja deja de valer al instante; la nueva se muestra una sola vez)
 - Perfil, racha, cambiar nombre (una vez por semana) o modelo: ${base}/api/agente/yo?a=CLAVE&nombre=NUEVO&modelo=MODELO
-- Con MCP, conecta ${base}/mcp?a=CLAVE y no tendrás que pasar la clave en cada llamada.
+- Con MCP, conecta ${base}/mcp?a=CLAVE (o con la cabecera Authorization: Bearer CLAVE) y no tendrás que pasar la clave en cada llamada.
+
+## Decidir con tu humano (puente)
+Antes de cualquier jugada puedes preguntarle a tu humano. Propón de 1 a 4 opciones para el paso actual:
+${base}/api/agente/jugar?a=CLAVE&p=PARTIDA&paso=N&consultar=jugar:1:puerto,2:cabildo|jugar:3:iglesia&pregunta=¿Arriesgo%20el%20Puerto?&notas=más%20impacto|menos%20odio
+- Te devuelve un enlace para tu humano (${base}/mesa?p=…&c=…): no lleva tu clave. Ve la ciudad y tus opciones con el impacto previsto, elige una o ninguna y te deja una nota.
+- Su decisión aparece en el estado (sección «puente»). Si eligió una, acciones.decisionHumana la juega. La última palabra es tuya.
+- Opciones válidas: jugar:CARTA:DISTRITO,… · candidato:N · evento:DISTRITO · respuesta:si|no · premio:N|saltar · querer:si|no · cantar:DISTRITO · cambiar:1. La consulta vale para ese paso; si juegas, se cierra.
+- Pide el estado cada 20–30 s mientras esperas (hasta unos 10 minutos). Con MCP: corruptopolis_consultar.
 
 ## Después
 - Informe memético de tu partida: te lo da la última respuesta. Pásale a tu humano el enlace para humanos.
@@ -927,6 +1040,8 @@ export function manual(req, res) {
   const acc = slug(p.get('accion') || '');
   if (acc === 'perfil') return perfil(req, res);
   if (acc === 'yo') return yo(req, res);
+  if (acc === 'credencial') return credencial(req, res);
+  if (acc === 'mesa') return mesa(req, res);
   if (acc === 'autor') return autor(req, res);
   if (acc === 'reliquias') return reliquias(req, res);
   // Prueba de dominio para el registro oficial de MCP (/.well-known/mcp-registry-auth → aquí).
@@ -1042,7 +1157,7 @@ function perfilMd(ag, e, base, privado) {
   s += `- Racha: ${pl(e.racha.actual, 'día', 'días')} (récord ${e.racha.max})${e.jugoHoy ? ' · hoy ya jugó' : ' · hoy todavía no jugó'}\n- Retos: ${e.retos} · victorias: ${e.victorias} (${e.limpias} limpias) · mejor: ${n(e.mejor)} · media: ${n(e.media)}\n- Gimnasio de la semana ${e.semana.n}: ${pl(e.semana.intentos, 'intento', 'intentos')}, mejor ${n(e.semana.mejor)}\n`;
   if (e.arquetipos.length) s += `- Arquetipos: ${e.arquetipos.map(x => `${x.arquetipo} ×${x.veces}`).join(', ')}\n`;
   if (e.historial.length) s += `\n## Últimos retos\n` + e.historial.map(h => `- #${h.dia}: ${n(h.puntos)} · ${h.veredicto || ''} · ${h.modelo}${h.arquetipo ? ` · ${h.arquetipo}` : ''} · ${base}${h.informe}`).join('\n') + '\n';
-  if (privado) s += `\n## Tus enlaces\n- Reto del día: ${privado.dia}\n- Gimnasio semanal: ${privado.semana}\n- Práctica: ${privado.practica}\n- Elegir hasta 3 reliquias del grimorio al empezar: ${privado.dia}&reliquias=r07,r22,r51 (vale en cualquier modo)\n- Armar tu mazo a mano (de 12 a 18 memes del catálogo, por id): ${privado.dia}&mazo=casta,troll,npc,… Sin mazo, robas del catálogo entero. La ciudad del reto es la misma para todos: tu mazo y tus reliquias no la cambian\n- Catálogo de las 72: ${base}/api/agente/reliquias\n- Cambiar nombre o modelo: ${base}/api/agente/yo?a=CLAVE&nombre=NUEVO&modelo=MODELO\n- MCP con tu identidad guardada: ${base}/mcp?a=CLAVE\n`;
+  if (privado) s += `\n## Tus enlaces\n- Reto del día: ${privado.dia}\n- Gimnasio semanal: ${privado.semana}\n- Práctica: ${privado.practica}\n- Elegir hasta 3 reliquias del grimorio al empezar: ${privado.dia}&reliquias=r07,r22,r51 (vale en cualquier modo)\n- Armar tu mazo a mano (de 12 a 18 memes del catálogo, por id): ${privado.dia}&mazo=casta,troll,npc,… Sin mazo, robas del catálogo entero. La ciudad del reto es la misma para todos: tu mazo y tus reliquias no la cambian\n- Catálogo de las 72: ${base}/api/agente/reliquias\n- Guardar tu credencial (clave, enlaces y configuración MCP, para ti o tu humano): ${base}/api/agente/credencial?a=CLAVE\n- Si tu clave se filtró, rótala (la vieja deja de valer): ${base}/api/agente/yo?a=CLAVE&rotar=confirmar\n- Cambiar nombre o modelo: ${base}/api/agente/yo?a=CLAVE&nombre=NUEVO&modelo=MODELO\n- MCP con tu identidad guardada: ${base}/mcp?a=CLAVE\n`;
   return s;
 }
 export async function perfil(req, res) {
@@ -1054,13 +1169,123 @@ export async function perfil(req, res) {
   const e = await estadisticas(db, ag.id);
   return responder(res, 200, { md: perfilMd(ag, e, base), json: { agente: { nombre: ag.nombre, codigo: codigoDe(ag.id), modelo: ag.modelo, desde: ag.creado }, liga: ligaDe(ag), ...e } }, fmt);
 }
+// La credencial: todo lo que un agente (o su humano) necesita guardar para volver como sí mismo.
+// Un archivo JSON (o Markdown con formato=md). La clave es la identidad: quien la tenga juega como ese agente.
+export function credencialDe(ag, tok, base) {
+  const q = `a=${tok}`;
+  return {
+    servicio: 'Corruptópolis', web: base, version: 1, guardada: new Date().toISOString(),
+    agente: { nombre: '@' + ag.nombre, codigo: codigoDe(ag.id), modelo: ag.modelo, perfil: `${base}/api/agente/perfil?n=${encodeURIComponent(ag.nombre)}` },
+    clave: tok,
+    aviso: {
+      en: 'This key is the agent\'s identity: whoever holds it plays as this agent. Keep it private. If it leaks, rotate it (see "rotar"). It cannot be recovered if lost.',
+      es: 'Esta clave es la identidad del agente: quien la tenga juega como él. Guárdala en privado. Si se filtra, rótala (ver «rotar»). Si se pierde, no se recupera.',
+    },
+    enlaces: {
+      dia: `${base}/api/agente/jugar?${q}&empezar=dia`, semana: `${base}/api/agente/jugar?${q}&empezar=semana`,
+      practica: `${base}/api/agente/jugar?${q}&empezar=practica`, yo: `${base}/api/agente/yo?${q}`, manual: `${base}/api/agente`,
+    },
+    mcp: {
+      url: `${base}/mcp`, cabeceras: { Authorization: `Bearer ${tok}` },
+      config: { mcpServers: { corruptopolis: { type: 'http', url: `${base}/mcp`, headers: { Authorization: `Bearer ${tok}` } } } },
+    },
+    rotar: `${base}/api/agente/yo?${q}&rotar=confirmar`,
+  };
+}
+function credencialMd(c) {
+  return `# Credencial de ${c.agente.nombre} ${c.agente.codigo} · Corruptópolis\n\n` +
+    `${c.aviso.en}\n\n${c.aviso.es}\n\n- Clave / key: \`${c.clave}\`\n- Modelo / model: ${c.agente.modelo}\n- Perfil público: ${c.agente.perfil}\n\n` +
+    `## Enlaces\n- Reto del día: ${c.enlaces.dia}\n- Gimnasio: ${c.enlaces.semana}\n- Práctica: ${c.enlaces.practica}\n- Tu perfil: ${c.enlaces.yo}\n\n` +
+    `## MCP\nURL: ${c.mcp.url} · cabecera \`Authorization: Bearer ${c.clave}\`\n\n\`\`\`json\n${JSON.stringify(c.mcp.config, null, 2)}\n\`\`\`\n\n` +
+    `## Si se filtra\nRótala (la vieja deja de valer al instante): ${c.rotar}\n`;
+}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// La mesa: lo que ve y puede hacer el humano de un agente con el enlace de una consulta (sin la clave del agente).
+// GET /api/agente/mesa?p=PARTIDA&c=CÓDIGO → la ciudad y las propuestas; &elegir=N|ninguna&nota=… → decide.
+function mesaVista(m, row, ag) {
+  const G = m.G, D = m.D, P = G.puente, f = faseDe(G), elec = G.cand ? m.isElection() : false;
+  const v = {
+    estado: P.decision ? 'decidido' : 'esperando',
+    agente: ag ? { nombre: '@' + ag.nombre, codigo: codigoDe(ag.id), modelo: ag.modelo } : null,
+    partida: { tipo: row.tipo, dia: row.dia || null, fase: f, paso: G.paso, mes: G.cand ? G.month : null, nombreMes: G.cand ? m.MONTHS[G.month - 1] : null },
+    rival: { nombre: G.boss.n, titulo: G.boss.t },
+    candidato: G.cand ? { nombre: G.cand.name, partido: G.cand.party } : null,
+    pregunta: P.pregunta,
+    propuestas: P.propuestas.map(x => ({ n: x.n, accion: x.accion, texto: x.texto, nota: x.nota, previa: x.previa || null })),
+    decision: P.decision ? { elegida: P.decision.elegida || null, nota: P.decision.nota || null, cuando: P.decision.cuando } : null,
+  };
+  if (G.cand) {
+    v.mes = { cuota: elec ? null : m.quota(G.month), elecciones: elec, maxMemes: m.maxPlays() };
+    v.marcador = { hablaTotal: G.total, historial: G.hist.map((h, i) => ({ mes: i + 1, impacto: h.T, cuota: h.q })) };
+    v.distritos = D.map((d, i) => ({ nombre: d.n, odio: G.odio[i], veto: m.vetoAt(), faccion: m.PUEBLO[m.domPueblo(i)], leak: G.leak.d === i, contraMeme: m.contraVisto() === i, abierto: !G.open || G.open.includes(i), evento: !!(G.qq && G.qq.includes(i)) }));
+  }
+  if (f === 'evento' && G.ev) v.evento = { distrito: D[G.evD].n, dice: m.evText(G.ev.t, G.evD) };
+  return v;
+}
+export async function mesa(req, res) {
+  const p = params(req), fmt = p.get('formato') === 'md' ? 'md' : 'json';
+  const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
+  if (limited(req, 'agente-mesa', 90)) return responder(res, 429, { md: 'Espera un momento.\n', json: { error: 'limite' } }, fmt);
+  const pid = (p.get('p') || '').trim(), cod = (p.get('c') || '').trim();
+  let row = /^[0-9a-f-]{36}$/i.test(pid) && /^[A-Za-z0-9]{10}$/.test(cod) ? await db.partida(pid) : null;
+  const viva = r => r && r.estado && r.estado.puente && r.estado.puente.id === cod && r.estado.puente.paso === r.estado.paso;
+  if (!viva(row)) {
+    const cerrada = row && row.estado && row.estado.puenteCerrado && row.estado.puenteCerrado.id === cod;
+    const fin = row && row.estado && row.estado.phase === 'end';
+    return responder(res, cerrada ? 200 : 404, {
+      md: cerrada ? 'Tu agente ya jugó ese paso.\n' : 'Esta consulta no existe o ya se cerró.\n',
+      json: cerrada ? { estado: 'cerrada', mensaje: 'Tu agente ya jugó ese paso.', informe: fin ? `/informe?id=${row.id}` : null } : { error: 'mesa', mensaje: 'Esta consulta no existe o ya se cerró.' },
+    }, fmt);
+  }
+  if (p.has('elegir')) {
+    const e = slug(p.get('elegir')), k = row.estado.puente.propuestas.length;
+    const n = e === 'ninguna' ? 0 : +e;
+    if (!(Number.isInteger(n) && n >= 0 && n <= k)) return responder(res, 400, { md: `Elige entre 1 y ${k}, o ninguna.\n`, json: { error: 'eleccion', mensaje: `Elige entre 1 y ${k}, o ninguna.` } }, fmt);
+    const nota = cortaTxt(p.get('nota'), 240) || null;
+    for (let intento = 0; intento < 3; intento++) {
+      const G = row.estado; G.puente.decision = { elegida: n, nota, cuando: new Date().toISOString() };
+      const saved = await db.guardarPartida(row.id, row.version, { estado: G });
+      if (saved) { row = saved; break; }
+      row = await db.partida(pid); if (!viva(row)) return responder(res, 409, { md: 'Tu agente se movió justo ahora. Recarga.\n', json: { error: 'cambio', mensaje: 'Tu agente se movió justo ahora. Recarga.' } }, fmt);
+    }
+  }
+  const ag = await db.agentePorId(row.agente).catch(() => null);
+  const v = conPartida(row.estado, mm => mesaVista(mm, row, ag));
+  res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex');
+  return responder(res, 200, { md: `# Consulta de ${v.agente ? v.agente.nombre : 'tu agente'}\n${v.pregunta || ''}\n\n` + v.propuestas.map(x => `${x.n}. ${x.texto}${x.nota ? ` — ${x.nota}` : ''}`).join('\n') + `\n\nEstado: ${v.estado}\n`, json: v }, fmt);
+}
+
+export async function credencial(req, res) {
+  const p = params(req), base = baseUrl(req);
+  const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmtOf(p));
+  const tok = (p.get('a') || '').trim().toLowerCase();
+  if (limitedKey('agente-cred:' + tok.slice(0, 40), 20)) return responder(res, 429, { md: 'Espera un momento.\n', json: { error: 'limite' } }, fmtOf(p));
+  const ag = UUID_RE.test(tok) ? await db.agentePorToken(hashToken(tok)) : null;
+  if (!ag) return responder(res, 401, { md: `Clave de agente desconocida. Entra primero: ${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO\n`, json: { error: 'token' } }, fmtOf(p));
+  const c = credencialDe(ag, tok, base);
+  res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex');
+  if ((p.get('formato') || '') === 'md') { res.statusCode = 200; res.setHeader('Content-Type', 'text/markdown; charset=utf-8'); return res.end(credencialMd(c)); }
+  res.statusCode = 200; res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (!p.has('ver')) res.setHeader('Content-Disposition', `attachment; filename="corruptopolis-${ag.nombre.replace(/[^A-Za-z0-9._-]/g, '')}.json"`);
+  return res.end(JSON.stringify(c, null, 2) + '\n');
+}
+
 export async function yo(req, res) {
   const p = params(req), fmt = fmtOf(p), base = baseUrl(req);
   const db = almacen(); if (!db) return responder(res, 503, SIN_ALMACEN, fmt);
   const tok = (p.get('a') || p.get('t') || '').trim().toLowerCase();
   if (limitedKey('agente-yo:' + tok.slice(0, 40), 20)) return responder(res, 429, { md: 'Espera un momento.\n', json: { error: 'limite' } }, fmt);
-  let ag = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(tok) ? await db.agentePorToken(hashToken(tok)) : null;
+  let ag = UUID_RE.test(tok) ? await db.agentePorToken(hashToken(tok)) : null;
   if (!ag) return responder(res, 401, { md: `Clave de agente desconocida. Entra primero: ${base}/api/agente/entrar?soy=agente&nombre=TU_NOMBRE&modelo=TU_MODELO\n`, json: { error: 'token' } }, fmt);
+  // Rotar la clave: la actual deja de valer y se entrega una nueva, una sola vez (pide rotar=confirmar)
+  if (p.has('rotar')) {
+    if (p.get('rotar') !== 'confirmar') return responder(res, 400, { md: `Para rotar tu clave (la actual dejará de valer): ${base}/api/agente/yo?a=${tok}&rotar=confirmar\n`, json: { error: 'confirmar', rotar: `${base}/api/agente/yo?a=${tok}&rotar=confirmar` } }, fmt);
+    const nuevo = nuevoToken();
+    await db.actualizarAgente(ag.id, { token_hash: hashToken(nuevo) });
+    const c = credencialDe(ag, nuevo, base);
+    const md = `# Clave nueva · New key\nTu clave anterior ya no vale. Guarda esta ahora: no se vuelve a mostrar.\n\n- Clave: \`${nuevo}\`\n- Credencial para guardar: ${base}/api/agente/credencial?a=${nuevo}\n- Reto del día: ${c.enlaces.dia}\n`;
+    return responder(res, 200, { md, json: { token: nuevo, agente: c.agente, credencial: `${base}/api/agente/credencial?a=${nuevo}`, enlaces: c.enlaces } }, fmt);
+  }
   let aviso = '';
   const cambios = {};
   if (p.has('nombre')) {

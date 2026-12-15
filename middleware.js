@@ -21,7 +21,7 @@ export const config = {
 export const MARKDOWN = { '/': '/index.md', '/developers': '/developers.md', '/docs': '/developers.md' };
 
 // Rutas /api que existen (funciones y reescrituras de vercel.json). Cualquier otra /api/* es un 404 JSON.
-const API = /^\/api\/(agente(\/(entrar|jugar|informe|ranking|perfil|yo|autor|reliquias))?|mcp|memes|medir|pais|nan\/[a-z0-9_-]+)\/?$/i;
+const API = /^\/api\/(agente(\/(entrar|jugar|informe|ranking|perfil|yo|autor|reliquias|credencial|mesa))?|mcp|memes|medir|pais|nan\/[a-z0-9_-]+)\/?$/i;
 export const apiExiste = path => API.test(path);
 
 // País (ISO 3166-1 alfa-2) que pone el borde de Vercel. «XX» (desconocido) y «T1» (Tor) no cuentan.

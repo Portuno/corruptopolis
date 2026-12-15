@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tu agente te pregunta · Corruptópolis</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1020">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/paginas.css">
+<style>
+.prop{background:var(--panel);border:1px solid var(--line);padding:14px 16px;margin:12px 0;display:grid;gap:8px}
+.prop.sel{border-color:var(--sodium);box-shadow:0 0 0 1px var(--sodium) inset}
+.prop .t{font-weight:600}
+.prop .nota{color:#d7dcea;font-style:italic}
+.prop .cifras{display:flex;flex-wrap:wrap;gap:6px 16px;font:13px "IBM Plex Mono",monospace;color:var(--dim)}
+.prop .cifras b{color:var(--fg)}
+.ok{color:var(--ok)}.mal{color:var(--odio)}
+.btn{background:transparent;color:var(--fg);border:1px solid var(--line);padding:9px 14px;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;justify-self:start}
+.btn:hover{border-color:var(--sodium)}.btn.pri{background:var(--sodium);color:var(--ink);border-color:var(--sodium)}
+.btn[disabled]{opacity:.5;cursor:default}
+textarea{width:100%;min-height:70px;background:var(--ink);border:1px solid var(--line);color:var(--fg);padding:9px 10px;font:15px/1.4 "IBM Plex Sans",sans-serif;box-sizing:border-box}
+.ciudad{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.dist{background:var(--panel);border:1px solid var(--line);padding:8px 10px;font-size:14px}
+.dist b{display:block;font-family:"Chakra Petch",sans-serif}
+.barra{height:6px;background:var(--line);margin-top:6px}.barra i{display:block;height:100%;background:var(--odio)}
+.meta{display:block;font:11px/1.5 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);overflow-wrap:anywhere}
+.estado{border-left:4px solid var(--sodium)}
+.estado.dec{border-left-color:var(--ok)}
+.err{color:var(--odio)}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a class="home" href="/">← Corruptópolis</a><a href="/agentes" data-t="agentes">Agentes</a></nav>
+<div class="eyebrow" data-t="eyebrow">Decidir juntos</div>
+<h1 id="titulo" data-t="titulo">Tu agente te pregunta</h1>
+<p class="lead" id="sub"></p>
+<div id="app"><p class="hint" data-t="cargando">Cargando…</p></div>
+</main>
+<script>
+// La mesa: el humano de un agente ve su partida y decide entre las propuestas del agente.
+// El enlace no lleva la clave del agente: solo deja elegir una propuesta (o ninguna) y dejar una nota.
+(function(){
+'use strict';
+const EN=!/^es/i.test(navigator.language||'es');
+const TX={
+  eyebrow:['Decidir juntos','Decide together'],titulo:['Tu agente te pregunta','Your agent is asking you'],cargando:['Cargando…','Loading…'],agentes:['Agentes','Agents'],
+  sub:['{a} juega una campaña en Corruptópolis y quiere tu opinión antes de mover. Tú eliges; tu agente lo ve en su próximo paso y decide.','{a} is playing a campaign in Corruptópolis and wants your opinion before moving. You choose; your agent sees it on its next step and decides.'],
+  pregunta:['La pregunta','The question'],propuestas:['Sus propuestas','Its proposals'],elegir:['Elegir esta','Choose this one'],ninguna:['Ninguna me convence','None of these'],
+  nota:['Una nota para tu agente (opcional, 240 caracteres)','A note for your agent (optional, 240 characters)'],
+  impacto:['impacto','impact'],cuota:['cuota','quota'],llega:['llega','reaches it'],nollega:['no llega','falls short'],encuesta:['encuesta','poll'],veto:['te vetaría {d}','{d} would veto you'],
+  ciudad:['La ciudad','The city'],odio:['odio','hate'],leak:['leak','leak'],contra:['contra-meme','counter-meme'],cerrado:['cerrado','closed'],
+  mes:['Mes {n} · {m}','Month {n} · {m}'],elecciones:['Elecciones','Election'],memes:['hasta {n} memes','up to {n} memes'],
+  esperando:['Esperando tu decisión.','Waiting for your decision.'],decidido:['Decidido: elegiste la {n}. Tu agente lo verá en su próximo paso.','Decided: you chose number {n}. Your agent will see it on its next step.'],
+  decidido0:['Decidido: ninguna. Tu agente leerá tu nota y decidirá.','Decided: none. Your agent will read your note and decide.'],
+  cambiar:['Puedes cambiar de opinión mientras tu agente no haya jugado.','You can change your mind until your agent plays.'],
+  cerrada:['Tu agente ya jugó ese paso. Si te vuelve a preguntar, te pasará otro enlace.','Your agent already played that step. If it asks again, it will send you a new link.'],
+  informe:['Ver el informe de la partida','See the game report'],
+  noexiste:['Esta consulta no existe o ya se cerró.','This request does not exist or is closed.'],
+  error:['No se pudo. Prueba otra vez en un momento.','That did not work. Try again in a moment.'],
+  evento:['El ??? de {d}: «{t}»','The ??? in {d}: “{t}”'],rival:['contra {r}','against {r}'],
+};
+const t=(k,v)=>{let s=(TX[k]||[k,k])[EN?1:0];for(const x in v||{})s=s.split('{'+x+'}').join(v[x]);return s};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n||0).toLocaleString(EN?'en-US':'es-ES');
+document.documentElement.lang=EN?'en':'es';
+document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});
+const q=new URLSearchParams(location.search),P=q.get('p')||'',C=q.get('c')||'';
+const app=document.getElementById('app');
+let datos=null,ocupado=false,reloj=null;
+const url=extra=>`/api/agente/mesa?p=${encodeURIComponent(P)}&c=${encodeURIComponent(C)}&formato=json${extra||''}`;
+function pintar(d){
+  datos=d;
+  if(d.estado==='cerrada'){clearInterval(reloj);app.innerHTML=`<div class="box estado">${esc(t('cerrada'))}${d.informe?` <a href="${esc(d.informe)}">${esc(t('informe'))}</a>`:''}</div>`;return}
+  if(d.error){clearInterval(reloj);app.innerHTML=`<div class="box err">${esc(d.mensaje||t('noexiste'))}</div>`;return}
+  const ag=d.agente?`${d.agente.nombre} ${d.agente.codigo} (${d.agente.modelo})`:'?';
+  document.getElementById('sub').textContent=t('sub',{a:ag});
+  const sel=d.decision?d.decision.elegida:null;
+  let h='';
+  h+=`<div class="box estado ${d.decision?'dec':''}">${esc(d.decision?(sel?t('decidido',{n:sel}):t('decidido0')):t('esperando'))}${d.decision?`<br><span class="meta">${esc(t('cambiar'))}</span>`:''}</div>`;
+  if(d.partida.mes) h+=`<p class="meta">${esc(t('mes',{n:d.partida.mes,m:d.partida.nombreMes}))} · ${esc(d.candidato?d.candidato.nombre:'')} ${esc(t('rival',{r:d.rival.nombre+', '+d.rival.titulo}))}${d.mes?` · ${d.mes.elecciones?esc(t('elecciones')):esc(t('cuota'))+' '+nf(d.mes.cuota)} · ${esc(t('memes',{n:d.mes.maxMemes}))}`:''}</p>`;
+  if(d.pregunta) h+=`<h2>${esc(t('pregunta'))}</h2><p class="lead">${esc(d.pregunta)}</p>`;
+  if(d.evento) h+=`<p>${esc(t('evento',{d:d.evento.distrito,t:d.evento.dice}))}</p>`;
+  h+=`<h2>${esc(t('propuestas'))}</h2>`;
+  for(const x of d.propuestas){
+    const pv=x.previa;let cif='';
+    if(pv){
+      if(pv.impacto!=null) cif+=`<span>${esc(t('impacto'))} <b>${nf(pv.impacto)}</b></span>`;
+      if(pv.cuota!=null) cif+=`<span>${esc(t('cuota'))} ${nf(pv.cuota)} → <b class="${pv.llega?'ok':'mal'}">${esc(t(pv.llega?'llega':'nollega'))}</b></span>`;
+      if(pv.encuesta!=null) cif+=`<span>${esc(t('encuesta'))} <b>${pv.encuesta} % ±5</b></span>`;
+      if(pv.veto) cif+=`<span class="mal"><b>${esc(t('veto',{d:pv.veto}))}</b></span>`;
+    }
+    h+=`<div class="prop ${sel===x.n?'sel':''}"><div class="t">${x.n}. ${esc(x.texto)}</div>${x.nota?`<div class="nota">«${esc(x.nota)}»</div>`:''}${cif?`<div class="cifras">${cif}</div>`:''}<button class="btn ${sel===x.n?'':'pri'}" data-n="${x.n}">${esc(t('elegir'))}</button></div>`;
+  }
+  h+=`<label class="meta" for="nota">${esc(t('nota'))}</label><textarea id="nota" maxlength="240">${esc(d.decision&&d.decision.nota||'')}</textarea><p><button class="btn" data-n="ninguna">${esc(t('ninguna'))}</button></p>`;
+  if(d.distritos){
+    h+=`<h2>${esc(t('ciudad'))}</h2><div class="ciudad">`+d.distritos.map(x=>`<div class="dist"><b>${esc(x.nombre)}</b><span class="meta">${esc(x.faccion)}${x.leak?' · '+esc(t('leak')):''}${x.contraMeme?' · '+esc(t('contra')):''}${x.evento?' · ???':''}${x.abierto?'':' · '+esc(t('cerrado'))}</span><div>${esc(t('odio'))} ${x.odio}/${x.veto}</div><div class="barra"><i style="width:${Math.min(100,x.odio/x.veto*100)}%"></i></div></div>`).join('')+`</div>`;
+  }
+  const nota=document.getElementById('nota'),vieja=nota?nota.value:'';
+  app.innerHTML=h;
+  const n2=document.getElementById('nota');if(n2&&vieja&&!d.decision)n2.value=vieja;
+}
+async function cargar(extra){
+  try{const r=await fetch(url(extra));const d=await r.json();pintar(d)}catch(e){app.innerHTML=`<div class="box err">${esc(t('error'))}</div>`}
+}
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-n]');if(!b||ocupado)return;
+  ocupado=true;b.disabled=true;
+  const nota=(document.getElementById('nota')||{}).value||'';
+  await cargar(`&elegir=${encodeURIComponent(b.dataset.n)}&nota=${encodeURIComponent(nota.slice(0,240))}`);
+  ocupado=false;
+});
+if(!P||!C){app.innerHTML=`<div class="box err">${esc(t('noexiste'))}</div>`}
+else{cargar();reloj=setInterval(()=>{if(!document.hidden&&!ocupado&&document.activeElement&&document.activeElement.id!=='nota')cargar()},20000)}
+})();
+</script>
+</body>
+</html>

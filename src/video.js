@@ -44,7 +44,7 @@
       seed: G.seed, daily: G.daily || 0,
       boss: G.boss ? { id: G.boss.id, n: G.boss.n, t: G.boss.t, face: G.boss.face } : null,
       cand: G.cand ? { name: G.cand.name, party: G.cand.party, face: G.cand.face } : null,
-      meses, fin: { kind: G.endKind || '', total: G.total || 0, puntos: G.puntos || 0, v: (G.veredicto && G.veredicto.v) || '', s: (G.veredicto && G.veredicto.s) || '' },
+      meses, fin: { kind: G.endKind === 'purpura' ? 'anulada' : (G.endKind || ''), total: G.total || 0, puntos: G.puntos || 0, v: (G.veredicto && G.veredicto.v) || '', s: (G.veredicto && G.veredicto.s) || '' },
     };
   }
 
@@ -200,8 +200,8 @@
   }
   function final(ctx, W, H, L, g, u) {
     const k = g.fin.kind, ult = g.meses[g.meses.length - 1] || {};
-    const t = (g.fin.v || (k === 'win' ? T('win') : k === 'purpura' ? T('purpura') : k === 'veto' ? T('veto') : ult.m === 12 ? T('perdio') : T('cuotaFin'))).toUpperCase();
-    const col = k === 'win' || k === 'lvok' ? C.ok : k === 'purpura' ? '#c98bff' : C.odio;
+    const t = (g.fin.v || (k === 'win' ? T('win') : k === 'anulada' || k === 'purpura' ? T('purpura') : k === 'veto' ? T('veto') : ult.m === 12 ? T('perdio') : T('cuotaFin'))).toUpperCase();
+    const col = k === 'win' || k === 'lvok' ? C.ok : k === 'anulada' || k === 'purpura' ? '#c98bff' : C.odio;
     const a = ease(u / .25);
     ctx.globalAlpha = a;
     texto(ctx, t, W / 2, H * (L.port ? .3 : .27), { size: L.port ? 92 : 110, font: FD, weight: 700, color: col, align: 'center', max: W - 100 });

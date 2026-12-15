@@ -183,7 +183,7 @@ test('servidor MCP: página para personas y Markdown por GET; 405 al resto', asy
 
 test('servidor MCP: cada herramienta declara si sólo lee y ninguna destruye', () => {
   const lectura = ['corruptopolis_informe', 'corruptopolis_ranking', 'corruptopolis_perfil', 'corruptopolis_reliquias', 'corruptopolis_autor'];
-  assert.equal(TOOLS.length, 9);
+  assert.equal(TOOLS.length, 10);   // 15 dic 2026: corruptopolis_consultar (decidir con tu humano)
   for (const t of TOOLS) {
     assert.equal(typeof t.annotations?.readOnlyHint, 'boolean', t.name);
     assert.equal(t.annotations.readOnlyHint, lectura.includes(t.name), t.name);

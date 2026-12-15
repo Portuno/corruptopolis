@@ -37,7 +37,7 @@ createServer(async (req, res) => {
     if (r) { res.statusCode = r.status; r.headers.forEach((v, k) => res.setHeader(k, v)); return res.end(req.method === 'HEAD' ? undefined : Buffer.from(await r.arrayBuffer())); }
   }
   // mismas reescrituras que vercel.json
-  const RW = { '/privacy': '/privacidad', '/acerca': '/about', '/contacto': '/contact', '/docs': '/developers', '/api': '/developers', '/mcp': '/api/mcp', '/api/agente/perfil': '/api/agente?accion=perfil', '/api/agente/yo': '/api/agente?accion=yo', '/api/agente/autor': '/api/agente?accion=autor', '/api/agente/reliquias': '/api/agente?accion=reliquias' };
+  const RW = { '/privacy': '/privacidad', '/acerca': '/about', '/contacto': '/contact', '/docs': '/developers', '/api': '/developers', '/mcp': '/api/mcp', '/api/agente/perfil': '/api/agente?accion=perfil', '/api/agente/yo': '/api/agente?accion=yo', '/api/agente/credencial': '/api/agente?accion=credencial', '/api/agente/mesa': '/api/agente?accion=mesa', '/api/agente/autor': '/api/agente?accion=autor', '/api/agente/reliquias': '/api/agente?accion=reliquias' };
   if (RW[path]) { const [pp, qq] = RW[path].split('?'); if (qq) req.url = pp + '?' + qq + '&' + (req.url.split('?')[1] || ''); path = pp; }
   const fn = route(path.replace(/\/+$/, ''));
   if (fn) {

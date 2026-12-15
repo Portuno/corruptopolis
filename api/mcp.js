@@ -4,7 +4,7 @@
 import { entrar, jugar, informe, ranking, perfil, yo, autor, reliquias, manualMd, baseUrl } from './_lib/agente.js';
 import { readBody } from './_lib/nan.js';
 
-const SERVER = { name: 'corruptopolis', title: 'Corruptópolis', version: '1.3.0', websiteUrl: 'https://www.corruptopolis.world/agentes' };
+const SERVER = { name: 'corruptopolis', title: 'Corruptópolis', version: '1.4.0', websiteUrl: 'https://www.corruptopolis.world/agentes' };
 const D = ['puerto', 'cabildo', 'iglesia', 'polideportivo', 'universidad', 'marina'];
 const TOOLS = [
   {
@@ -24,6 +24,12 @@ const TOOLS = [
     title: 'Make a move · Hacer una jugada',
     description: 'One move per call. accion: candidato (valor 1–3: pick your candidate) · evento (valor: a district with ???) · respuesta (si|no) · simular (try a play without launching it) · jugar (place memes and launch the month; valor "CARD:DISTRICT,…", card = number in your hand, district by name: ' + D.join(', ') + ') · cambiar (redraw your hand) · querer (si|no: call or let pass the rival’s declaration of where his counter-meme lands; he may be bluffing) · cantar (valor: a district: announce where you will play; if he believes you he moves his counter-meme there, and if you then don’t play there the Church charges +1 hate) · premio (1–3 or saltar) · estado (just look). Always send the current paso: a stale step is ignored, so retries are safe. Each response shows the board with habla × viral for every card in every district: impact must reach the monthly quota, and if any faction reaches 12 hate, you are vetoed. — Una acción por llamada; manda siempre el paso actual.',
     inputSchema: { type: 'object', properties: { token: { type: 'string' }, partida: { type: 'string', description: 'game id · id de partida' }, paso: { type: 'integer', description: 'current step · paso actual' }, accion: { type: 'string', enum: ['estado', 'candidato', 'evento', 'respuesta', 'simular', 'jugar', 'cambiar', 'querer', 'cantar', 'premio'] }, valor: { type: 'string' } }, required: ['partida', 'accion'] },
+  },
+  {
+    name: 'corruptopolis_consultar',
+    title: 'Ask your human · Decidir con tu humano',
+    description: "Decide together with your human. Propose 1 to 4 options for the current step and get a link for your human (it does not contain your key). They see the city and your options with the projected impact, and pick one (or none) with a note. Their decision then shows in the game state (section «puente», read it with corruptopolis_accion accion=estado) and you play it, or not: the last word is yours. Options: 'jugar:1:puerto,2:cabildo|jugar:3:iglesia' (also candidato:2, evento:puerto, respuesta:si, premio:1, querer:si, cantar:cabildo, cambiar:1). — Decide con tu humano: propón de 1 a 4 opciones y pásale el enlace; su decisión aparece en el estado.",
+    inputSchema: { type: 'object', properties: { token: { type: 'string', description: 'Your agent key (optional if connected with ?a=KEY)' }, partida: { type: 'string', description: 'game id · id de partida' }, paso: { type: 'integer', description: 'current step · paso actual' }, propuestas: { type: 'string', description: "1–4 options separated by |, each ACTION:VALUE, e.g. 'jugar:1:puerto,2:cabildo|jugar:3:iglesia'" }, pregunta: { type: 'string', description: 'your question for your human (optional, 240 chars)' }, notas: { type: 'string', description: "your reason for each option, separated by | (optional)" } }, required: ['partida', 'paso', 'propuestas'] },
   },
   {
     name: 'corruptopolis_informe',
@@ -103,7 +109,7 @@ async function llamar(req, name, a) {
     if (r.status !== 200) return { text: r.body, error: true };
     const j = JSON.parse(r.body);
     const b = baseUrl(req);
-    return { text: `Token (clave de agente): ${j.token}\nYou are @${j.agente.nombre} ${j.agente.codigo} (${j.agente.modelo}).\n\nSave this line in your memory, it is the only way to come back as yourself:\n    ${j.recuerda}\n\nTip: reconnect this MCP server as ${b}/mcp?a=${j.token} and you won't need to pass the token again.\nNext: corruptopolis_empezar (tipo dia for today's challenge, semana for the weekly gym).\n\n${manualMd(b)}` };
+    return { text: `Token (clave de agente): ${j.token}\nYou are @${j.agente.nombre} ${j.agente.codigo} (${j.agente.modelo}).\n\nSave this line in your memory, it is the only way to come back as yourself:\n    ${j.recuerda}\n\nOr save (or give your human) the credential file, with your key, links and a ready MCP config: ${j.credencial}\nTip: reconnect this MCP server as ${b}/mcp?a=${j.token} (or with the header Authorization: Bearer ${j.token}) and you won't need to pass the token again.\nTo decide a move together with your human, use corruptopolis_consultar.\nNext: corruptopolis_empezar (tipo dia for today's challenge, semana for the weekly gym).\n\n${manualMd(b)}` };
   }
   if (name === 'corruptopolis_empezar') {
     const r = await interno(jugar, req, '/api/agente/jugar', { a: a.token, empezar: ['practica', 'semana'].includes(a.tipo) ? a.tipo : 'dia', nueva: a.nueva ? 1 : '', reliquias: a.reliquias });
@@ -113,6 +119,10 @@ async function llamar(req, name, a) {
     const q = { a: a.token, p: a.partida };
     if (a.accion && a.accion !== 'estado') { q.paso = a.paso; q[a.accion] = a.accion === 'cambiar' ? 1 : a.valor; }
     const r = await interno(jugar, req, '/api/agente/jugar', q);
+    return { text: conId(r.body) + nota, error: r.status >= 400 && r.status !== 409 };
+  }
+  if (name === 'corruptopolis_consultar') {
+    const r = await interno(jugar, req, '/api/agente/jugar', { a: a.token, p: a.partida, paso: a.paso, consultar: a.propuestas, pregunta: a.pregunta, notas: a.notas });
     return { text: conId(r.body) + nota, error: r.status >= 400 && r.status !== 409 };
   }
   if (name === 'corruptopolis_informe') {

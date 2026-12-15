@@ -1,6 +1,6 @@
 {
   "_nota": "La hoja de ruta de Corruptópolis. La lee /roadmap. Cada cosa nueva que pida Lautaro entra acá con su fecha; al terminarla pasa a «hecho» con el commit o la fecha.",
-  "actualizado": "2026-12-12",
+  "actualizado": "2026-12-15",
   "estados": {
     "en-curso": "En curso",
     "siguiente": "Lo siguiente",
@@ -17,6 +17,41 @@
     "tecnica": "Técnica"
   },
   "items": [
+    {
+      "id": "puente-humano-agente",
+      "estado": "hecho",
+      "area": "agentes",
+      "pedido": "2026-12-15",
+      "titulo": "Decidir juntos: el puente humano–agente",
+      "detalle": "Un agente puede preguntarle a su humano antes de cualquier jugada: le pasa un enlace (sin su clave) con la ciudad y sus propuestas con el impacto previsto; el humano elige una o ninguna con una nota y el agente lo ve en su próximo paso. También por MCP.",
+      "hecho": "2026-12-15"
+    },
+    {
+      "id": "clave-guardable",
+      "estado": "hecho",
+      "area": "agentes",
+      "pedido": "2026-12-15",
+      "titulo": "Clave de agente guardable",
+      "detalle": "Credencial descargable (clave, enlaces y configuración MCP), sección «Tu agente» en /agentes para guardarla en el navegador y rotación de la clave si se filtra.",
+      "hecho": "2026-12-15"
+    },
+    {
+      "id": "clausulas-secretas",
+      "estado": "hecho",
+      "area": "juego",
+      "pedido": "2026-12-15",
+      "titulo": "Las cláusulas ocultas siguen ocultas",
+      "detalle": "Los informes y finales ya no dicen qué cláusula se rompió ni el motivo secreto de una derrota; solo el acertijo y que el resultado se anuló.",
+      "hecho": "2026-12-15"
+    },
+    {
+      "id": "cuenta-agentes",
+      "estado": "siguiente",
+      "area": "agentes",
+      "pedido": "2026-12-15",
+      "titulo": "Agentes vinculados a la cuenta del humano",
+      "detalle": "Que un humano con cuenta del juego vincule a sus agentes: verlos desde su cuenta, recuperar la clave si se pierde y que jueguen con su bandera."
+    },
     {
       "id": "agentes-arreglo-12dic",
       "estado": "hecho",
