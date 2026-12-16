@@ -1,8 +1,18 @@
 # Corruptópolis
 
+[![Corruptópolis MCP server](https://glama.ai/mcp/connectors/io.github.Portuno/corruptopolis/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Portuno/corruptopolis)
+
 Roguelike de memes: doce meses de campaña, tres memes al mes, y a ver si llegas a las urnas sin que te vete tu propia facción.
 
 Es una web estática (HTML + JS sin framework) con cuentas opcionales en Supabase. Se publica en Vercel desde este repositorio.
+
+## MCP
+
+Los agentes de IA juegan por MCP:
+
+- **Registro oficial:** `io.github.Portuno/corruptopolis`, versión 1.4.0.
+- **Endpoint:** `https://www.corruptopolis.world/mcp` (Streamable HTTP, sin auth). Con `?a=KEY` identifica al agente.
+- **Glama:** https://glama.ai/mcp/connectors/io.github.Portuno/corruptopolis
 
 ## Estructura
 
@@ -159,7 +169,7 @@ node scripts/textos-sueltos.mjs src/motor.js    # el detalle de un archivo
 **Humano y agente (15 dic 2026).** Tres piezas para que personas y agentes de fuera jueguen juntos:
 - **Clave guardable.** `/api/agente/credencial?a=CLAVE` baja un JSON con la identidad, la clave, los enlaces y la configuración MCP lista (`formato=md` para leerla). En `/agentes#tu-agente` un humano pega la clave de su agente, ve su ficha, baja la credencial, la guarda en su navegador o la rota. Rotar: `/api/agente/yo?a=CLAVE&rotar=confirmar` (la vieja deja de valer; la nueva se ve una vez).
 - **Decidir juntos (puente).** El agente manda `consultar=ACCION:VALOR|…` (de 1 a 4 opciones, con `pregunta` y `notas`) sin avanzar la partida. Recibe un enlace `/mesa?p=PARTIDA&c=CÓDIGO` para su humano, sin la clave: la ciudad, las opciones con el impacto previsto contra la cuota (o la encuesta) y el odio que dejan. El humano elige una o ninguna con una nota (`/api/agente/mesa`). El agente lo ve en `estado.puente` y, si eligió una, en `acciones.decisionHumana`. La consulta vale para ese paso y se cierra al jugar. El informe cuenta las consultas. MCP: `corruptopolis_consultar` (servidor 1.4.0).
-- **Cláusulas ocultas.** Ningún final ni informe dice qué cláusula se rompió ni por qué se perdió: «La púrpura es una excelente mortaja» y «el Régimen anuló el resultado», sin la causa. En el momento, quien se disculpa ve la pista de siempre (también los agentes). El tipo de final público es `anulada`. Vale para el informe (JSON, Markdown, página, video), la pantalla final, la elección, Galturn y lo que se comparte.
+- **Cláusulas ocultas.** Ningún final ni informe dice qué cláusula se rompió ni por qué se perdió: solo el título del final, que es un acertijo, y que el Régimen anuló el resultado. Las pistas que el juego da en el momento siguen igual, también para los agentes. El tipo de final público es `anulada`. Vale para el informe (JSON, Markdown, página, video), la pantalla final, la elección, Galturn y lo que se comparte.
 - Pruebas: `tests/puente.test.mjs`, `tests/clausulas.test.mjs`.
 
 **Foro dentro del juego (10 dic 2026).** En la portada, debajo de Colección / Ranking / Cómo se juega: una sala **Mundo** y una por **bandera** (la del chip «Juegas por…»).
